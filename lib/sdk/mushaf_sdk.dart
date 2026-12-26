@@ -1,0 +1,71 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../mushaf/mushaf_index.dart';
+import '../mushaf/mushaf_settings.dart';
+import '../mushaf/riwaya.dart';
+
+/// Getting the Mushaf's files the first time.
+sealed class SdkSetup {
+  const SdkSetup();
+}
+
+final class SdkPreparing extends SdkSetup {
+  const SdkPreparing([this.progress]);
+
+  /// 0–1, or null when it is not known.
+  final double? progress;
+}
+
+final class SdkReady extends SdkSetup {
+  const SdkReady();
+}
+
+/// Most often there is no connection.
+final class SdkFailed extends SdkSetup {
+  const SdkFailed();
+}
+
+/// Turns the pages from outside.
+abstract interface class MushafTurner {
+  void goTo(int page);
+
+  void dispose();
+}
+
+/// An ayah that was pressed for long, the word of it, and where that is on the
+/// screen. The word is null when it was the ayah's number.
+typedef AyahPressed = void Function(AyahRef ayah, WordRef? word, Rect place);
+
+/// All the app asks of the Mushaf SDK. Screens never use the SDK itself.
+abstract interface class MushafSdk {
+  /// The Mushafs that this version of the SDK draws.
+  Set<Riwaya> get available;
+
+  /// Whether it draws [SuraFrame] and [PageBorder].
+  bool get supportsFrames;
+
+  Stream<SdkSetup> prepare(Riwaya riwaya);
+
+  Future<MushafIndex> index(Riwaya riwaya);
+
+  MushafTurner turner();
+
+  /// The pages, [page] first. [highlighted] is the ayah that is recited.
+  /// The words of [mistakes], by [WordRef.location], are in their own colour. A
+  /// tap on one of them calls [onMistake], and [onTap] any other.
+  /// [status] is where the loading and its failure show.
+  Widget pages({
+    Key? key,
+    required MushafSettings settings,
+    required int page,
+    MushafTurner? turner,
+    AyahRef? highlighted,
+    List<AyahRef> bookmarks,
+    Set<String> mistakes,
+    ValueChanged<int>? onPage,
+    VoidCallback? onTap,
+    AyahPressed? onAyahPressed,
+    ValueChanged<WordRef>? onMistake,
+    Alignment status,
+  });
+}

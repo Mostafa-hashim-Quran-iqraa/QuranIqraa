@@ -1,0 +1,52 @@
+name: quran_iqraa
+description: The Quran, to read and to listen to.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  audio_service: ^0.18.19
+  audio_session: ^0.2.4
+  cached_network_image: ^4.1.2
+  file_selector: ^1.0.3
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.2
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+  just_audio: ^0.10.6
+  material_ui: ^1.1.0
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  # Everything that uses it is in lib/sdk/quran_lib_sdk.dart.
+  quran_lib:
+    git:
+      url: https://github.com/Mostafa-hashim-Quran-iqraa/QuranFlutterSDK.git
+      path: quran_lib
+      ref: v1.2.1
+  share_plus: ^13.0.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  wakelock_plus: ^1.2.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik-VariableFont_wght.ttf
+    # Ayahs with their Uthmani marks, which Rubik does not have.
+    - family: AyahText
+      fonts:
+        - asset: assets/fonts/KFGQPCNastaleeq-Regular.ttf

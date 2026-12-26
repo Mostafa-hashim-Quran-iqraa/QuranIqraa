@@ -1,0 +1,219 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:quran_lib/quran_lib.dart';
+
+import '../mushaf/mushaf_index.dart';
+import '../mushaf/mushaf_settings.dart';
+import '../mushaf/riwaya.dart';
+import '../widgets/status_views.dart';
+import 'mushaf_sdk.dart';
+
+/// `quran_lib`, and the only file that knows it.
+///
+/// When its next version has the other riwayat and the frames: add them to
+/// [_versions], set [supportsFrames], and pass `suraFrame`, `pageBorder` and
+/// `pageBorderColor` in [pages]. Its functions will take the version too, so
+/// [index] has to ask for the riwaya's own.
+class QuranLibSdk implements MushafSdk {
+  static const _versions = {
+    Riwaya.hafs: QuranConstants.versionKingFahd1441,
+    Riwaya.hafsTajweed: QuranConstants.versionKingFahd1441Colored,
+  };
+
+  final _indexes = <String, Future<MushafIndex>>{};
+
+  @override
+  Set<Riwaya> get available => _versions.keys.toSet();
+
+  @override
+  bool get supportsFrames => false;
+
+  int _version(Riwaya riwaya) =>
+      _versions[riwaya] ?? QuranConstants.versionKingFahd1441;
+
+  @override
+  Stream<SdkSetup> prepare(Riwaya riwaya) {
+    final setup = QuranSetupController();
+    late final StreamController<SdkSetup> states;
+    void finish(SdkSetup state) {
+      if (states.isClosed) return;
+      states.add(state);
+      unawaited(states.close());
+    }
+
+    void report() {
+      if (states.isClosed) return;
+      switch (setup.state) {
+        case QuranSetupIdle():
+          break;
+        case QuranSetupDownloading(:final progress):
+          states.add(SdkPreparing(progress / 100));
+        case QuranSetupExtracting():
+          states.add(const SdkPreparing());
+        case QuranSetupDone():
+          finish(const SdkReady());
+        case QuranSetupError():
+          finish(const SdkFailed());
+      }
+    }
+
+    states = StreamController(
+      onListen: () async {
+        setup.addListener(report);
+        try {
+          await setup.checkAndSetup(_version(riwaya));
+        } on Object {
+          finish(const SdkFailed());
+        }
+      },
+      onCancel: setup.dispose,
+    );
+    return states.stream;
+  }
+
+  @override
+  Future<MushafIndex> index(Riwaya riwaya) {
+    final key = riwaya.numbering;
+    return _indexes[key] ??= _read().onError((Object e, StackTrace s) {
+      // Asked for again the next time.
+      _indexes.remove(key);
+      Error.throwWithStackTrace(e, s);
+    });
+  }
+
+  Future<MushafIndex> _read() async {
+    final data = await QuranLib.repository.getQuranData();
+    if (data.isEmpty) throw StateError('The Mushaf has no data');
+    final quarters = await QuranLib.search.getQuarters();
+    return MushafIndex(
+      surahs: [
+        for (final s in data.suras)
+          Surah(
+            number: s.id ?? 0,
+            nameAr: s.nameAr ?? '',
+            nameEn: s.nameEn ?? '',
+            ayahs: [
+              for (final a in s.ayas)
+                Ayah(
+                  ref: AyahRef(s.id ?? 0, a.aya ?? 0),
+                  page: a.page ?? 1,
+                  juz: a.chapterId ?? 1,
+                  text: a.text ?? '',
+                  plain: a.ayaText ?? '',
+                ),
+            ],
+          ),
+      ],
+      quarters: [
+        for (final q in quarters)
+          Quarter(
+            number: q.number,
+            ayah: AyahRef(q.surahId, q.aya),
+            page: q.page,
+            text: q.firstAyaText,
+          ),
+      ],
+    );
+  }
+
+  @override
+  MushafTurner turner() => _Turner();
+
+  @override
+  Widget pages({
+    Key? key,
+    required MushafSettings settings,
+    required int page,
+    MushafTurner? turner,
+    AyahRef? highlighted,
+    List<AyahRef> bookmarks = const [],
+    Set<String> mistakes = const {},
+    ValueChanged<int>? onPage,
+    VoidCallback? onTap,
+    AyahPressed? onAyahPressed,
+    ValueChanged<WordRef>? onMistake,
+    Alignment status = Alignment.center,
+  }) {
+    final c = settings.colors;
+    WordRef ref(WordModel word) =>
+        WordRef(AyahRef(word.surahId, word.ayah), word.word, word.wordText);
+    // The SDK tells of the page's tap after the word's.
+    var taken = false;
+    return MediaQuery.withNoTextScaling(
+      key: key,
+      // The pages turn from right to left in every language.
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: QuranPageCanvasModeScreen(
+          quranPagesVersion: _version(settings.riwaya),
+          pageToOpen: page,
+          navigator: (turner as _Turner?)?.navigator,
+          fontScale: settings.fontScale,
+          isFontBold: settings.bold,
+          showHeader: settings.showHeader,
+          showQuarterToast: settings.quarterMessage,
+          pageBackground: c[MushafPart.background],
+          fontColor: c[MushafPart.text],
+          suraHeaderColor: c[MushafPart.suraHeader],
+          suraNameColor: c[MushafPart.suraName],
+          ayahNumberColor: c[MushafPart.ayahNumber],
+          headerColor: c[MushafPart.pageHeader],
+          highlightColor: c[MushafPart.selection],
+          bookmarkHighlightColor: c[MushafPart.bookmark],
+          bookmarkedAyas: [
+            if (settings.showBookmarks)
+              for (final b in bookmarks) (b.surah, b.ayah),
+          ],
+          surahIdToHighlight: highlighted?.surah ?? -1,
+          ayaNumberInSuraToHighlight: highlighted?.ayah ?? -1,
+          loadingBuilder: (_, progress) => MushafLoading(
+            progress: progress,
+            alignment: status,
+            background: c[MushafPart.background],
+            color: c[MushafPart.suraHeader],
+          ),
+          errorBuilder: (_, retry) => ColoredBox(
+            color: c[MushafPart.background],
+            child: LoadFailed(
+              onRetry: retry,
+              color: c[MushafPart.text],
+              alignment: status,
+            ),
+          ),
+          errorWordLocations: mistakes,
+          errorHighlightColor: settings.night
+              ? const Color(0xFFFF7A70)
+              : const Color(0xFFD32F2F),
+          onWordClicked: (word, _) {
+            if (word.isAyahNumber || !mistakes.contains(ref(word).location)) {
+              return;
+            }
+            taken = true;
+            onMistake?.call(ref(word));
+          },
+          onPageTap: () {
+            if (!taken) onTap?.call();
+            taken = false;
+          },
+          onPageChanged: onPage,
+          onWordLongPressed: (_, word, rect, _, _, _) => onAyahPressed?.call(
+            AyahRef(word.surahId, word.ayah),
+            word.isAyahNumber ? null : ref(word),
+            rect,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Turner implements MushafTurner {
+  final navigator = QuranPageNavigator();
+
+  @override
+  void goTo(int page) => navigator.goToPage(page);
+
+  @override
+  void dispose() => navigator.dispose();
+}

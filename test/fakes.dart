@@ -1,0 +1,213 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:quran_iqraa/app/store.dart';
+import 'package:quran_iqraa/audio/recitation_audio.dart';
+import 'package:quran_iqraa/mushaf/mushaf_index.dart';
+import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
+import 'package:quran_iqraa/mushaf/riwaya.dart';
+import 'package:quran_iqraa/sdk/mushaf_sdk.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Al-Fatiha on page 1, Al-Baqarah (4 ayahs here) on 2, at-Tawbah (2) on 187,
+/// an-Nas (3) on 604.
+MushafIndex sampleIndex() {
+  Surah surah(int number, String ar, String en, int page, List<String> texts) =>
+      Surah(
+        number: number,
+        nameAr: ar,
+        nameEn: en,
+        ayahs: [
+          for (final (i, text) in texts.indexed)
+            Ayah(
+              ref: AyahRef(number, i + 1),
+              page: page,
+              juz: page < 22 ? 1 : 30,
+              text: text,
+              plain: text,
+            ),
+        ],
+      );
+  return MushafIndex(
+    surahs: [
+      surah(1, 'الفاتحة', 'Al-Fatihah', 1, [
+        'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+        'ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ',
+      ]),
+      surah(2, 'البقرة', 'Al-Baqarah', 2, [
+        'الٓمٓ',
+        'ذَٰلِكَ',
+        'ٱلَّذِينَ',
+        'وَٱلَّذِينَ',
+      ]),
+      surah(3, 'آل عمران', "Ali 'Imran", 50, ['الٓمٓ', 'ٱللَّهُ']),
+    ],
+    quarters: const [
+      Quarter(number: 1, ayah: AyahRef(1, 1), page: 1, text: 'بِسۡمِ'),
+      Quarter(number: 2, ayah: AyahRef(2, 2), page: 2, text: 'ذَٰلِكَ'),
+    ],
+  );
+}
+
+class FakeMushafSdk implements MushafSdk {
+  /// Fails the first time when true.
+  bool failsOnce = false;
+
+  /// In the settings' preview.
+  late MushafSettings preview;
+
+  /// The reader's own settings and callbacks.
+  late MushafSettings shown;
+  late ValueChanged<int>? onPage;
+  VoidCallback? onTap;
+  AyahPressed? onAyahPressed;
+  AyahRef? highlighted;
+  List<AyahRef> bookmarks = const [];
+  Set<String> mistakes = const {};
+  ValueChanged<WordRef>? onMistake;
+  final turned = <int>[];
+
+  @override
+  Set<Riwaya> get available => {Riwaya.hafs, Riwaya.hafsTajweed};
+
+  @override
+  bool get supportsFrames => false;
+
+  @override
+  Stream<SdkSetup> prepare(Riwaya riwaya) async* {
+    if (failsOnce) {
+      failsOnce = false;
+      yield const SdkFailed();
+    } else {
+      yield const SdkReady();
+    }
+  }
+
+  @override
+  Future<MushafIndex> index(Riwaya riwaya) async => sampleIndex();
+
+  @override
+  MushafTurner turner() => _Turner(this);
+
+  @override
+  Widget pages({
+    Key? key,
+    required MushafSettings settings,
+    required int page,
+    MushafTurner? turner,
+    AyahRef? highlighted,
+    List<AyahRef> bookmarks = const [],
+    Set<String> mistakes = const {},
+    ValueChanged<int>? onPage,
+    VoidCallback? onTap,
+    AyahPressed? onAyahPressed,
+    ValueChanged<WordRef>? onMistake,
+    Alignment status = Alignment.center,
+  }) {
+    final pages = ColoredBox(
+      key: key,
+      color: settings.colors[MushafPart.background],
+      child: const SizedBox.expand(),
+    );
+    if (turner == null) {
+      preview = settings;
+      return pages;
+    }
+    shown = settings;
+    this.onPage = onPage;
+    this.onTap = onTap;
+    this.onAyahPressed = onAyahPressed;
+    this.highlighted = highlighted;
+    this.bookmarks = bookmarks;
+    this.mistakes = mistakes;
+    this.onMistake = onMistake;
+    return pages;
+  }
+}
+
+class _Turner implements MushafTurner {
+  _Turner(this.sdk);
+
+  final FakeMushafSdk sdk;
+
+  @override
+  void goTo(int page) {
+    sdk.turned.add(page);
+    sdk.onPage?.call(page);
+  }
+
+  @override
+  void dispose() {}
+}
+
+class FakeAudio implements RecitationAudio {
+  final _states = StreamController<RecitationAudioState>.broadcast(sync: true);
+  final sent = StreamController<RecitationCommand>.broadcast(sync: true);
+
+  RecitationClip? clip;
+  RecitationClip? Function(RecitationClip)? next;
+  Duration position = Duration.zero;
+  double speed = 1;
+  bool playing = false;
+  int opened = 0;
+  int requeued = 0;
+
+  @override
+  Stream<RecitationAudioState> get states => _states.stream;
+
+  @override
+  Stream<RecitationCommand> get commands => sent.stream;
+
+  @override
+  Future<void> open(
+    RecitationClip clip, {
+    required RecitationClip? Function(RecitationClip clip) next,
+    Duration position = Duration.zero,
+  }) async {
+    opened++;
+    this.clip = clip;
+    this.next = next;
+    this.position = position;
+    playing = true;
+    _states.add(RecitationAudioState(clip: clip, playing: true));
+  }
+
+  /// The clip ends; the next one starts, or the playing is over.
+  void finishClip() {
+    final following = next!(clip!);
+    if (following == null) {
+      _states.add(RecitationAudioState(clip: clip, ended: true));
+    } else {
+      clip = following;
+      _states.add(RecitationAudioState(clip: clip, playing: true));
+    }
+  }
+
+  void fail(RecitationProblem problem) => _states.add(
+    RecitationAudioState(
+      clip: clip,
+      position: const Duration(seconds: 2),
+      problem: problem,
+    ),
+  );
+
+  @override
+  Future<void> requeue() async => requeued++;
+
+  @override
+  Future<void> play() async => playing = true;
+
+  @override
+  Future<void> pause() async => playing = false;
+
+  @override
+  Future<void> stop() async => playing = false;
+
+  @override
+  Future<void> setSpeed(double speed) async => this.speed = speed;
+}
+
+Future<Store> emptyStore([Map<String, Object> values = const {}]) async {
+  SharedPreferences.setMockInitialValues(values);
+  return Store(await SharedPreferences.getInstance());
+}
