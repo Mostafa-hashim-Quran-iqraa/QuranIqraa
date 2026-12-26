@@ -37,6 +37,14 @@ android {
     }
 }
 
+androidComponents {
+    // Releases are for phones, built for ARM only. The plugins bring files for
+    // x86_64 too, and with these alone the app would install there and crash.
+    onVariants(selector().withBuildType("release")) {
+        it.packaging.jniLibs.excludes.add("lib/x86_64/**")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
