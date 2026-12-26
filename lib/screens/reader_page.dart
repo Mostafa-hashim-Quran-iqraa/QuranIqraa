@@ -17,6 +17,9 @@ import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
 import '../sdk/mushaf_sdk.dart';
+import '../voice/review_cubit.dart';
+import '../voice/voice_ear.dart';
+import '../voice/voice_model_cubit.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
@@ -27,7 +30,9 @@ import 'mistake_sheets.dart';
 import 'mushaf_settings_page.dart';
 import 'recitation_bar.dart';
 import 'recitation_panel.dart';
+import 'review_bar.dart';
 import 'search_page.dart';
+import 'voice_search_page.dart';
 
 /// Opens the Mushaf at [page]. [ayah] is marked until the reader touches the
 /// page.
@@ -49,10 +54,12 @@ class ReaderPage extends StatefulWidget {
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
-class _ReaderPageState extends State<ReaderPage> {
+class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   late final MushafTurner _turner = context.read<MushafSdk>().turner();
   late final LibraryCubit _library = context.read();
   late final MushafSettingsCubit _settings = context.read();
+
+  late final ReviewCubit _review;
 
   late int _page = widget.page;
   late AyahRef? _marked = widget.ayah;
@@ -73,6 +80,13 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _review = ReviewCubit(
+      ear: context.read(),
+      library: _library,
+      sdk: context.read(),
+      store: context.read(),
+    );
     final keepAwake = context.read<AppSettingsCubit>().state.keepAwake;
     if (keepAwake) unawaited(WakelockPlus.enable());
     _save();
@@ -84,11 +98,19 @@ class _ReaderPageState extends State<ReaderPage> {
       _saving!.cancel();
       _save();
     }
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_review.close());
     _turner.dispose();
     _wide.dispose();
     unawaited(WakelockPlus.disable());
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
+  }
+
+  /// The microphone closes with the screen.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _review.stop();
   }
 
   String get _numbering => _settings.state.riwaya.numbering;
@@ -117,7 +139,10 @@ class _ReaderPageState extends State<ReaderPage> {
       _pressed = null;
     });
     if (_wide.hasClients) _wide.jumpTo(0);
-    if (byHand) _showBars(false);
+    if (byHand) {
+      _showBars(false);
+      _review.moveTo(page);
+    }
     _saving?.cancel();
     _saving = Timer(const Duration(milliseconds: 700), _save);
   }
@@ -171,6 +196,7 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   void _play(MushafIndex index, [AyahRef? from]) {
+    _review.stop();
     final cubit = context.read<RecitationCubit>();
     if (!_settings.state.riwaya.playsRecitations) {
       showMessage(context, S.of(context).noAudioForRiwaya);
@@ -179,15 +205,64 @@ class _ReaderPageState extends State<ReaderPage> {
     from == null ? cubit.play(index, _page) : cubit.playFrom(index, from);
   }
 
-  Future<void> _push(Widget page) async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => page));
+  Future<void> _startReview(MushafIndex index) async {
+    final riwaya = _settings.state.riwaya;
+    if (!riwaya.understandsVoice) {
+      showMessage(context, S.of(context).reviewSoon);
+      return;
+    }
+    // Or the microphone hears the reciter that is playing.
+    context.read<RecitationCubit>().pause();
+    final model = context.read<VoiceModelCubit>().state;
+    final files = switch (model.status) {
+      VoiceModelReady(:final files) when model.noticeSeen => files,
+      _ => await _push<VoiceModelFiles>(const VoiceSetupPage()),
+    };
+    if (files == null || !mounted) return;
+    setState(() {
+      _marked = null;
+      _pressed = null;
+      _panel = false;
+    });
+    _showBars(false);
+    unawaited(WakelockPlus.enable());
+    await _review.start(files, riwaya: riwaya, index: index, page: _page);
+  }
+
+  void _onReview(ReviewState before, ReviewState now) {
+    if (before.isOn && now.isOn && before.page != now.page) _goTo(now.page);
+    if (!before.isOn || now.isOn) return;
+    _showBars(true);
+    if (!context.read<AppSettingsCubit>().state.keepAwake) {
+      unawaited(WakelockPlus.disable());
+    }
+    final s = S.of(context);
+    switch (now.problem) {
+      case VoiceProblem.notAllowed:
+        showMessage(context, '${s.voiceNotAllowed}. ${s.voiceNotAllowedHint}');
+      case VoiceProblem.microphone:
+        showMessage(context, '${s.voiceBusy}. ${s.voiceBusyHint}');
+      case VoiceProblem.model:
+        // Asked for again the next time.
+        unawaited(context.read<VoiceModelCubit>().discard());
+        showMessage(context, s.voiceDownloadFailed);
+      case null when before.stage == ReviewStage.finishing:
+        showMessage(context, s.reviewDone(now.mistakes));
+      case null:
+        break;
+    }
+  }
+
+  Future<T?> _push<T>(Widget page) async {
+    final result = await Navigator.of(context)
+        .push(MaterialPageRoute<T>(builder: (_) => page));
     // Another page may have brought the system's bars back.
     if (mounted && !_bars) {
       unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
       );
     }
+    return result;
   }
 
   @override
@@ -212,161 +287,191 @@ class _ReaderPageState extends State<ReaderPage> {
     final step = context.select((RecitationCubit cubit) => cubit.state.step);
     final reciting = settings.riwaya.playsRecitations;
     final icons = settings.night ? Brightness.light : Brightness.dark;
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<RecitationCubit, RecitationState>(
-          listenWhen: (a, b) => a.notice != b.notice && b.notice != null,
-          listener: (context, state) {
-            final notice = state.notice!;
-            final surah = index.surah(notice.ayah.surah);
-            showMessage(
-              context,
-              notice.problem == RecitationProblem.offline
-                  ? s.offline
-                  : s.unavailable(
-                      s.place(
-                        s.name(surah?.nameAr ?? '', surah?.nameEn ?? ''),
-                        notice.ayah.ayah,
-                      ),
-                    ),
-            );
-          },
-        ),
-      ],
-      child: PopScope(
-        canPop: _pressed == null,
-        onPopInvokedWithResult: (popped, _) {
-          if (!popped) _closeMenu();
-        },
-        child: _StepListener(
-          onChanged: (before, now) => _follow(before, now, index),
-          child: AnnotatedRegion(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: icons,
-              statusBarBrightness: settings.night
-                  ? Brightness.dark
-                  : Brightness.light,
-              systemNavigationBarColor: Colors.transparent,
-              systemNavigationBarIconBrightness: icons,
+    return BlocProvider.value(
+      value: _review,
+      child: _ReviewListener(
+        onChanged: _onReview,
+        builder: (context, review) => MultiBlocListener(
+          listeners: [
+            // The ayah of a mistake may be heard during the review.
+            BlocListener<RecitationCubit, RecitationState>(
+              listenWhen: (a, b) => !a.playing && b.playing,
+              listener: (_, _) => _review.stop(),
             ),
-            child: MushafTheme(
-              child: Scaffold(
-                backgroundColor: background,
-                resizeToAvoidBottomInset: false,
-                body: Focus(
-                  autofocus: true,
-                  onKeyEvent: _onKey,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        top: _top,
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeTop: true,
-                          removeBottom: true,
-                          child: _WidePages(
-                            controller: _wide,
-                            enlarged: settings.fontScale > 1,
-                            builder: (placed) =>
-                                context.read<MushafSdk>().pages(
-                                  key: ValueKey(settings.riwaya),
-                                  settings: settings,
-                                  page: _page,
-                                  turner: _turner,
-                                  highlighted:
-                                      reciting && step != null && !step.basmala
-                                      ? step.ayah
-                                      : _marked,
-                                  bookmarks: shelf.ayahs,
-                                  mistakes: shelf.openMistakes,
-                                  onMistake: (word) => showMistakes(
-                                    context,
-                                    index: index,
-                                    numbering: _numbering,
-                                    word: word,
-                                    overMushaf: true,
-                                  ),
-                                  onPage: _onPage,
-                                  onTap: _onTap,
-                                  onAyahPressed: (ayah, word, place) =>
-                                      setState(
-                                        () => _pressed = (
-                                          ayah,
-                                          word,
-                                          placed(place),
-                                        ),
-                                      ),
-                                ),
+            BlocListener<RecitationCubit, RecitationState>(
+              listenWhen: (a, b) => a.notice != b.notice && b.notice != null,
+              listener: (context, state) {
+                final notice = state.notice!;
+                final surah = index.surah(notice.ayah.surah);
+                showMessage(
+                  context,
+                  notice.problem == RecitationProblem.offline
+                      ? s.offline
+                      : s.unavailable(
+                          s.place(
+                            s.name(surah?.nameAr ?? '', surah?.nameEn ?? ''),
+                            notice.ayah.ayah,
                           ),
                         ),
-                      ),
-                      _Bar(
-                        shown: _bars,
-                        onTouch: _closeMenu,
-                        top: true,
-                        child: _TopBar(
-                          index: index,
-                          page: _page,
-                          saved: shelf.ofPage(_page) != null,
-                          onSave: () =>
-                              _library.toggle(_numbering, page: _page),
-                          onJump: () async {
-                            final page = await showJumpSheet(
-                              context,
-                              page: _page,
-                              overMushaf: true,
-                            );
-                            if (page != null) _goTo(page);
-                          },
-                          onSearch: () => _push(
-                            SearchPage(
-                              onPicked: (hit) {
-                                setState(() => _marked = hit.ayah?.ref);
-                                _goTo(hit.page);
-                              },
+                );
+              },
+            ),
+          ],
+          child: PopScope(
+            canPop: _pressed == null,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) _closeMenu();
+            },
+            child: _StepListener(
+              onChanged: (before, now) => _follow(before, now, index),
+              child: AnnotatedRegion(
+                value: SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: icons,
+                  statusBarBrightness: settings.night
+                      ? Brightness.dark
+                      : Brightness.light,
+                  systemNavigationBarColor: Colors.transparent,
+                  systemNavigationBarIconBrightness: icons,
+                ),
+                child: MushafTheme(
+                  child: Scaffold(
+                    backgroundColor: background,
+                    resizeToAvoidBottomInset: false,
+                    body: Focus(
+                      autofocus: true,
+                      onKeyEvent: _onKey,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            top: _top,
+                            // The bar of the review stays, so it covers no line.
+                            bottom: review.isOn
+                                ? RecitationBar.height + _reviewMargin
+                                : 0,
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeTop: true,
+                              removeBottom: true,
+                              child: _WidePages(
+                                controller: _wide,
+                                enlarged: settings.fontScale > 1,
+                                builder: (placed) =>
+                                    context.read<MushafSdk>().pages(
+                                      key: ValueKey(settings.riwaya),
+                                      settings: settings,
+                                      page: _page,
+                                      turner: _turner,
+                                      hidden: review.hidden,
+                                      reading: review.reading,
+                                      highlighted:
+                                          reciting &&
+                                              step != null &&
+                                              !step.basmala
+                                          ? step.ayah
+                                          : _marked,
+                                      bookmarks: shelf.ayahs,
+                                      mistakes: shelf.openMistakes,
+                                      onMistake: (word) => showMistakes(
+                                        context,
+                                        index: index,
+                                        numbering: _numbering,
+                                        word: word,
+                                        overMushaf: true,
+                                      ),
+                                      onPage: _onPage,
+                                      onTap: _onTap,
+                                      onAyahPressed: (ayah, word, place) =>
+                                          setState(
+                                            () => _pressed = (
+                                              ayah,
+                                              word,
+                                              placed(place),
+                                            ),
+                                          ),
+                                    ),
+                              ),
                             ),
                           ),
-                          onDisplay: () => showDisplaySheet(
-                            context,
-                            onMore: () =>
-                                _push(MushafSettingsPage(page: _page)),
-                          ),
-                        ),
-                      ),
-                      _Bar(
-                        shown: _bars,
-                        onTouch: _closeMenu,
-                        top: false,
-                        child: AnimatedSize(
-                          duration: const Duration(milliseconds: 200),
-                          alignment: Alignment.bottomCenter,
-                          child: _panel
-                              ? RecitationPanel(
-                                  index: index,
+                          _Bar(
+                            shown: _bars,
+                            onTouch: _closeMenu,
+                            top: true,
+                            child: _TopBar(
+                              index: index,
+                              page: _page,
+                              saved: shelf.ofPage(_page) != null,
+                              onSave: () =>
+                                  _library.toggle(_numbering, page: _page),
+                              onJump: () async {
+                                final page = await showJumpSheet(
+                                  context,
                                   page: _page,
-                                  onPlay: () => _play(index),
-                                  onClose: () => setState(() => _panel = false),
-                                )
-                              : RecitationBar(
-                                  page: _page,
-                                  onPage: _goTo,
-                                  onPlay: () => _play(index),
-                                  onPanel: () => setState(() => _panel = true),
+                                  overMushaf: true,
+                                );
+                                if (page != null) _goTo(page);
+                              },
+                              onSearch: () => _push(
+                                SearchPage(
+                                  onPicked: (hit) {
+                                    setState(() => _marked = hit.ayah?.ref);
+                                    _goTo(hit.page);
+                                  },
                                 ),
-                        ),
+                              ),
+                              onDisplay: () => showDisplaySheet(
+                                context,
+                                onMore: () =>
+                                    _push(MushafSettingsPage(page: _page)),
+                              ),
+                            ),
+                          ),
+                          _Bar(
+                            shown: _bars || review.isOn,
+                            onTouch: _closeMenu,
+                            top: false,
+                            child: review.isOn
+                                ? const ReviewBar()
+                                : AnimatedSize(
+                                    duration: const Duration(milliseconds: 200),
+                                    alignment: Alignment.bottomCenter,
+                                    child: _panel
+                                        ? RecitationPanel(
+                                            index: index,
+                                            page: _page,
+                                            onPlay: () => _play(index),
+                                            onClose: () =>
+                                                setState(() => _panel = false),
+                                          )
+                                        : RecitationBar(
+                                            page: _page,
+                                            onPage: _goTo,
+                                            onPlay: () => _play(index),
+                                            onPanel: () =>
+                                                setState(() => _panel = true),
+                                            onReview: () => _startReview(index),
+                                          ),
+                                  ),
+                          ),
+                          if (_pressed case (
+                            final ayah,
+                            final word,
+                            final place,
+                          ))
+                            AyahMenu(
+                              index: index,
+                              numbering: settings.riwaya.numbering,
+                              ayah: ayah,
+                              word: word,
+                              place: place,
+                              onPlay: reciting
+                                  ? () => _play(index, ayah)
+                                  : null,
+                              onClose: _closeMenu,
+                            ),
+                        ],
                       ),
-                      if (_pressed case (final ayah, final word, final place))
-                        AyahMenu(
-                          index: index,
-                          numbering: settings.riwaya.numbering,
-                          ayah: ayah,
-                          word: word,
-                          place: place,
-                          onPlay: reciting ? () => _play(index, ayah) : null,
-                          onClose: _closeMenu,
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -376,6 +481,33 @@ class _ReaderPageState extends State<ReaderPage> {
       ),
     );
   }
+
+  static const _reviewMargin = 24.0;
+}
+
+/// Builds with the review, and tells of what it was before too.
+class _ReviewListener extends StatefulWidget {
+  const _ReviewListener({required this.onChanged, required this.builder});
+
+  final void Function(ReviewState before, ReviewState now) onChanged;
+  final Widget Function(BuildContext context, ReviewState review) builder;
+
+  @override
+  State<_ReviewListener> createState() => _ReviewListenerState();
+}
+
+class _ReviewListenerState extends State<_ReviewListener> {
+  late ReviewState _review = context.read<ReviewCubit>().state;
+
+  @override
+  Widget build(BuildContext context) => BlocConsumer<ReviewCubit, ReviewState>(
+    listener: (_, now) {
+      final before = _review;
+      _review = now;
+      widget.onChanged(before, now);
+    },
+    builder: widget.builder,
+  );
 }
 
 /// Tells of the ayah that was playing and the one that is.

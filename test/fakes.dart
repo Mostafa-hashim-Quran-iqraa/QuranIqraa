@@ -7,6 +7,8 @@ import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/mushaf/riwaya.dart';
 import 'package:quran_iqraa/sdk/mushaf_sdk.dart';
+import 'package:quran_iqraa/voice/voice_ear.dart';
+import 'package:quran_iqraa/voice/voice_model_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Al-Fatiha on page 1, Al-Baqarah (4 ayahs here) on 2, at-Tawbah (2) on 187,
@@ -64,6 +66,8 @@ class FakeMushafSdk implements MushafSdk {
   AyahRef? highlighted;
   List<AyahRef> bookmarks = const [];
   Set<String> mistakes = const {};
+  Set<String> hidden = const {};
+  String? reading;
   ValueChanged<WordRef>? onMistake;
   final turned = <int>[];
 
@@ -87,6 +91,15 @@ class FakeMushafSdk implements MushafSdk {
   Future<MushafIndex> index(Riwaya riwaya) async => sampleIndex();
 
   @override
+  Future<List<WordRef>> words(Riwaya riwaya, int page) async => [
+    for (final surah in sampleIndex().surahs)
+      for (final ayah in surah.ayahs)
+        if (ayah.page == page)
+          for (final (i, text) in ayah.text.split(' ').indexed)
+            WordRef(ayah.ref, i + 1, text),
+  ];
+
+  @override
   MushafTurner turner() => _Turner(this);
 
   @override
@@ -98,6 +111,8 @@ class FakeMushafSdk implements MushafSdk {
     AyahRef? highlighted,
     List<AyahRef> bookmarks = const [],
     Set<String> mistakes = const {},
+    Set<String> hidden = const {},
+    String? reading,
     ValueChanged<int>? onPage,
     VoidCallback? onTap,
     AyahPressed? onAyahPressed,
@@ -120,6 +135,8 @@ class FakeMushafSdk implements MushafSdk {
     this.highlighted = highlighted;
     this.bookmarks = bookmarks;
     this.mistakes = mistakes;
+    this.hidden = hidden;
+    this.reading = reading;
     this.onMistake = onMistake;
     return pages;
   }
@@ -205,6 +222,36 @@ class FakeAudio implements RecitationAudio {
 
   @override
   Future<void> setSpeed(double speed) async => this.speed = speed;
+}
+
+class FakeEar implements VoiceEar {
+  late StreamController<VoiceEvent> events;
+  int opened = 0;
+  bool open = false;
+  bool finished = false;
+
+  @override
+  Stream<VoiceEvent> listen(VoiceModelFiles model) {
+    opened++;
+    open = true;
+    events = StreamController(sync: true, onCancel: () => open = false);
+    return events.stream;
+  }
+
+  @override
+  Future<void> finish() async => finished = true;
+
+  /// Where a review started, and where it went.
+  final followed = <AyahRef>[];
+
+  @override
+  Stream<VoiceEvent> follow(VoiceModelFiles model, AyahRef from) {
+    followed.add(from);
+    return listen(model);
+  }
+
+  @override
+  void followFrom(AyahRef from) => followed.add(from);
 }
 
 Future<Store> emptyStore([Map<String, Object> values = const {}]) async {

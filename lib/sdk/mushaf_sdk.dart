@@ -48,11 +48,16 @@ abstract interface class MushafSdk {
 
   Future<MushafIndex> index(Riwaya riwaya);
 
+  /// The words of a page in order, without the ayahs' numbers.
+  Future<List<WordRef>> words(Riwaya riwaya, int page);
+
   MushafTurner turner();
 
   /// The pages, [page] first. [highlighted] is the ayah that is recited.
   /// The words of [mistakes], by [WordRef.location], are in their own colour. A
   /// tap on one of them calls [onMistake], and [onTap] any other.
+  /// The words of [hidden], by the same, are not drawn, and the one [reading]
+  /// is marked and kept in sight.
   /// [status] is where the loading and its failure show.
   Widget pages({
     Key? key,
@@ -62,6 +67,8 @@ abstract interface class MushafSdk {
     AyahRef? highlighted,
     List<AyahRef> bookmarks,
     Set<String> mistakes,
+    Set<String> hidden,
+    String? reading,
     ValueChanged<int>? onPage,
     VoidCallback? onTap,
     AyahPressed? onAyahPressed,

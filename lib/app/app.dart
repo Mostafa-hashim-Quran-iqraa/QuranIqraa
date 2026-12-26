@@ -12,6 +12,8 @@ import '../mushaf/mushaf_settings_cubit.dart';
 import '../screens/home_page.dart';
 import '../screens/setup_page.dart';
 import '../sdk/mushaf_sdk.dart';
+import '../voice/voice_ear.dart';
+import '../voice/voice_model_cubit.dart';
 import 'app_settings.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -23,6 +25,8 @@ class QuranApp extends StatelessWidget {
     required this.sdk,
     required this.files,
     required this.audio,
+    required this.voiceModel,
+    required this.ear,
     super.key,
   });
 
@@ -31,10 +35,16 @@ class QuranApp extends StatelessWidget {
   final MushafSdk sdk;
   final AyahFiles files;
   final RecitationAudio audio;
+  final VoiceModelCubit voiceModel;
+  final VoiceEar ear;
 
   @override
-  Widget build(BuildContext context) => RepositoryProvider.value(
-    value: sdk,
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider.value(value: sdk),
+      RepositoryProvider.value(value: ear),
+      RepositoryProvider.value(value: store),
+    ],
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: settings),
@@ -49,6 +59,7 @@ class QuranApp extends StatelessWidget {
         BlocProvider(create: (_) => LibraryCubit(store)),
         BlocProvider(create: (_) => RecitationCubit(store, audio: audio)),
         BlocProvider(create: (_) => DownloadsCubit(files)),
+        BlocProvider.value(value: voiceModel),
       ],
       child: BlocListener<MushafSettingsCubit, MushafSettings>(
         listenWhen: (a, b) => a.riwaya != b.riwaya,

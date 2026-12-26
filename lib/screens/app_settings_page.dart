@@ -11,9 +11,11 @@ import '../app/strings.dart';
 import '../app/theme.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 import 'about_iqraa_page.dart';
 import 'mushaf_settings_page.dart';
+import 'voice_search_page.dart';
 
 class AppSettingsPage extends StatelessWidget {
   const AppSettingsPage({super.key});
@@ -178,6 +180,16 @@ class AppSettingsPage extends StatelessWidget {
                   MaterialPageRoute<void>(
                     builder: (_) => const AboutIqraaPage(),
                   ),
+                ),
+              ),
+              SettingRow(
+                icon: Icons.mic_none_rounded,
+                title: s.voiceNotice,
+                onTap: () => showAppSheet<void>(
+                  context,
+                  title: s.voiceNotice,
+                  builder: (_) =>
+                      const SingleChildScrollView(child: VoiceNotice()),
                 ),
               ),
               SettingRow(

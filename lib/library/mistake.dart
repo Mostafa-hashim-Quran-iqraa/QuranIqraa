@@ -1,7 +1,7 @@
 import '../mushaf/mushaf_index.dart';
 import 'tajweed.dart';
 
-/// A tajweed mistake that the reader marked on a word.
+/// A tajweed mistake on a word.
 class Mistake {
   const Mistake({
     required this.word,
@@ -10,6 +10,7 @@ class Mistake {
     required this.date,
     this.kind,
     this.corrected,
+    this.automatic = false,
   });
 
   final WordRef word;
@@ -20,6 +21,9 @@ class Mistake {
 
   /// Null until the reader reads it right.
   final DateTime? corrected;
+
+  /// Heard in a voice review, not marked by the reader.
+  final bool automatic;
 
   bool get isOpen => corrected == null;
 
@@ -36,6 +40,7 @@ class Mistake {
     kind: kind,
     date: date,
     corrected: corrected,
+    automatic: automatic,
   );
 
   Map<String, Object?> toJson() => {
@@ -48,6 +53,7 @@ class Mistake {
     'date': date.millisecondsSinceEpoch,
     if (corrected case final corrected?)
       'corrected': corrected.millisecondsSinceEpoch,
+    if (automatic) 'automatic': true,
   };
 
   static Mistake? read(Object? json) {
@@ -73,6 +79,7 @@ class Mistake {
         corrected: corrected is int
             ? DateTime.fromMillisecondsSinceEpoch(corrected)
             : null,
+        automatic: json['automatic'] == true,
       );
     }
     return null;

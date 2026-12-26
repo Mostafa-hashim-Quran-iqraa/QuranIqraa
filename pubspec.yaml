@@ -14,6 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
+  flutter_litert: ^4.5.0
   flutter_localizations:
     sdk: flutter
   http: ^1.2.0
@@ -26,7 +27,8 @@ dependencies:
     git:
       url: https://github.com/Mostafa-hashim-Quran-iqraa/QuranFlutterSDK.git
       path: quran_lib
-      ref: v1.2.1
+      ref: v1.3.0
+  record: ^7.2.0
   share_plus: ^13.0.0
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
@@ -42,6 +44,8 @@ flutter:
   assets:
     - assets/logo.png
     - assets/fonts/OFL.txt
+    # The Quran's sounds, for the voice search: README.md says how it is made.
+    - assets/voice/
   fonts:
     - family: Rubik
       fonts:

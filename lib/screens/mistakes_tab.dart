@@ -116,8 +116,17 @@ class _MistakeRow extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: ayahText(22, mistake.isOpen ? c.danger : c.text),
                   ),
-                  Text(
-                    s.mistake(mistake),
+                  Text.rich(
+                    TextSpan(
+                      text: s.mistake(mistake),
+                      children: [
+                        if (mistake.automatic)
+                          TextSpan(
+                            text: ' · ${s.automatic}',
+                            style: TextStyle(color: c.gold),
+                          ),
+                      ],
+                    ),
                     style: rubik(14, weight: 500, color: c.text),
                   ),
                   Text(

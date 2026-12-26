@@ -118,6 +118,20 @@ class QuranLibSdk implements MushafSdk {
   }
 
   @override
+  Future<List<WordRef>> words(Riwaya riwaya, int page) async {
+    final pages = await QuranLib.repository.getQuranPages();
+    return [
+      if (page >= 1 && page <= pages.length)
+        for (final line in pages[page - 1].lines)
+          for (final word in line.words)
+            if (!word.isAyahNumber) _ref(word),
+    ];
+  }
+
+  static WordRef _ref(WordModel word) =>
+      WordRef(AyahRef(word.surahId, word.ayah), word.word, word.wordText);
+
+  @override
   MushafTurner turner() => _Turner();
 
   @override
@@ -129,6 +143,8 @@ class QuranLibSdk implements MushafSdk {
     AyahRef? highlighted,
     List<AyahRef> bookmarks = const [],
     Set<String> mistakes = const {},
+    Set<String> hidden = const {},
+    String? reading,
     ValueChanged<int>? onPage,
     VoidCallback? onTap,
     AyahPressed? onAyahPressed,
@@ -136,8 +152,6 @@ class QuranLibSdk implements MushafSdk {
     Alignment status = Alignment.center,
   }) {
     final c = settings.colors;
-    WordRef ref(WordModel word) =>
-        WordRef(AyahRef(word.surahId, word.ayah), word.word, word.wordText);
     // The SDK tells of the page's tap after the word's.
     var taken = false;
     return MediaQuery.withNoTextScaling(
@@ -181,16 +195,23 @@ class QuranLibSdk implements MushafSdk {
               alignment: status,
             ),
           ),
+          hiddenWordLocations: hidden,
+          focusedWordLocation: reading,
+          focusedWordColor: c[MushafPart.selection],
           errorWordLocations: mistakes,
           errorHighlightColor: settings.night
               ? const Color(0xFFFF7A70)
               : const Color(0xFFD32F2F),
+          // The letters there keep the colours of the tajweed.
+          errorBackgroundColor: settings.riwaya == Riwaya.hafsTajweed
+              ? const Color(0x40E53935)
+              : null,
           onWordClicked: (word, _) {
-            if (word.isAyahNumber || !mistakes.contains(ref(word).location)) {
+            if (word.isAyahNumber || !mistakes.contains(_ref(word).location)) {
               return;
             }
             taken = true;
-            onMistake?.call(ref(word));
+            onMistake?.call(_ref(word));
           },
           onPageTap: () {
             if (!taken) onTap?.call();
@@ -199,7 +220,7 @@ class QuranLibSdk implements MushafSdk {
           onPageChanged: onPage,
           onWordLongPressed: (_, word, rect, _, _, _) => onAyahPressed?.call(
             AyahRef(word.surahId, word.ayah),
-            word.isAyahNumber ? null : ref(word),
+            word.isAyahNumber ? null : _ref(word),
             rect,
           ),
         ),

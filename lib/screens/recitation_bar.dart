@@ -14,6 +14,7 @@ class RecitationBar extends StatelessWidget {
     required this.onPage,
     required this.onPlay,
     required this.onPanel,
+    required this.onReview,
     super.key,
   });
 
@@ -23,6 +24,7 @@ class RecitationBar extends StatelessWidget {
   final ValueChanged<int> onPage;
   final VoidCallback onPlay;
   final VoidCallback onPanel;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,18 @@ class RecitationBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: _PagePill(page: page, onPage: onPage, onTap: onPanel),
+          ),
+          const SizedBox(width: 10),
+          _Pill(
+            width: height,
+            color: Palette.player,
+            tooltip: s.review,
+            onTap: onReview,
+            child: const Icon(
+              Icons.mic_rounded,
+              size: 24,
+              color: Palette.onDeep,
+            ),
           ),
           const SizedBox(width: 10),
           _Pill(

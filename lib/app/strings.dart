@@ -57,6 +57,100 @@ class S {
     'Type a surah, words of an ayah, or a page number',
   );
   String results(int n) => _('$n نتيجة', n == 1 ? '1 result' : '$n results');
+
+  // Search by voice.
+  String get voiceSearch => _('البحث بالصوت', 'Search by voice');
+  String get voiceStart => _('اقرأ من أي مكان', 'Recite from anywhere');
+  String get voiceStartHint => _(
+    'آية أو كام كلمة، والمصحف يفتح على مكانها',
+    'An ayah or a few words, and the Mushaf opens there',
+  );
+  String get voiceOpening => _('ثانية واحدة…', 'One moment…');
+  String get voiceMore => _('كمّل قراءة…', 'Go on reciting…');
+  String get voiceMany =>
+      _('الكلام ده في كذا موضع', 'These words are in several places');
+  String get voiceManyHint =>
+      _('كمّل قراءة، أو اختار الموضع', 'Go on reciting, or choose the place');
+  String get voiceNothing => _('ما قدرناش نحدد المكان', 'Place not found');
+  String get voiceNothingHint => _(
+    'اقرأ كلمات أكتر، وقرّب الموبايل منك',
+    'Recite more words, closer to the phone',
+  );
+  String get voiceFinish => _('خلّصت', 'Done');
+  String get voiceAgain => _('اقرأ تاني', 'Recite again');
+  String get voiceSoon => _(
+    'البحث بالصوت شغّال على مصاحف حفص بس، وباقي الروايات قريبًا',
+    'Search by voice works with the Hafs Mushafs. The other riwayat come soon',
+  );
+  String get voiceDownload =>
+      _('محتاج تحميل لمرة واحدة', 'It needs one download');
+  String voiceDownloadHint(int megabytes) => _(
+    '$megabytes ميجا، وبعدها بيشتغل من غير إنترنت. صوتك ما بيخرجش من الموبايل',
+    '$megabytes MB. After that it works without a connection. Your voice stays on the phone',
+  );
+  String get voiceDownloading => _('جاري التحميل', 'Downloading');
+  String get voiceDownloadFailed => _(
+    'التحميل ما كملش. اتأكد من الإنترنت، وهيكمّل من مكان ما وقف',
+    'The download did not finish. Check the connection: it goes on from where it stopped',
+  );
+  String get voiceNotAllowed =>
+      _('التطبيق محتاج إذن المايك', 'The app needs the microphone');
+  String get voiceNotAllowedHint => _(
+    'اسمح بالمايك من إعدادات الموبايل، وارجع تاني',
+    "Allow it in the phone's settings, then come back",
+  );
+  String get voiceBusy =>
+      _('المايك مش متاح دلوقتي', 'The microphone is not available');
+  String get voiceBusyHint => _(
+    'ممكن مكالمة أو تطبيق تاني بيستخدمه',
+    'A call or another app may be using it',
+  );
+  String get voiceNotice =>
+      _('تنبيه التعرّف على التلاوة', 'About understanding recitation');
+  String get understood => _('فهمت', 'I understand');
+
+  // The review by voice.
+  String get review => _('مراجعة بالصوت', 'Review by voice');
+  String get reviewSoon => _(
+    'المراجعة بالصوت شغّالة على مصاحف حفص بس، وباقي الروايات قريبًا',
+    'The review by voice works with the Hafs Mushafs. The other riwayat come soon',
+  );
+  String get reviewStart =>
+      _('اقرأ من أي مكان في الصفحة', 'Recite from anywhere on the page');
+  String get reviewFollowing => _('متابع معاك', 'Following you');
+  String get reviewEnd => _('إنهاء المراجعة', 'End the review');
+  String get hideAyahs => _('إخفاء الآيات', 'Hide the ayahs');
+  String get showAyahs => _('إظهار الآيات', 'Show the ayahs');
+  String get showWord => _('اظهر كلمة', 'Show a word');
+  String get automatic => _('تلقائي', 'Automatic');
+  String reviewMistakes(int n) => isArabic
+      ? switch (n) {
+          1 => 'خطأ واحد',
+          2 => 'خطأين',
+          <= 10 => '$n أخطاء',
+          _ => '$n خطأ',
+        }
+      : n == 1
+      ? '1 mistake'
+      : '$n mistakes';
+  String reviewDone(int n) => n == 0
+      ? _('ما شاء الله، مفيش أخطاء اتسجّلت', 'No mistakes were marked')
+      : _(
+          'اتسجّل ${reviewMistakes(n)} في تاب الأخطاء',
+          '${reviewMistakes(n)} marked in the Mistakes tab',
+        );
+
+  // As the model's licence words it. The Arabic one shows in every language.
+  static const voiceNoticeAr =
+      'هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا '
+      'يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا '
+      'بالمشافهة.';
+  static const voiceNoticeEn =
+      'This Quranic Teacher is an artificial-intelligence model that may make '
+      'mistakes. It is intended for assistance only and must not be relied '
+      'upon. It is not a replacement for a proficient, authorized teacher, '
+      'because the Quran is only received through oral transmission '
+      '(mushafahah).';
   String get jump => _('انتقال سريع', 'Jump to');
   String get byAyah => _('سورة وآية', 'Surah and ayah');
   String get byPage => _('صفحة', 'Page');

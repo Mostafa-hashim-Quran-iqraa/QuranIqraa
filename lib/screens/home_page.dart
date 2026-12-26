@@ -146,7 +146,7 @@ class _Header extends StatelessWidget {
                       child: InkWell(
                         onTap: () => push(const SearchPage()),
                         child: Padding(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsetsDirectional.only(start: 12),
                           child: Row(
                             children: [
                               const Icon(
@@ -165,6 +165,16 @@ class _Header extends StatelessWidget {
                                     color: const Color(0xCCFFFFFF),
                                   ),
                                 ),
+                              ),
+                              IconButton(
+                                tooltip: s.voiceSearch,
+                                icon: const Icon(
+                                  Icons.mic_rounded,
+                                  size: 22,
+                                  color: Palette.onDeep,
+                                ),
+                                onPressed: () =>
+                                    push(const SearchPage(byVoice: true)),
                               ),
                             ],
                           ),

@@ -237,8 +237,17 @@ class _WordMistakes extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 6),
-                              Text(
-                                s.mistake(m),
+                              Text.rich(
+                                TextSpan(
+                                  text: s.mistake(m),
+                                  children: [
+                                    if (m.automatic)
+                                      TextSpan(
+                                        text: ' · ${s.automatic}',
+                                        style: TextStyle(color: c.gold),
+                                      ),
+                                  ],
+                                ),
                                 style: rubik(14, weight: 500, color: c.text),
                               ),
                               CorrectButton(

@@ -14,6 +14,8 @@ import 'app/strings.dart';
 import 'audio/ayah_files.dart';
 import 'audio/just_recitation_audio.dart';
 import 'sdk/quran_lib_sdk.dart';
+import 'voice/voice_ear.dart';
+import 'voice/voice_model_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +28,12 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Rubik',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Muaalem FastConformer (obadx)',
+    ], await rootBundle.loadString('assets/voice/QML-LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Quran text for the voice search (tanzil.net, quran-transcript)',
+    ], await rootBundle.loadString('assets/voice/TEXT-LICENSE.txt'));
   });
   runApp(
     QuranApp(
@@ -33,6 +41,11 @@ Future<void> main() async {
       settings: settings,
       sdk: QuranLibSdk(),
       files: files,
+      voiceModel: VoiceModelCubit(
+        store,
+        Directory(p.join(support.path, 'voice')),
+      ),
+      ear: PhoneVoiceEar(),
       audio: JustRecitationAudio(
         files: files,
         labels: (clip) {

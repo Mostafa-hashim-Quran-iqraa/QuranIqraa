@@ -20,6 +20,9 @@ enum Riwaya {
   /// The recitations' files are numbered as in Hafs, those of Warsh too. A
   /// Mushaf numbered otherwise needs a table before it can play them.
   bool get playsRecitations => this == hafs || this == hafsTajweed;
+
+  /// Whether a recitation in it is understood. The model knows Hafs only.
+  bool get understandsVoice => this == hafs || this == hafsTajweed;
 }
 
 /// The frame around a surah's name. The names are those of the Android SDK.

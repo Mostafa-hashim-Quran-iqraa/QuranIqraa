@@ -4,21 +4,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/app.dart';
 import 'package:quran_iqraa/app/app_settings.dart';
+import 'package:quran_iqraa/app/strings.dart';
 import 'package:quran_iqraa/audio/ayah_files.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
+import 'package:quran_iqraa/voice/phoneme_index.dart';
+import 'package:quran_iqraa/voice/recitation_follower.dart';
+import 'package:quran_iqraa/voice/voice_ear.dart';
+import 'package:quran_iqraa/voice/voice_model_cubit.dart';
 
 import 'fakes.dart';
 
 void main() {
   late FakeMushafSdk sdk;
   late FakeAudio audio;
+  late FakeEar ear;
+  final pubspec = File('pubspec.yaml');
+  late VoiceModelCubit voiceModel;
 
   Future<void> start(
     WidgetTester tester, {
     String language = 'ar',
     Size size = const Size(390, 844),
+    bool withModel = true,
   }) async {
     tester.view
       ..physicalSize = size * 2
@@ -26,6 +35,16 @@ void main() {
     addTearDown(tester.view.reset);
     final store = await emptyStore();
     audio = FakeAudio();
+    ear = FakeEar();
+    voiceModel = VoiceModelCubit(
+      store,
+      Directory('.'),
+      // Any file that is there will do.
+      files: List.filled(
+        2,
+        VoiceFile('pubspec.yaml', withModel ? pubspec.lengthSync() : 5),
+      ),
+    );
     await tester.pumpWidget(
       QuranApp(
         store: store,
@@ -33,6 +52,8 @@ void main() {
         sdk: sdk,
         files: AyahFiles(Directory('nowhere')),
         audio: audio,
+        voiceModel: voiceModel,
+        ear: ear,
       ),
     );
     await tester.pumpAndSettle();
@@ -286,6 +307,218 @@ void main() {
           expect(tester.takeException(), null);
         },
       );
+    }
+  }
+
+  Future<void> speak(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('البحث بالصوت'));
+    await tester.pumpAndSettle();
+  }
+
+  VoiceMatch match(int surah, int ayah) =>
+      VoiceMatch(ayah: AyahRef(surah, ayah), from: 1, to: 1, differences: 0);
+
+  testWidgets('voice search: the notice, then the download', (tester) async {
+    await start(tester, withModel: false);
+    await speak(tester);
+    expect(find.text(S.voiceNoticeAr), findsOneWidget);
+    await tester.tap(find.text('فهمت'));
+    await tester.pumpAndSettle();
+    expect(find.text('محتاج تحميل لمرة واحدة'), findsOneWidget);
+    expect(ear.opened, 0);
+  });
+
+  testWidgets('voice search opens the only place there is', (tester) async {
+    await start(tester);
+    voiceModel.acceptNotice();
+    await speak(tester);
+    ear.events
+      ..add(const VoiceListening())
+      ..add(VoiceHeard(VoiceMatches([match(2, 3)], sure: true)));
+    await tester.pumpAndSettle();
+    expect(sdk.highlighted, const AyahRef(2, 3));
+    expect(ear.open, isFalse);
+  });
+
+  testWidgets('voice search lists the places to choose from', (tester) async {
+    await start(tester);
+    voiceModel.acceptNotice();
+    // From the search page this time.
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    await speak(tester);
+    ear.events
+      ..add(const VoiceListening())
+      ..add(VoiceHeard(VoiceMatches([match(2, 1), match(3, 1)])));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('خلّصت'));
+    await tester.pump();
+    expect(ear.finished, isTrue);
+    ear.events.add(const VoiceHeard(VoiceMatches([]), last: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('آل عمران، آية 1'));
+    await tester.pumpAndSettle();
+    expect(sdk.highlighted, const AyahRef(3, 1));
+  });
+
+  testWidgets('voice search without the microphone can be tried again', (
+    tester,
+  ) async {
+    await start(tester);
+    voiceModel.acceptNotice();
+    await speak(tester);
+    ear.events.add(const VoiceFailed(VoiceProblem.notAllowed));
+    await tester.pumpAndSettle();
+    expect(find.text('التطبيق محتاج إذن المايك'), findsOneWidget);
+    await tester.tap(find.text('اقرأ تاني'));
+    await tester.pumpAndSettle();
+    expect(ear.opened, 2);
+  });
+
+  Future<void> review(WidgetTester tester) async {
+    voiceModel.acceptNotice();
+    await openReader(tester);
+    await tester.tap(find.byTooltip('مراجعة بالصوت'));
+    await tester.pumpAndSettle();
+    ear.events.add(const VoiceListening());
+    await tester.pumpAndSettle();
+  }
+
+  const vowel = (rule: 'lahn', kind: 'vowel');
+  VoiceFollowed heard(
+    AyahRef? at, [
+    List<ReadWord> read = const [],
+    bool last = false,
+  ]) => VoiceFollowed(
+    FollowedStep(current: at == null ? null : ReadWord(at, 1), read: read),
+    last: last,
+  );
+
+  testWidgets('a review marks the word that is read, and the mistakes', (
+    tester,
+  ) async {
+    await start(tester);
+    await review(tester);
+    expect(ear.followed, [const AyahRef(2, 1)]);
+    expect(sdk.hidden, isEmpty);
+    ear.events.add(heard(const AyahRef(2, 1)));
+    await tester.pumpAndSettle();
+    expect(sdk.reading, '2:1:1');
+
+    ear.events.add(
+      heard(const AyahRef(2, 3), const [
+        ReadWord(AyahRef(2, 1), 1, {vowel}),
+        ReadWord(AyahRef(2, 2), 1, {vowel}),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(sdk.mistakes, {'2:1:1', '2:2:1'});
+    expect(find.text('خطأين'), findsOneWidget);
+
+    // One is read again, and right.
+    ear.events.add(
+      heard(const AyahRef(2, 3), const [ReadWord(AyahRef(2, 1), 1)]),
+    );
+    await tester.pumpAndSettle();
+    expect(sdk.mistakes, {'2:2:1'});
+
+    await tester.tap(find.byTooltip('إنهاء المراجعة'));
+    await tester.pump();
+    expect(ear.finished, isTrue);
+    ear.events.add(heard(null, const [ReadWord(AyahRef(2, 3), 1)], true));
+    await tester.pumpAndSettle();
+    expect(ear.open, isFalse);
+    expect(sdk.reading, isNull);
+    expect(find.text('اتسجّل خطأ واحد في تاب الأخطاء'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الأخطاء'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تلقائي'), findsOneWidget);
+  });
+
+  testWidgets('hidden words show when they are read, or asked for', (
+    tester,
+  ) async {
+    await start(tester);
+    await review(tester);
+    await tester.tap(find.byTooltip('إخفاء الآيات'));
+    await tester.pumpAndSettle();
+    expect(sdk.hidden, containsAll(['2:1:1', '2:2:1', '2:3:1', '2:4:1']));
+    ear.events.add(heard(const AyahRef(2, 1)));
+    await tester.pumpAndSettle();
+    expect(sdk.hidden, isNot(contains('2:1:1')));
+    await tester.tap(find.text('اظهر كلمة'));
+    await tester.pump();
+    expect(sdk.hidden, isNot(contains('2:2:1')));
+    expect(sdk.hidden, containsAll(['2:3:1', '2:4:1']));
+    await tester.tap(find.byTooltip('إظهار الآيات'));
+    await tester.pump();
+    expect(sdk.hidden, isEmpty);
+    // The app goes to the back: the microphone closes, and all shows.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(ear.open, isFalse);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the page turns after its last word, and follows the reader', (
+    tester,
+  ) async {
+    await start(tester);
+    await review(tester);
+    ear.events.add(heard(const AyahRef(2, 4)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(sdk.turned, isEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(sdk.turned, [3]);
+    // Still the same word: the page does not go back.
+    ear.events.add(heard(const AyahRef(2, 4)));
+    await tester.pump();
+    expect(sdk.turned, [3]);
+    ear.events.add(heard(const AyahRef(2, 2)));
+    await tester.pump();
+    expect(sdk.turned, [3, 2]);
+    // By hand, far away.
+    sdk.onPage!(50);
+    await tester.pumpAndSettle();
+    expect(ear.followed.last, const AyahRef(3, 1));
+    expect(sdk.turned, [3, 2]);
+  });
+
+  testWidgets('a review that cannot start says why', (tester) async {
+    await start(tester);
+    voiceModel.acceptNotice();
+    await openReader(tester);
+    await tester.tap(find.byTooltip('مراجعة بالصوت'));
+    await tester.pumpAndSettle();
+    ear.events.add(const VoiceFailed(VoiceProblem.notAllowed));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('التطبيق محتاج إذن المايك'), findsOneWidget);
+    expect(find.byTooltip('مراجعة بالصوت'), findsOneWidget);
+  });
+
+  for (final language in ['ar', 'en']) {
+    for (final size in const [Size(320, 568), Size(844, 390)]) {
+      testWidgets('the review fits $language $size', (tester) async {
+        await start(tester, language: language, size: size);
+        voiceModel.acceptNotice();
+        await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.mic_rounded));
+        await tester.pumpAndSettle();
+        ear.events.add(const VoiceListening());
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.visibility_rounded));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 }

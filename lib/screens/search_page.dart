@@ -10,9 +10,13 @@ import '../mushaf/mushaf_search.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
 import 'reader_page.dart';
+import 'voice_search_page.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({this.onPicked, super.key});
+  const SearchPage({this.onPicked, this.byVoice = false, super.key});
+
+  /// Starts with the voice search over it.
+  final bool byVoice;
 
   /// From inside the Mushaf: turns to the page instead of opening it anew.
   final ValueChanged<SearchHit>? onPicked;
@@ -26,6 +30,16 @@ class _SearchPageState extends State<SearchPage> {
   Timer? _wait;
   String _query = '';
   List<SearchHit> _hits = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.byVoice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_speak());
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -44,6 +58,12 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
+  bool _isWanted(int _, String word) =>
+      simplify(_query)
+          .split(' ')
+          .where((w) => w.length > 1)
+          .any(simplify(word).contains);
+
   void _open(SearchHit hit) {
     if (widget.onPicked case final onPicked?) {
       Navigator.of(context).pop();
@@ -51,6 +71,14 @@ class _SearchPageState extends State<SearchPage> {
     } else {
       openReader(context, hit.page, ayah: hit.ayah?.ref);
     }
+  }
+
+  Future<void> _speak() async {
+    FocusScope.of(context).unfocus();
+    final hit = await Navigator.of(context).push(
+      MaterialPageRoute<SearchHit>(builder: (_) => const VoiceSearchPage()),
+    );
+    if (hit != null && mounted) _open(hit);
   }
 
   @override
@@ -64,14 +92,18 @@ class _SearchPageState extends State<SearchPage> {
           padding: const EdgeInsetsDirectional.only(end: 16),
           child: TextField(
             controller: _text,
-            autofocus: true,
+            autofocus: !widget.byVoice,
             onChanged: _changed,
             textInputAction: TextInputAction.search,
             style: rubik(15, color: c.text),
             decoration: InputDecoration(
               hintText: s.searchHint,
               suffixIcon: _text.text.isEmpty && _query.isEmpty
-                  ? const Icon(Icons.search_rounded)
+                  ? IconButton(
+                      tooltip: s.voiceSearch,
+                      icon: Icon(Icons.mic_rounded, color: c.primary),
+                      onPressed: _speak,
+                    )
                   : IconButton(
                       tooltip: s.delete,
                       icon: const Icon(Icons.close_rounded),
@@ -103,17 +135,28 @@ class _SearchPageState extends State<SearchPage> {
                         style: rubik(13, weight: 600, color: c.gold),
                       ),
                     )
-                  : _Hit(hit: _hits[i - 1], query: _query, onTap: _open),
+                  : SearchHitRow(
+                      hit: _hits[i - 1],
+                      isFound: _isWanted,
+                      onTap: _open,
+                    ),
             ),
     );
   }
 }
 
-class _Hit extends StatelessWidget {
-  const _Hit({required this.hit, required this.query, required this.onTap});
+class SearchHitRow extends StatelessWidget {
+  const SearchHitRow({
+    required this.hit,
+    required this.isFound,
+    required this.onTap,
+    super.key,
+  });
 
   final SearchHit hit;
-  final String query;
+
+  /// Whether the ayah's word at this place, from 0, is one that was searched.
+  final bool Function(int place, String word) isFound;
   final ValueChanged<SearchHit> onTap;
 
   @override
@@ -159,18 +202,15 @@ class _Hit extends StatelessWidget {
     );
   }
 
-  /// The words of the query, in green. Whole words, so the letters keep
+  /// The words that were found, in green. Whole words, so the letters keep
   /// joining.
-  List<InlineSpan> _marked(String text, Palette c) {
-    final words = simplify(query).split(' ').where((w) => w.length > 1);
-    return [
-      for (final word in text.split(' '))
-        TextSpan(
-          text: '$word ',
-          style: words.any(simplify(word).contains)
-              ? TextStyle(color: c.primary, backgroundColor: c.primarySoft)
-              : null,
-        ),
-    ];
-  }
+  List<InlineSpan> _marked(String text, Palette c) => [
+    for (final (i, word) in text.split(' ').indexed)
+      TextSpan(
+        text: '$word ',
+        style: isFound(i, word)
+            ? TextStyle(color: c.primary, backgroundColor: c.primarySoft)
+            : null,
+      ),
+  ];
 }
