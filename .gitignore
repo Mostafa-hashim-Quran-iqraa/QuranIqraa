@@ -49,3 +49,6 @@ app.*.map.json
 
 # The empty Java project that was in this folder before the app
 /Quran Iqraa/
+
+# APKs for sending
+/release/

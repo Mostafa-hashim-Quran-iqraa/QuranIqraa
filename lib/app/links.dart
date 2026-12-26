@@ -26,20 +26,12 @@ const iqraaApps = [
     ios: '${_appStore}1459369199',
   ),
   (
-    nameAr: 'القرآن مباشر',
-    nameEn: 'Quran Mobasher',
-    aboutAr: 'جلسات قرآن مباشرة',
-    aboutEn: 'Live Quran sessions',
-    android: '${_playStore}maknoon.student',
-    ios: '${_appStore}1602922387',
-  ),
-  (
-    nameAr: 'تعاهد',
-    nameEn: 'Taahod',
-    aboutAr: 'تعاهد القرآن ومراجعته',
-    aboutEn: 'Keep up your Quran review',
-    android: '${_playStore}com.taahod',
-    ios: '${_appStore}6472090167',
+    nameAr: 'معلم إقراء',
+    nameEn: 'Iqraa Teacher',
+    aboutAr: 'للمعلمين والمعلمات في إقراء',
+    aboutEn: 'For the teachers of Iqraa',
+    android: '${_playStore}iqraa.teacher',
+    ios: '${_appStore}1459253791',
   ),
 ];
 
