@@ -60,7 +60,7 @@ class QuranApp extends StatelessWidget {
         },
         child: BlocBuilder<AppSettingsCubit, AppSettings>(
           builder: (context, app) => MaterialApp(
-            onGenerateTitle: (context) => 'قرآن إقراء',
+            onGenerateTitle: (context) => 'مصحف إقراء',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,

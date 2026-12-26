@@ -1,4 +1,4 @@
-# Quran Iqraa App Implementation Plan
+# Mushaf Iqraa App Implementation Plan
 
 **Goal:** the app in the spec, built on `quran_lib` v1.2.1.
 **Architecture:** `MushafSdk` (interface) hides the SDK; cubits hold settings, library, recitation and downloads, saved in shared_preferences; screens read the cubits.

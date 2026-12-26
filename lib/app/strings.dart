@@ -18,7 +18,7 @@ class S {
   /// The name in the app's language of what has two.
   String name(String ar, String en) => isArabic || en.isEmpty ? ar : en;
 
-  String get appName => _('قرآن إقراء', 'Quran Iqraa');
+  String get appName => _('مصحف إقراء', 'Mushaf Iqraa');
   String get retry => _('إعادة المحاولة', 'Try again');
   String get cancel => _('إلغاء', 'Cancel');
   String get delete => _('حذف', 'Delete');
@@ -266,8 +266,8 @@ class S {
   String get shareAppHint =>
       _('الدال على الخير كفاعله', 'Send it to family and friends');
   String get shareAppText => _(
-    'قرآن إقراء: مصحف كامل بتلاوات كبار القراء، وتكرار للحفظ، وتسجيل أخطاء التجويد وتصحيحها.',
-    'Quran Iqraa: the full Mushaf with recitations, repetition for memorising, and marking tajweed mistakes to correct.',
+    'مصحف إقراء: القرآن كاملًا بتلاوات كبار القراء، وتكرار للحفظ، وتسجيل أخطاء التجويد وتصحيحها.',
+    'Mushaf Iqraa: the whole Quran with recitations, repetition for memorising, and marking tajweed mistakes to correct.',
   );
   String get forAndroid => _('أندرويد', 'Android');
   String get forIphone => _('آيفون', 'iPhone');
