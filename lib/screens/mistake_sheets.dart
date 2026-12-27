@@ -9,6 +9,7 @@ import '../library/mistake.dart';
 import '../library/tajweed.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../widgets/ayah_text.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 
@@ -145,7 +146,7 @@ class _Word extends StatelessWidget {
     word.text,
     textAlign: TextAlign.center,
     textDirection: TextDirection.rtl,
-    style: ayahText(32, context.palette.danger),
+    style: riwayaText(context, 32, context.palette.danger),
   );
 }
 
@@ -221,7 +222,7 @@ class _WordMistakes extends StatelessWidget {
               index.ayah(word.ayah)?.text.trim() ?? '',
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: ayahText(19, c.text),
+              style: riwayaText(context, 19, c.text),
             ),
           ),
           if (plays) ...[

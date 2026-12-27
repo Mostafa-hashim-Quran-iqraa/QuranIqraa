@@ -7,6 +7,7 @@ import '../library/library.dart';
 import '../library/mistake.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../widgets/ayah_text.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
 import 'mistake_sheets.dart';
@@ -121,7 +122,11 @@ class _MistakeRow extends StatelessWidget {
                   Text(
                     mistake.word.text,
                     textDirection: TextDirection.rtl,
-                    style: ayahText(22, mistake.isOpen ? c.danger : c.text),
+                    style: riwayaText(
+                      context,
+                      22,
+                      mistake.isOpen ? c.danger : c.text,
+                    ),
                   ),
                   Text.rich(
                     TextSpan(

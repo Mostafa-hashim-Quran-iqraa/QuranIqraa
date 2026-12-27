@@ -11,15 +11,24 @@ import '../widgets/status_views.dart';
 import 'mushaf_sdk.dart';
 
 /// `quran_lib`, and the only file that knows it.
-///
-/// When its next version has the other riwayat and the frames: add them to
-/// [_versions], set [supportsFrames], and pass `suraFrame`, `pageBorder` and
-/// `pageBorderColor` in [pages]. Its functions will take the version too, so
-/// [index] has to ask for the riwaya's own.
 class QuranLibSdk implements MushafSdk {
   static const _versions = {
     Riwaya.hafs: QuranConstants.versionKingFahd1441,
     Riwaya.hafsTajweed: QuranConstants.versionKingFahd1441Colored,
+    Riwaya.shubah: QuranConstants.versionShubah,
+    Riwaya.duri: QuranConstants.versionDuri,
+    Riwaya.susi: QuranConstants.versionSusi,
+    Riwaya.qalun: QuranConstants.versionQalun,
+    Riwaya.warsh: QuranConstants.versionWarsh,
+  };
+
+  /// The riwayat other than Hafs have one font each, which comes with the SDK.
+  static const _fonts = {
+    Riwaya.shubah: 'QuranRiwayaShubah',
+    Riwaya.duri: 'QuranRiwayaDuri',
+    Riwaya.susi: 'QuranRiwayaSusi',
+    Riwaya.qalun: 'QuranRiwayaQalun',
+    Riwaya.warsh: 'QuranRiwayaWarsh',
   };
 
   final _indexes = <String, Future<MushafIndex>>{};
@@ -28,10 +37,15 @@ class QuranLibSdk implements MushafSdk {
   Set<Riwaya> get available => _versions.keys.toSet();
 
   @override
-  bool get supportsFrames => false;
+  bool get supportsFrames => true;
 
-  int _version(Riwaya riwaya) =>
-      _versions[riwaya] ?? QuranConstants.versionKingFahd1441;
+  @override
+  String? fontFamily(Riwaya riwaya) => switch (_fonts[riwaya]) {
+    final family? => 'packages/quran_lib/$family',
+    null => null,
+  };
+
+  int _version(Riwaya riwaya) => _versions[riwaya]!;
 
   @override
   Stream<SdkSetup> prepare(Riwaya riwaya) {
@@ -76,17 +90,18 @@ class QuranLibSdk implements MushafSdk {
   @override
   Future<MushafIndex> index(Riwaya riwaya) {
     final key = riwaya.numbering;
-    return _indexes[key] ??= _read().onError((Object e, StackTrace s) {
-      // Asked for again the next time.
-      _indexes.remove(key);
-      Error.throwWithStackTrace(e, s);
-    });
+    return _indexes[key] ??= _read(_version(riwaya))
+        .onError((Object e, StackTrace s) {
+          // Asked for again the next time.
+          _indexes.remove(key);
+          Error.throwWithStackTrace(e, s);
+        });
   }
 
-  Future<MushafIndex> _read() async {
-    final data = await QuranLib.repository.getQuranData();
+  Future<MushafIndex> _read(int version) async {
+    final data = await QuranLib.repository.getQuranData(version: version);
     if (data.isEmpty) throw StateError('The Mushaf has no data');
-    final quarters = await QuranLib.search.getQuarters();
+    final quarters = await QuranLib.search.getQuarters(version: version);
     return MushafIndex(
       surahs: [
         for (final s in data.suras)
@@ -120,7 +135,9 @@ class QuranLibSdk implements MushafSdk {
 
   @override
   Future<List<WordRef>> words(Riwaya riwaya, int page) async {
-    final pages = await QuranLib.repository.getQuranPages();
+    final pages = await QuranLib.repository.getQuranPages(
+      version: _version(riwaya),
+    );
     return [
       if (page >= 1 && page <= pages.length)
         for (final line in pages[page - 1].lines)
@@ -172,6 +189,9 @@ class QuranLibSdk implements MushafSdk {
           fontColor: c[MushafPart.text],
           suraHeaderColor: c[MushafPart.suraHeader],
           suraNameColor: c[MushafPart.suraName],
+          suraFrame: QuranSuraFrame.values.byName(settings.suraFrame.name),
+          pageBorder: QuranPageBorder.values.byName(settings.pageBorder.name),
+          pageBorderColor: c[MushafPart.pageBorder],
           ayahNumberColor: c[MushafPart.ayahNumber],
           headerColor: c[MushafPart.pageHeader],
           highlightColor: c[MushafPart.selection],

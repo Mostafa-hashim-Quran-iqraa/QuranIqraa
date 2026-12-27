@@ -13,7 +13,7 @@
 ### الوصف القصير
 
 ```text
-المصحف برواية حفص، بتلاوات القرّاء وألوان التجويد ومراجعة الحفظ بالصوت
+المصحف بست روايات، بتلاوات القرّاء وألوان التجويد ومراجعة الحفظ بالصوت
 ```
 
 ### الوصف الكامل
@@ -22,18 +22,20 @@
 مصحف إقراء تطبيق للقراءة والاستماع ومراجعة الحفظ، بواجهة عربية هادئة ومن غير إعلانات ولا تسجيل دخول.
 
 القراءة
-• المصحف كاملًا برواية حفص عن عاصم
-• مصحف التجويد بالألوان
+• المصحف كاملًا بست روايات: حفص وشعبة عن عاصم، وورش وقالون عن نافع، والدوري والسوسي عن أبي عمرو
+• مصحف التجويد بالألوان برواية حفص
+• براويز متعددة لأسماء السور وللصفحة
 • ألوان جاهزة للنهار والليل، مع إمكانية تخصيص لون الصفحة والخط
 • التنقل بالسورة أو الجزء أو رقم الصفحة، والعودة إلى آخر موضع قرأته
 
-الاستماع
+الاستماع (مع مصحف حفص)
 • أكثر من 35 قارئًا، بتلاوات مرتلة ومجوّدة ومعلّمة
 • تمييز الآية أثناء تلاوتها
 • تكرار الآية أو نطاق من الآيات، والتحكم في سرعة التلاوة
 • تحميل السور للاستماع دون إنترنت، والاستمرار في التلاوة والشاشة مغلقة
 
 مراجعة الحفظ
+• المراجعة والبحث بالصوت يعملان مع مصحف حفص
 • إخفاء الآيات وإظهارها كلمة كلمة أثناء التسميع
 • المراجعة بالصوت: اقرأ والتطبيق يتابعك في الصفحة وينبّهك إلى ما يحتاج إلى مراجعة
 • تسجيل الأخطاء على الكلمات بحسب أحكام التجويد، ومتابعة ما صُحّح منها
@@ -54,7 +56,7 @@
 ### الجديد في هذا الإصدار
 
 ```text
-الإصدار الأول من مصحف إقراء: القراءة والاستماع ومراجعة الحفظ بالصوت.
+الإصدار الأول من مصحف إقراء: المصحف بست روايات، والاستماع، ومراجعة الحفظ بالصوت.
 ```
 
 ### النص البديل للصور
@@ -82,7 +84,7 @@ Mushaf Iqraa
 ### Short description
 
 ```text
-The Quran in Hafs, with reciters, tajweed colours and review by voice
+The Quran in six riwayat, with reciters, tajweed colours and review by voice
 ```
 
 ### Full description
@@ -91,18 +93,20 @@ The Quran in Hafs, with reciters, tajweed colours and review by voice
 Mushaf Iqraa is a calm place to read the Quran, listen to it and review what you have memorised, with no advertisements and no sign-in.
 
 Reading
-• The whole Mushaf in the riwaya of Hafs from Asim
-• A Mushaf with tajweed colours
+• The whole Mushaf in six riwayat: Hafs and Shubah from Asim, Warsh and Qalun from Nafi, Al-Duri and Al-Susi from Abu Amr
+• A Mushaf of Hafs with tajweed colours
+• A choice of frames for the surahs' names and borders for the page
 • Ready colours for day and night, and your own colours for the page and the text
 • Go to a surah, a juz or a page, and return to where you stopped
 
-Listening
+Listening (with the Mushaf of Hafs)
 • More than 35 reciters, in murattal, mujawwad and teaching recitations
 • The ayah is highlighted while it is recited
 • Repeat an ayah or a range of ayahs, and change the speed
 • Download surahs to listen offline, and keep listening with the screen off
 
 Reviewing
+• Review and search by voice work with the Mushaf of Hafs
 • Hide the ayahs, and show them word by word as you recite
 • Review by voice: recite, and the app follows you on the page and points out what needs another look
 • Mark mistakes on words by their tajweed rule, and see which are corrected
@@ -123,7 +127,7 @@ The app needs the internet to download the Mushaf's files when it is first opene
 ### What's new
 
 ```text
-The first release of Mushaf Iqraa: read, listen, and review what you memorised by voice.
+The first release of Mushaf Iqraa: the Quran in six riwayat, recitations, and review by voice.
 ```
 
 ### Alt text

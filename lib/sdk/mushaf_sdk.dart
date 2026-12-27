@@ -44,6 +44,10 @@ abstract interface class MushafSdk {
   /// Whether it draws [SuraFrame] and [PageBorder].
   bool get supportsFrames;
 
+  /// The font that the texts of [riwaya] need, in the app's own lists too; null
+  /// when they are written in the usual one.
+  String? fontFamily(Riwaya riwaya);
+
   Stream<SdkSetup> prepare(Riwaya riwaya);
 
   Future<MushafIndex> index(Riwaya riwaya);

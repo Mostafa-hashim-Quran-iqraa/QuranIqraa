@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../widgets/ayah_text.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
 import 'reader_page.dart';
@@ -230,7 +231,7 @@ class _BookmarkRow extends StatelessWidget {
                       textDirection: TextDirection.rtl,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ayahText(18, c.text),
+                      style: riwayaText(context, 18, c.text),
                     ),
                   Text(
                     ayah == null ? s.surahName(name) : s.place(name, ayah.ayah),

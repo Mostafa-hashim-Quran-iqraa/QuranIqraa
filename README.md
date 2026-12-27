@@ -11,14 +11,12 @@ fvm flutter run
 fvm flutter test
 ```
 
-## تحديث الـ SDK لما الروايات والبراويز تنزل
+## الروايات والبراويز
 
-1. في `pubspec.yaml` غيّر `ref` بتاع `quran_lib` للإصدار الجديد، وبعدها `fvm flutter pub get`.
-2. في `lib/sdk/quran_lib_sdk.dart` (الملف الوحيد اللي يعرف الـ SDK):
-   - ضيف الروايات الجديدة في `_versions`. أي رواية فيها بتتفتح للاختيار بدل "قريبًا".
-   - خلّي `supportsFrames` بـ `true`، ومرّر `suraFrame` و`pageBorder` و`pageBorderColor` في `pages`.
-   - خلّي `index` يطلب فهرس الرواية نفسها.
-3. التلاوات أرقام آياتها على عدّ حفص. الرواية اللي عدّها مختلف صوتها مقفول لحد ما يبقى فيه جدول يربط العدّين (`playsRecitations` في `lib/mushaf/riwaya.dart`).
+من `quran_lib` 1.4.0: الروايات الخمسة وبراويز السور والصفحات. كله في `lib/sdk/quran_lib_sdk.dart`.
+
+- نصوص الروايات غير حفص محتاجة خطها، حتى في القوايم: `riwayaText` في `lib/widgets/ayah_text.dart`.
+- التلاوات أرقام آياتها على عدّ حفص. الرواية اللي عدّها مختلف صوتها مقفول لحد ما يبقى فيه جدول يربط العدّين (`playsRecitations` في `lib/mushaf/riwaya.dart`).
 
 ## البحث بالصوت
 

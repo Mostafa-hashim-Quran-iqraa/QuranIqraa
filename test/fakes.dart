@@ -78,6 +78,9 @@ class FakeMushafSdk implements MushafSdk {
   bool get supportsFrames => false;
 
   @override
+  String? fontFamily(Riwaya riwaya) => null;
+
+  @override
   Stream<SdkSetup> prepare(Riwaya riwaya) async* {
     if (failsOnce) {
       failsOnce = false;

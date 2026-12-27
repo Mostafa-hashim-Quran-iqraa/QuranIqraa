@@ -9,6 +9,7 @@ import '../library/library.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../widgets/ayah_text.dart';
 import '../widgets/controls.dart';
 import 'app_settings_page.dart';
 import 'audio_library_page.dart';
@@ -439,7 +440,7 @@ class _Juzs extends StatelessWidget {
                               textDirection: TextDirection.rtl,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: ayahText(18, c.text),
+                              style: riwayaText(context, 18, c.text),
                             ),
                             Text(
                               s.place(

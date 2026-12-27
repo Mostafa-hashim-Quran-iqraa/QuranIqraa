@@ -7,6 +7,7 @@ import '../app/strings.dart';
 import '../app/theme.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_search.dart';
+import '../widgets/ayah_text.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
 import 'reader_page.dart';
@@ -189,7 +190,7 @@ class SearchHitRow extends StatelessWidget {
                   Text.rich(
                     TextSpan(children: _marked(ayah.text, c)),
                     textDirection: TextDirection.rtl,
-                    style: ayahText(20, c.text),
+                    style: riwayaText(context, 20, c.text),
                   ),
                   const SizedBox(height: 4),
                   Text(

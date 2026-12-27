@@ -689,11 +689,11 @@ packages:
     dependency: "direct main"
     description:
       path: quran_lib
-      ref: "3c34cb40a1474904f5bb1e32997273ca89027be8"
-      resolved-ref: "3c34cb40a1474904f5bb1e32997273ca89027be8"
+      ref: "v1.4.0"
+      resolved-ref: "46eed0dff3ab36d230cd0ac5d1cec61dc0c9a59d"
       url: "https://github.com/Mostafa-hashim-Quran-iqraa/QuranFlutterSDK.git"
     source: git
-    version: "1.3.0"
+    version: "1.4.0"
   record:
     dependency: "direct main"
     description:
