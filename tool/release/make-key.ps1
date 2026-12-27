@@ -20,12 +20,16 @@ if ((Test-Path $properties) -and -not (Test-Path $store)) {
     throw "key.properties is there without upload-keystore.jks. Restore the key from your backup."
 }
 if (-not (Test-Path $store)) {
-    Write-Host 'Choose a password for the upload key. Nothing shows while you type.'
-    $password = Read-Password 'Password (8 or more English letters, digits or signs)'
+    # Asked for, unless IQRAA_KEY_PASSWORD already holds it.
+    $given = $env:IQRAA_KEY_PASSWORD
+    if ($given) { $password = $given } else {
+        Write-Host 'Choose a password for the upload key. Nothing shows while you type.'
+        $password = Read-Password 'Password (8 or more English letters, digits or signs)'
+    }
     if ($password -cnotmatch '^[!-~]{8,}$') {
         throw 'Use 8 or more English letters, digits or signs, without spaces.'
     }
-    if ($password -cne (Read-Password 'The same password again')) {
+    if (-not $given -and $password -cne (Read-Password 'The same password again')) {
         throw 'The two passwords are not the same. Nothing was made.'
     }
     $env:IQRAA_KEY_PASSWORD = $password
