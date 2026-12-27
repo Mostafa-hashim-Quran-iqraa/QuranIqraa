@@ -258,13 +258,20 @@ class LibraryCubit extends Cubit<Library> {
       if (!b.isSame(bookmark)) b,
   ]);
 
-  /// The same mistake again is a new one, not corrected.
-  void addMistake(String numbering, Mistake mistake) =>
-      _setMistakes(numbering, [
-        mistake,
-        for (final m in state.shelf(numbering).mistakes)
-          if (!m.isSame(mistake)) m,
-      ]);
+  /// The same mistake again is a new one, not corrected. One that was heard is
+  /// not made the reader's own by marking it.
+  void addMistake(String numbering, Mistake mistake) {
+    final before = state.shelf(numbering).mistakes;
+    if (!mistake.automatic &&
+        before.any((m) => m.needsReciting && m.isSame(mistake))) {
+      return;
+    }
+    _setMistakes(numbering, [
+      mistake,
+      for (final m in before)
+        if (!m.isSame(mistake)) m,
+    ]);
+  }
 
   /// [at] is null when it is not corrected after all.
   void correct(String numbering, Mistake mistake, DateTime? at) =>

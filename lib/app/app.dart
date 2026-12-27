@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,24 +71,62 @@ class QuranApp extends StatelessWidget {
           }
           context.read<MushafCubit>().open(settings.riwaya);
         },
-        child: BlocBuilder<AppSettingsCubit, AppSettings>(
-          builder: (context, app) => MaterialApp(
-            onGenerateTitle: (context) => 'مصحف إقراء',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: app.theme,
-            locale: Locale(app.language),
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            home: BlocBuilder<MushafCubit, MushafState>(
-              buildWhen: (a, b) => a.index != b.index,
-              builder: (context, state) =>
-                  state.index == null ? const SetupPage() : const HomePage(),
+        child: _GoesOn(
+          child: BlocBuilder<AppSettingsCubit, AppSettings>(
+            builder: (context, app) => MaterialApp(
+              onGenerateTitle: (context) => 'مصحف إقراء',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: app.theme,
+              locale: Locale(app.language),
+              supportedLocales: const [Locale('ar'), Locale('en')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              home: BlocBuilder<MushafCubit, MushafState>(
+                buildWhen: (a, b) => a.index != b.index,
+                builder: (context, state) =>
+                    state.index == null ? const SetupPage() : const HomePage(),
+              ),
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// Downloads that were cut while the phone was locked go on when it is opened.
+class _GoesOn extends StatefulWidget {
+  const _GoesOn({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_GoesOn> createState() => _GoesOnState();
+}
+
+class _GoesOnState extends State<_GoesOn> {
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () {
+      final mushaf = context.read<MushafCubit>();
+      if (mushaf.state.failed) mushaf.retry();
+      unawaited(context.read<VoiceModelCubit>().goOn());
+      context.read<DownloadsCubit>().goOn();
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

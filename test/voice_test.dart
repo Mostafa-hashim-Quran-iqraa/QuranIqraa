@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -196,11 +197,15 @@ void main() {
     setUp(() => folder = Directory.systemTemp.createTempSync('voice'));
     tearDown(() => folder.deleteSync(recursive: true));
 
-    Future<VoiceModelCubit> cubit(MockClient client) async => VoiceModelCubit(
+    Future<VoiceModelCubit> cubit(
+      MockClient client, {
+      List<Duration> delays = const [],
+    }) async => VoiceModelCubit(
       await emptyStore(),
       folder,
       client: () => client,
       files: files,
+      delays: delays,
     );
 
     final bodies = {
@@ -244,6 +249,44 @@ void main() {
       expect(asked, [null, null, 'bytes=2-']);
       expect(File('${folder.path}/b').readAsBytesSync(), bodies['b']);
     });
+
+    test(
+      'a cut one goes on by itself, now or when the app is opened',
+      () async {
+        final asked = <String?>[];
+        var offline = false;
+        final model = await cubit(
+          MockClient((r) async {
+            final range = r.headers['Range'];
+            asked.add(range);
+            if (offline) throw http.ClientException('abort');
+            final body = bodies[r.url.pathSegments.last]!;
+            final from = range == null
+                ? 0
+                : int.parse(range.split(RegExp('[=-]'))[1]);
+            return http.Response.bytes(
+              body.sublist(from, min(from + 2, body.length)),
+              from == 0 ? 200 : 206,
+            );
+          }),
+          delays: const [Duration.zero],
+        );
+        offline = true;
+        await model.download();
+        expect(asked, [null, null]);
+        expect((model.state.status as VoiceModelMissing).failed, isTrue);
+        offline = false;
+        asked.clear();
+        await model.goOn();
+        expect(asked, [null, 'bytes=2-', null, 'bytes=2-', 'bytes=4-']);
+        expect(model.state.status, isA<VoiceModelReady>());
+        // Files that do not open are not gotten again unasked.
+        await model.discard();
+        asked.clear();
+        await model.goOn();
+        expect(asked, isEmpty);
+      },
+    );
 
     test('a server that has nothing leaves nothing', () async {
       final model = await cubit(

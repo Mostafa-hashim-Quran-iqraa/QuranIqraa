@@ -74,6 +74,25 @@ void main() {
     expect(find.text('سورة البقرة'), findsOneWidget);
   });
 
+  testWidgets('a setup that failed while the phone was locked goes on', (
+    tester,
+  ) async {
+    sdk.failsOnce = true;
+    await start(tester);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('سورة البقرة'), findsOneWidget);
+  });
+
   testWidgets('reading: the page is kept, a tap shows the bars', (
     tester,
   ) async {
@@ -436,6 +455,44 @@ void main() {
     await tester.tap(find.text('الأخطاء'));
     await tester.pumpAndSettle();
     expect(find.textContaining('تلقائي'), findsOneWidget);
+  });
+
+  testWidgets('a mistake that was heard is corrected only by reciting', (
+    tester,
+  ) async {
+    await start(tester);
+    await review(tester);
+    ear.events.add(
+      heard(null, const [
+        ReadWord(AyahRef(2, 2), 1, {vowel}),
+      ], true),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الأخطاء'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('صحّحت الخطأ'), findsNothing);
+    await tester.tap(find.textContaining('تلقائي'));
+    await tester.pumpAndSettle();
+    expect(find.text('صحّحت الخطأ'), findsNothing);
+    expect(find.byTooltip('حذف'), findsNothing);
+
+    // Another review, from that ayah.
+    await tester.tap(find.text('سمّعها تاني'));
+    await tester.pumpAndSettle();
+    expect(ear.followed.last, const AyahRef(2, 2));
+    ear.events.add(const VoiceListening());
+    ear.events.add(
+      heard(null, const [
+        ReadWord(AyahRef(2, 2), 1, {vowel}),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(sdk.mistakes, {'2:2:1'});
+    ear.events.add(heard(null, const [ReadWord(AyahRef(2, 2), 1)], true));
+    await tester.pumpAndSettle();
+    expect(sdk.mistakes, isEmpty);
   });
 
   testWidgets('hidden words show when they are read, or asked for', (

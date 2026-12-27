@@ -265,6 +265,11 @@ class S {
   String get corrected => _('اتصحّحت', 'Corrected');
   String get markCorrected => _('صحّحت الخطأ', 'I corrected it');
   String get markWrong => _('لسه محتاج تصحيح', 'Not corrected yet');
+  String get reciteAgain => _('سمّعها تاني', 'Recite it again');
+  String get reciteAgainHint => _(
+    'الخطأ ده بيتصحّح لما تسمّع الآية صح',
+    'It is corrected when you recite the ayah right',
+  );
   String get hearAyah => _('اسمع الآية', 'Hear the ayah');
   String get openInMushaf => _('افتحها في المصحف', 'Open in the Mushaf');
   String get noMistakes => _('مفيش أخطاء مسجّلة', 'No mistakes marked');

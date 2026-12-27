@@ -149,12 +149,14 @@ class _Word extends StatelessWidget {
   );
 }
 
-/// The mistakes on [word]: hear its ayah, correct them, or delete them.
+/// The mistakes on [word]: hear its ayah, correct them, or delete them. Those
+/// that were heard are corrected by [onRecite].
 Future<void> showMistakes(
   BuildContext context, {
   required MushafIndex index,
   required String numbering,
   required WordRef word,
+  required VoidCallback onRecite,
   bool overMushaf = false,
   VoidCallback? onOpen,
 }) => showAppSheet<void>(
@@ -165,6 +167,7 @@ Future<void> showMistakes(
     index: index,
     numbering: numbering,
     word: word,
+    onRecite: onRecite,
     onOpen: onOpen,
   ),
 );
@@ -174,12 +177,14 @@ class _WordMistakes extends StatelessWidget {
     required this.index,
     required this.numbering,
     required this.word,
+    required this.onRecite,
     required this.onOpen,
   });
 
   final MushafIndex index;
   final String numbering;
   final WordRef word;
+  final VoidCallback onRecite;
   final VoidCallback? onOpen;
 
   @override
@@ -254,23 +259,36 @@ class _WordMistakes extends StatelessWidget {
                                 numbering: numbering,
                                 mistake: m,
                                 labelled: true,
+                                onRecite: () {
+                                  Navigator.of(context).pop();
+                                  onRecite();
+                                },
                               ),
+                              if (m.needsReciting)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Text(
+                                    s.reciteAgainHint,
+                                    style: rubik(12.5, color: c.textSoft),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
-                        IconButton(
-                          tooltip: s.delete,
-                          onPressed: () {
-                            library.removeMistake(numbering, m);
-                            if (mistakes.length == 1) {
-                              Navigator.of(context).pop();
-                            }
-                          },
-                          icon: Icon(
-                            Icons.delete_outline_rounded,
-                            color: c.textFaint,
+                        if (!m.needsReciting)
+                          IconButton(
+                            tooltip: s.delete,
+                            onPressed: () {
+                              library.removeMistake(numbering, m);
+                              if (mistakes.length == 1) {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                            icon: Icon(
+                              Icons.delete_outline_rounded,
+                              color: c.textFaint,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -353,17 +371,20 @@ class _ListenState extends State<_Listen> {
   }
 }
 
-/// Marks the mistake as corrected, or as not after all.
+/// Marks the mistake as corrected, or as not after all. One that was heard is
+/// recited again instead.
 class CorrectButton extends StatelessWidget {
   const CorrectButton({
     required this.numbering,
     required this.mistake,
+    required this.onRecite,
     this.labelled = false,
     super.key,
   });
 
   final String numbering;
   final Mistake mistake;
+  final VoidCallback onRecite;
 
   /// With its text, not the icon alone.
   final bool labelled;
@@ -372,19 +393,28 @@ class CorrectButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.palette;
-    final label = mistake.isOpen ? s.markCorrected : s.markWrong;
+    final recites = mistake.needsReciting;
+    final label = recites
+        ? s.reciteAgain
+        : mistake.isOpen
+        ? s.markCorrected
+        : s.markWrong;
     final icon = Icon(
-      mistake.isOpen
+      recites
+          ? Icons.mic_none_rounded
+          : mistake.isOpen
           ? Icons.check_circle_outline_rounded
           : Icons.check_circle_rounded,
       size: labelled ? 20 : 28,
       color: c.primary,
     );
-    void press() => context.read<LibraryCubit>().correct(
-      numbering,
-      mistake,
-      mistake.isOpen ? DateTime.now() : null,
-    );
+    final press = recites
+        ? onRecite
+        : () => context.read<LibraryCubit>().correct(
+            numbering,
+            mistake,
+            mistake.isOpen ? DateTime.now() : null,
+          );
     return labelled
         ? TextButton.icon(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),

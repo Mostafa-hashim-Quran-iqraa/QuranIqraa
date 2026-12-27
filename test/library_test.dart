@@ -97,6 +97,27 @@ void main() {
     },
   );
 
+  test(
+    'marking a mistake that was heard does not make it one of hand',
+    () async {
+      Mistake mistake({bool automatic = false}) => Mistake(
+        word: const WordRef(ayah, 2, 'كلمة'),
+        page: 2,
+        rule: TajweedRule.find('madd')!,
+        date: DateTime(2026),
+        automatic: automatic,
+      );
+      final library = LibraryCubit(await emptyStore())
+        ..addMistake('hafs', mistake(automatic: true))
+        ..addMistake('hafs', mistake());
+      expect(library.state.shelf('hafs').mistakes.single.needsReciting, isTrue);
+      library
+        ..correct('hafs', mistake(), DateTime(2026, 2))
+        ..addMistake('hafs', mistake());
+      expect(library.state.shelf('hafs').mistakes.single.automatic, isFalse);
+    },
+  );
+
   test('the rules\' ids are their own', () {
     expect({for (final r in tajweedRules) r.id}.length, tajweedRules.length);
     for (final r in tajweedRules) {

@@ -81,6 +81,39 @@ void main() {
     expect(c.state.done, isEmpty);
   });
 
+  test('a cut one goes on by itself, now or when the app is opened', () async {
+    var cuts = 1;
+    final asked = <String>[];
+    final c = DownloadsCubit(
+      files,
+      delays: const [Duration.zero],
+      client: () => MockClient((request) async {
+        asked.add(request.url.pathSegments.last);
+        if (asked.last == '002003.mp3' && cuts-- > 0) {
+          throw http.ClientException('abort');
+        }
+        return http.Response.bytes([1], 200);
+      }),
+    );
+    await c.download(reciter, surah);
+    expect(c.state.done, {(reciter, 2)});
+    await c.delete(reciter, surah);
+
+    cuts = 2;
+    await c.download(reciter, surah);
+    expect(c.state.done, isEmpty);
+    expect(c.state.failed!.key, (reciter, 2));
+    asked.clear();
+    c.goOn();
+    await c.stream.firstWhere((s) => s.done.isNotEmpty);
+    expect(asked, contains('002003.mp3'));
+    expect(asked, isNot(contains('002001.mp3')));
+    asked.clear();
+    c.goOn();
+    await pumpEventQueue();
+    expect(asked, isEmpty);
+  });
+
   test('a cancelled one stops', () async {
     late DownloadsCubit c;
     c = cubit((_) async {

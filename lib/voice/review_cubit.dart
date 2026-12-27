@@ -119,11 +119,13 @@ class ReviewCubit extends Cubit<ReviewState> {
         _sdk.words(_riwaya, p).then((words) => _words[p] = words),
   ]);
 
+  /// Listens from the ayah [from], or from the start of [page].
   Future<void> start(
     VoiceModelFiles model, {
     required Riwaya riwaya,
     required MushafIndex index,
     required int page,
+    AyahRef? from,
   }) async {
     if (state.isOn) return;
     _riwaya = riwaya;
@@ -136,7 +138,9 @@ class ReviewCubit extends Cubit<ReviewState> {
     // Stopped, or the screen is gone.
     if (isClosed || state.stage != ReviewStage.opening) return;
     _set();
-    _events = _ear.follow(model, index.firstAyahOf(page)).listen(_onEvent);
+    _events = _ear
+        .follow(model, from ?? index.firstAyahOf(page))
+        .listen(_onEvent);
   }
 
   void _onEvent(VoiceEvent event) {
@@ -185,15 +189,16 @@ class ReviewCubit extends Cubit<ReviewState> {
   void _onRead(ReadWord read) {
     _seen.add(read.location);
     final numbering = _riwaya.numbering;
-    // Read again, and right this time.
-    for (final mistake in [..._marked]) {
+    // Read again, and right this time: also those of the reviews before.
+    for (final mistake in _library.state.shelf(numbering).mistakes) {
+      if (!mistake.needsReciting) continue;
       if (mistake.word.location != read.location) continue;
       if (read.mistakes.any(
         (m) => m.rule == mistake.rule.id && m.kind == mistake.kind?.id,
       )) {
         continue;
       }
-      _marked.remove(mistake);
+      _marked.removeWhere(mistake.isSame);
       _library.correct(numbering, mistake, DateTime.now());
     }
     final page = _index.pageOf(read.ayah);

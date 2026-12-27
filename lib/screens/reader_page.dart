@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../app/app_settings.dart';
 import '../app/strings.dart';
@@ -20,6 +19,7 @@ import '../sdk/mushaf_sdk.dart';
 import '../voice/review_cubit.dart';
 import '../voice/voice_ear.dart';
 import '../voice/voice_model_cubit.dart';
+import '../widgets/keep_awake.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
@@ -35,20 +35,30 @@ import 'search_page.dart';
 import 'voice_search_page.dart';
 
 /// Opens the Mushaf at [page]. [ayah] is marked until the reader touches the
-/// page.
-void openReader(BuildContext context, int page, {AyahRef? ayah}) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ReaderPage(page: page, ayah: ayah),
-      ),
-    );
+/// page. With [review] the voice review starts, from that ayah.
+void openReader(
+  BuildContext context,
+  int page, {
+  AyahRef? ayah,
+  bool review = false,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => ReaderPage(page: page, ayah: ayah, review: review),
+  ),
+);
 
 /// The Mushaf. The bars lie over the page, so showing them moves nothing.
 class ReaderPage extends StatefulWidget {
-  const ReaderPage({required this.page, this.ayah, super.key});
+  const ReaderPage({
+    required this.page,
+    this.ayah,
+    this.review = false,
+    super.key,
+  });
 
   final int page;
   final AyahRef? ayah;
+  final bool review;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -88,8 +98,15 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       store: context.read(),
     );
     final keepAwake = context.read<AppSettingsCubit>().state.keepAwake;
-    if (keepAwake) unawaited(WakelockPlus.enable());
+    ScreenAwake.keep(this, on: keepAwake);
     _save();
+    if (widget.review) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final index = context.read<MushafCubit>().state.index;
+        if (index != null) unawaited(_startReview(index, widget.ayah));
+      });
+    }
   }
 
   @override
@@ -102,7 +119,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     unawaited(_review.close());
     _turner.dispose();
     _wide.dispose();
-    unawaited(WakelockPlus.disable());
+    ScreenAwake.keep(this, on: false);
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
   }
@@ -205,7 +222,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     from == null ? cubit.play(index, _page) : cubit.playFrom(index, from);
   }
 
-  Future<void> _startReview(MushafIndex index) async {
+  Future<void> _startReview(MushafIndex index, [AyahRef? from]) async {
     final riwaya = _settings.state.riwaya;
     if (!riwaya.understandsVoice) {
       showMessage(context, S.of(context).reviewSoon);
@@ -225,17 +242,24 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _panel = false;
     });
     _showBars(false);
-    unawaited(WakelockPlus.enable());
-    await _review.start(files, riwaya: riwaya, index: index, page: _page);
+    ScreenAwake.keep(this, on: true);
+    await _review.start(
+      files,
+      riwaya: riwaya,
+      index: index,
+      page: _page,
+      from: from,
+    );
   }
 
   void _onReview(ReviewState before, ReviewState now) {
     if (before.isOn && now.isOn && before.page != now.page) _goTo(now.page);
     if (!before.isOn || now.isOn) return;
     _showBars(true);
-    if (!context.read<AppSettingsCubit>().state.keepAwake) {
-      unawaited(WakelockPlus.disable());
-    }
+    ScreenAwake.keep(
+      this,
+      on: context.read<AppSettingsCubit>().state.keepAwake,
+    );
     final s = S.of(context);
     switch (now.problem) {
       case VoiceProblem.notAllowed:
@@ -378,6 +402,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                                         numbering: _numbering,
                                         word: word,
                                         overMushaf: true,
+                                        onRecite: () =>
+                                            _startReview(index, word.ayah),
                                       ),
                                       onPage: _onPage,
                                       onTap: _onTap,

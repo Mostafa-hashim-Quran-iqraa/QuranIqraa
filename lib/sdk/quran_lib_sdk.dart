@@ -6,6 +6,7 @@ import 'package:quran_lib/quran_lib.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings.dart';
 import '../mushaf/riwaya.dart';
+import '../widgets/keep_awake.dart';
 import '../widgets/status_views.dart';
 import 'mushaf_sdk.dart';
 
@@ -181,11 +182,14 @@ class QuranLibSdk implements MushafSdk {
           ],
           surahIdToHighlight: highlighted?.surah ?? -1,
           ayaNumberInSuraToHighlight: highlighted?.ayah ?? -1,
-          loadingBuilder: (_, progress) => MushafLoading(
-            progress: progress,
-            alignment: status,
-            background: c[MushafPart.background],
-            color: c[MushafPart.suraHeader],
+          loadingBuilder: (_, progress) => KeepAwake(
+            on: progress != null,
+            child: MushafLoading(
+              progress: progress,
+              alignment: status,
+              background: c[MushafPart.background],
+              color: c[MushafPart.suraHeader],
+            ),
           ),
           errorBuilder: (_, retry) => ColoredBox(
             color: c[MushafPart.background],

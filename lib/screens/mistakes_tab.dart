@@ -94,6 +94,12 @@ class _MistakeRow extends StatelessWidget {
     final s = S.of(context);
     final c = context.palette;
     final surah = index.surah(mistake.word.ayah.surah);
+    void recite() => openReader(
+      context,
+      mistake.page,
+      ayah: mistake.word.ayah,
+      review: true,
+    );
     return InkWell(
       onTap: () => showMistakes(
         context,
@@ -102,6 +108,7 @@ class _MistakeRow extends StatelessWidget {
         word: mistake.word,
         onOpen: () =>
             openReader(context, mistake.page, ayah: mistake.word.ayah),
+        onRecite: recite,
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 6, 8),
@@ -136,7 +143,11 @@ class _MistakeRow extends StatelessWidget {
                 ],
               ),
             ),
-            CorrectButton(numbering: numbering, mistake: mistake),
+            CorrectButton(
+              numbering: numbering,
+              mistake: mistake,
+              onRecite: recite,
+            ),
           ],
         ),
       ),

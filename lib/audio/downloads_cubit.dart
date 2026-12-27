@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 
+import '../app/downloading.dart';
 import '../mushaf/mushaf_index.dart';
 import 'ayah_files.dart';
 import 'reciters.dart';
@@ -45,14 +46,21 @@ class FailedDownload {
 /// Downloads surahs, one after the other. A file gets its name only when all
 /// of it is there.
 class DownloadsCubit extends Cubit<DownloadsState> {
-  DownloadsCubit(this._files, {http.Client Function()? client})
-    : _client = client ?? http.Client.new,
-      super(const DownloadsState());
+  DownloadsCubit(
+    this._files, {
+    http.Client Function()? client,
+    this._delays = retryDelays,
+  }) : _client = client ?? http.Client.new,
+       super(const DownloadsState());
 
   static const _atOnce = 4;
 
   final AyahFiles _files;
   final http.Client Function() _client;
+  final List<Duration> _delays;
+
+  /// Those that ended before their time, and nobody cancelled.
+  final _cut = <SurahKey, Surah>{};
   Future<void> _queue = Future.value();
 
   /// Finds which surahs of [reciter] are on the phone.
@@ -87,8 +95,16 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     if (state.running.containsKey(key) || state.done.contains(key)) {
       return Future.value();
     }
+    _cut.remove(key);
     emit(state.copyWith(running: {...state.running, key: 0}));
     return _queue = _queue.then((_) => _run(key, surah));
+  }
+
+  /// The downloads that were cut, again. The ayahs that came are kept.
+  void goOn() {
+    for (final MapEntry(key: (reciter, _), value: surah) in {..._cut}.entries) {
+      unawaited(download(reciter, surah));
+    }
   }
 
   void cancel(Reciter reciter, int surah) => emit(
@@ -103,12 +119,18 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     var next = 0;
     var finished = 0;
     var broken = false;
+    var refused = false;
     Future<void> worker() async {
       while (next < ayahs.length && !broken && wanted()) {
         final ayah = ayahs[next++];
         try {
-          await _get(client, key.$1, ayah);
-        } on Exception {
+          await keepTrying(
+            () => _get(client, key.$1, ayah),
+            wanted: () => wanted() && !broken,
+            delays: _delays,
+          );
+        } on Exception catch (e) {
+          refused = refused || e is Refused;
           broken = true;
           return;
         }
@@ -126,6 +148,7 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     await Future.wait([for (var i = 0; i < _atOnce; i++) worker()]);
     client.close();
     if (!wanted()) return;
+    if (broken && !refused) _cut[key] = surah;
     emit(
       state.copyWith(
         running: {...state.running}..remove(key),
@@ -141,8 +164,12 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     final response = await client
         .get(_files.remote(reciter, ayah))
         .timeout(const Duration(seconds: 60));
-    if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
-      throw HttpException('${response.statusCode}');
+    final status = response.statusCode;
+    if (status >= 400 && status < 500 && status != 408 && status != 429) {
+      throw Refused(status);
+    }
+    if (status != 200 || response.bodyBytes.isEmpty) {
+      throw HttpException('$status');
     }
     await file.parent.create(recursive: true);
     final part = File('${file.path}.part');

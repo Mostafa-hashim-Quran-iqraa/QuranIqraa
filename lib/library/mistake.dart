@@ -27,6 +27,10 @@ class Mistake {
 
   bool get isOpen => corrected == null;
 
+  /// Only reading the word right to the voice review corrects it: the reader is
+  /// not the judge of what was heard.
+  bool get needsReciting => automatic && isOpen;
+
   /// The same mistake on the same word.
   bool isSame(Mistake other) =>
       other.word == word &&

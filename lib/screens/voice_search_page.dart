@@ -12,6 +12,7 @@ import '../mushaf/mushaf_settings_cubit.dart';
 import '../voice/phoneme_index.dart';
 import '../voice/voice_ear.dart';
 import '../voice/voice_model_cubit.dart';
+import '../widgets/keep_awake.dart';
 import '../widgets/status_views.dart';
 import 'search_page.dart';
 
@@ -147,42 +148,45 @@ class _Download extends StatelessWidget {
     final status = this.status;
     final progress = status is VoiceModelDownloading ? status.progress : null;
     final failed = status is VoiceModelMissing && status.failed;
-    return _Panel(
-      icon: Icons.download_rounded,
-      action: progress != null
-          ? OutlinedButton(onPressed: cubit.cancel, child: Text(s.cancel))
-          : FilledButton(
-              onPressed: cubit.download,
-              child: Text(failed ? s.retry : s.download),
-            ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            progress == null ? s.voiceDownload : s.voiceDownloading,
-            textAlign: TextAlign.center,
-            style: rubik(18, weight: 600, color: c.text),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            failed ? s.voiceDownloadFailed : s.voiceDownloadHint(megabytes),
-            textAlign: TextAlign.center,
-            style: rubik(14, color: failed ? c.danger : c.textSoft),
-          ),
-          if (progress != null) ...[
-            const SizedBox(height: 24),
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(3),
+    return KeepAwake(
+      on: progress != null,
+      child: _Panel(
+        icon: Icons.download_rounded,
+        action: progress != null
+            ? OutlinedButton(onPressed: cubit.cancel, child: Text(s.cancel))
+            : FilledButton(
+                onPressed: cubit.download,
+                child: Text(failed ? s.retry : s.download),
+              ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              progress == null ? s.voiceDownload : s.voiceDownloading,
+              textAlign: TextAlign.center,
+              style: rubik(18, weight: 600, color: c.text),
             ),
             const SizedBox(height: 8),
             Text(
-              '${(progress * 100).floor()}%',
-              style: rubik(14, weight: 500, color: c.textSoft),
+              failed ? s.voiceDownloadFailed : s.voiceDownloadHint(megabytes),
+              textAlign: TextAlign.center,
+              style: rubik(14, color: failed ? c.danger : c.textSoft),
             ),
+            if (progress != null) ...[
+              const SizedBox(height: 24),
+              LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${(progress * 100).floor()}%',
+                style: rubik(14, weight: 500, color: c.textSoft),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

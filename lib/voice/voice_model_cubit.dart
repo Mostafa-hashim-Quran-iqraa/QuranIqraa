@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../app/downloading.dart';
 import '../app/store.dart';
 
 /// Where the model is downloaded from. To serve it from the company's server,
@@ -77,6 +78,7 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
     this._folder, {
     http.Client Function()? client,
     this._files = const [_spectrum, _reader],
+    this._delays = retryDelays,
   }) : _client = client ?? http.Client.new,
        super(
          VoiceModelState(
@@ -92,11 +94,15 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
   final Store _store;
   final Directory _folder;
   final http.Client Function() _client;
+  final List<Duration> _delays;
 
   /// The spectrum, then the reader.
   final List<VoiceFile> _files;
 
   http.Client? _running;
+
+  /// The last download ended before its time, and nobody cancelled it.
+  bool _cut = false;
 
   /// One download writes at a time: a cancelled one ends before the next.
   Future<void> _work = Future.value();
@@ -104,6 +110,11 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
   int get bytes => _files.fold(0, (sum, f) => sum + f.bytes);
 
   File _local(VoiceFile file) => File(p.join(_folder.path, file.name));
+
+  File _part(VoiceFile file) => File('${_local(file).path}.part');
+
+  static Future<int> _lengthOf(File file) async =>
+      await file.exists() ? await file.length() : 0;
 
   static bool _whole(File file, VoiceFile wanted) =>
       file.existsSync() && file.lengthSync() == wanted.bytes;
@@ -123,6 +134,7 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
   Future<void> download() {
     if (_running != null || state.status is VoiceModelReady) return _work;
     final client = _running = _client();
+    _cut = false;
     _set(const VoiceModelDownloading(0));
     return _work = _work.then((_) => _download(client));
   }
@@ -132,18 +144,29 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
       await _folder.create(recursive: true);
       var before = 0;
       for (final file in _files) {
-        await _get(client, file, before);
+        await keepTrying(
+          () => _get(client, file, before),
+          wanted: () => _running == client && !isClosed,
+          delays: _delays,
+          size: () => _lengthOf(_part(file)),
+        );
         before += file.bytes;
       }
       if (_running == client && !isClosed) _set(_ready);
     } on Exception {
       if (_running == client && !isClosed) {
+        _cut = true;
         _set(const VoiceModelMissing(failed: true));
       }
     } finally {
       client.close();
       if (_running == client) _running = null;
     }
+  }
+
+  /// The download again, if it was cut.
+  Future<void> goOn() async {
+    if (_cut) await download();
   }
 
   /// What is here stays for the next time.
@@ -158,8 +181,8 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
   Future<void> _get(http.Client client, VoiceFile file, int before) async {
     final local = _local(file);
     if (_whole(local, file)) return;
-    final part = File('${local.path}.part');
-    var have = await part.exists() ? await part.length() : 0;
+    final part = _part(file);
+    var have = await _lengthOf(part);
     if (have > file.bytes) have = 0;
     if (have < file.bytes) {
       final request = http.Request('GET', Uri.parse(voiceModelUrl + file.name));
@@ -170,7 +193,10 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
       if (response.statusCode == 200) {
         have = 0;
       } else if (response.statusCode != 206) {
-        throw HttpException('${response.statusCode}');
+        final status = response.statusCode;
+        throw status < 500 && status != 408 && status != 429
+            ? Refused(status)
+            : HttpException('$status');
       }
       final sink = part.openWrite(
         mode: have == 0 ? FileMode.writeOnly : FileMode.writeOnlyAppend,
@@ -178,7 +204,7 @@ class VoiceModelCubit extends Cubit<VoiceModelState> {
       var shown = 0.0;
       try {
         await for (final bytes in response.stream.timeout(
-          const Duration(seconds: 30),
+          const Duration(seconds: 20),
         )) {
           if (_running != client) throw const HttpException('cancelled');
           sink.add(bytes);
