@@ -71,4 +71,5 @@ Reciter('Husary_128kbps', '...', '...',
 ## قبل النشر
 
 - مراجعة شروط استخدام التلاوات من everyayah.com.
-- توقيع نسخة الـ release.
+- نشر صفحة سياسة الخصوصية `store/privacy-policy.html` على لينك عام.
+- توقيع نسخة Google Play وبناؤها: `tool/release/make-key.ps1`. النصوص والصور في `store/`.

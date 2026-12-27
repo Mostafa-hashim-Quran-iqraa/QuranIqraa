@@ -1,0 +1,52 @@
+# خطوات Google Play Console
+
+## قبل ما تبدأ
+
+1. انشر `store/privacy-policy.html` على لينك عام في موقع إقراء. جوجل بتطلب لينك، والملف لوحده مش كفاية.
+2. شغّل `tool/release/make-key.ps1`. بيعمل مفتاح التوقيع بباسورد تكتبه إنت، ويبني الملف في `release/google-play/`.
+3. احتفظ بنسخة من `android/upload-keystore.jks` و`android/key.properties` والباسورد بعيد عن الجهاز ده، وما ترفعهمش على GitHub.
+
+## إنشاء التطبيق
+
+| الخانة | الإجابة |
+|---|---|
+| الاسم | مصحف إقراء |
+| اللغة الأساسية | العربية |
+| النوع | App، مجاني |
+| رقم التطبيق (package) | `com.iqraa.quran`، وما ينفعش يتغيّر بعد أول رفع |
+| التصنيف | Books & Reference |
+| إيميل التواصل | `iqraamobileapp@gmail.com` (نفس إيميل تطبيق إقراء على المتجر، راجعه) |
+| الموقع | https://quraniqraa.com |
+
+## App content
+
+| القسم | الإجابة | السبب |
+|---|---|---|
+| Privacy policy | لينك الصفحة اللي نشرتها | التطبيق بيستخدم المايك |
+| Ads | No | مفيش إعلانات |
+| App access | كل المزايا متاحة من غير دخول | مفيش حسابات |
+| Content rating | نوع التطبيق مرجعي، وكل الأسئلة No | مفيش عنف ولا محتوى من المستخدمين ولا شراء |
+| Target audience | 13 سنة فأكبر | الأعمار الأقل ليها شروط سياسة العائلات |
+| Data safety | لا يجمع بيانات ولا يشاركها | الصوت بيتحلّل على الموبايل وما بيخرجش منه |
+| Government / Financial / Health | No | |
+| Advertising ID | No | الإذن مش موجود في التطبيق |
+
+## Foreground service
+
+لو طلب تبرير `FOREGROUND_SERVICE_MEDIA_PLAYBACK` اختار Media playback، واكتب:
+
+```text
+The user starts a recitation of the Quran. It keeps playing with the screen off or in another app, with a media notification that pauses or stops it.
+```
+
+وممكن يطلب لينك فيديو قصير: شغّل تلاوة، اقفل الشاشة، وبيّن الإشعار وهو بيوقفها.
+
+## الرفع
+
+1. Release > Testing > Internal testing: ارفع ملف الـ AAB وجرّبه من المتجر على موبايلك الأول.
+2. فعّل Play App Signing لما يعرضه عليك.
+3. Store listing: النصوص من `LISTING.md`، والصور من `icon-512.png` و`feature-graphic-ar.png` و`screenshots/`.
+4. لو الحساب شخصي ومعمول بعد 13 نوفمبر 2023، لازم اختبار مغلق بـ 12 شخص لمدة 14 يوم متواصلة قبل النشر العام.
+5. بعد النجاح انقل الإصدار لـ Production.
+
+كل رفع جديد محتاج رقم أكبر بعد علامة `+` في `pubspec.yaml` (دلوقتي `1.2.0+3`).

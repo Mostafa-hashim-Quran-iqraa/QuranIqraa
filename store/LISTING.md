@@ -1,0 +1,141 @@
+# نصوص صفحة Google Play
+
+اللغة الأساسية للصفحة: العربية (ar). والإنجليزية (en-US) ترجمة ليها.
+
+## العربية
+
+### اسم التطبيق
+
+```text
+مصحف إقراء
+```
+
+### الوصف القصير
+
+```text
+المصحف برواية حفص، بتلاوات القرّاء وألوان التجويد ومراجعة الحفظ بالصوت
+```
+
+### الوصف الكامل
+
+```text
+مصحف إقراء تطبيق للقراءة والاستماع ومراجعة الحفظ، بواجهة عربية هادئة ومن غير إعلانات ولا تسجيل دخول.
+
+القراءة
+• المصحف كاملًا برواية حفص عن عاصم
+• مصحف التجويد بالألوان
+• ألوان جاهزة للنهار والليل، مع إمكانية تخصيص لون الصفحة والخط
+• التنقل بالسورة أو الجزء أو رقم الصفحة، والعودة إلى آخر موضع قرأته
+
+الاستماع
+• أكثر من 35 قارئًا، بتلاوات مرتلة ومجوّدة ومعلّمة
+• تمييز الآية أثناء تلاوتها
+• تكرار الآية أو نطاق من الآيات، والتحكم في سرعة التلاوة
+• تحميل السور للاستماع دون إنترنت، والاستمرار في التلاوة والشاشة مغلقة
+
+مراجعة الحفظ
+• إخفاء الآيات وإظهارها كلمة كلمة أثناء التسميع
+• المراجعة بالصوت: اقرأ والتطبيق يتابعك في الصفحة وينبّهك إلى ما يحتاج إلى مراجعة
+• تسجيل الأخطاء على الكلمات بحسب أحكام التجويد، ومتابعة ما صُحّح منها
+
+البحث والتنظيم
+• البحث باسم السورة أو بكلمات من الآية أو بصوتك
+• حفظ الآيات وتصنيفها ومشاركتها
+• تصدير نسخة احتياطية من المرجعيات والأخطاء واستيرادها
+
+خصوصيتك
+يعمل التعرّف على التلاوة على هاتفك بعد تحميل ملفه مرة واحدة (121 ميجابايت)، ولا يُسجَّل صوتك ولا يُرسَل إلى أي جهة.
+
+تنبيه: التعرّف على التلاوة يعتمد على الذكاء الاصطناعي وقد يخطئ، فهو للإعانة فقط ولا يغني عن معلّم متقن مُجاز.
+
+يحتاج التطبيق إلى الإنترنت لتحميل ملفات المصحف عند التشغيل الأول.
+```
+
+### الجديد في هذا الإصدار
+
+```text
+الإصدار الأول من مصحف إقراء: القراءة والاستماع ومراجعة الحفظ بالصوت.
+```
+
+### النص البديل للصور
+
+| الملف | النص |
+|---|---|
+| `feature-graphic-ar.png` | اسم التطبيق مصحف إقراء بلون ذهبي على خلفية خضراء بزخارف هندسية |
+| `1-mushaf.png` | صفحة من سورة البقرة في المصحف بخلفية فاتحة |
+| `2-tajweed.png` | صفحة من سورة البقرة بأحكام التجويد الملوّنة |
+| `3-listen.png` | مشغّل التلاوة أسفل الصفحة مع تمييز الآية التي تُتلى |
+| `4-review.png` | صفحة مراجعة أُخفيت آياتها وظهر أولها أثناء التسميع |
+| `5-mistakes.png` | قائمة الأخطاء المسجّلة وأحكام التجويد الخاصة بها |
+| `6-night.png` | صفحة المصحف بألوان القراءة الليلية |
+| `7-reciters.png` | المكتبة الصوتية وقائمة القرّاء وأزرار التحميل |
+| `8-home.png` | الشاشة الرئيسية وبها آخر موضع للقراءة والبحث وقائمة السور |
+
+## English (en-US)
+
+### App name
+
+```text
+Mushaf Iqraa
+```
+
+### Short description
+
+```text
+The Quran in Hafs, with reciters, tajweed colours and review by voice
+```
+
+### Full description
+
+```text
+Mushaf Iqraa is a calm place to read the Quran, listen to it and review what you have memorised, with no advertisements and no sign-in.
+
+Reading
+• The whole Mushaf in the riwaya of Hafs from Asim
+• A Mushaf with tajweed colours
+• Ready colours for day and night, and your own colours for the page and the text
+• Go to a surah, a juz or a page, and return to where you stopped
+
+Listening
+• More than 35 reciters, in murattal, mujawwad and teaching recitations
+• The ayah is highlighted while it is recited
+• Repeat an ayah or a range of ayahs, and change the speed
+• Download surahs to listen offline, and keep listening with the screen off
+
+Reviewing
+• Hide the ayahs, and show them word by word as you recite
+• Review by voice: recite, and the app follows you on the page and points out what needs another look
+• Mark mistakes on words by their tajweed rule, and see which are corrected
+
+Search and order
+• Search by a surah's name, by words of an ayah, or by voice
+• Save, tag and share ayahs
+• Export a backup of your bookmarks and mistakes, and import it
+
+Your privacy
+Recitation is understood on your phone, after one download of 121 MB. Your voice is not recorded and is not sent to anyone.
+
+Please note: understanding recitation relies on artificial intelligence and may make mistakes. It is there to help, and does not replace a certified teacher.
+
+The app needs the internet to download the Mushaf's files when it is first opened. It is in Arabic and English.
+```
+
+### What's new
+
+```text
+The first release of Mushaf Iqraa: read, listen, and review what you memorised by voice.
+```
+
+### Alt text
+
+| File | Text |
+|---|---|
+| `feature-graphic-en.png` | The name Mushaf Iqraa in gold on a green background with geometric ornaments |
+| `1-mushaf.png` | A page of Surah Al-Baqarah in the light Mushaf |
+| `2-tajweed.png` | A page of Surah Al-Baqarah with coloured tajweed rules |
+| `3-listen.png` | The recitation player below a page, with the recited ayah highlighted |
+| `4-review.png` | A review page with its ayahs hidden and the first ones shown |
+| `5-mistakes.png` | The list of marked mistakes with their tajweed rules |
+| `6-night.png` | A Mushaf page in night colours |
+| `7-reciters.png` | The audio library with its reciters and download buttons |
+| `8-home.png` | The home screen with the last place, the search and the surahs |

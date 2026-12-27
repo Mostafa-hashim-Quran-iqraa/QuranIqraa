@@ -15,6 +15,7 @@ import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 import 'about_iqraa_page.dart';
 import 'mushaf_settings_page.dart';
+import 'privacy_page.dart';
 import 'voice_search_page.dart';
 
 class AppSettingsPage extends StatelessWidget {
@@ -190,6 +191,14 @@ class AppSettingsPage extends StatelessWidget {
                   title: s.voiceNotice,
                   builder: (_) =>
                       const SingleChildScrollView(child: VoiceNotice()),
+                ),
+              ),
+              SettingRow(
+                icon: Icons.privacy_tip_outlined,
+                title: s.privacy,
+                trailing: arrow,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PrivacyPage()),
                 ),
               ),
               SettingRow(

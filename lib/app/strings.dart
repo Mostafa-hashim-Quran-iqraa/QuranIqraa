@@ -409,6 +409,7 @@ class S {
   String get chamber => _('عضوية الغرفة التجارية', 'Chamber of commerce');
   String get site => _('الموقع', 'Website');
 
+  String get privacy => _('سياسة الخصوصية', 'Privacy policy');
   String get licenses => _('التراخيص', 'Licences');
 
   String part(MushafPart part) => switch (part) {

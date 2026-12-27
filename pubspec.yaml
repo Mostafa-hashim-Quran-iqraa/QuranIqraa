@@ -1,7 +1,7 @@
 name: quran_iqraa
 description: The Quran, to read and to listen to.
 publish_to: none
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.0
@@ -27,7 +27,8 @@ dependencies:
     git:
       url: https://github.com/Mostafa-hashim-Quran-iqraa/QuranFlutterSDK.git
       path: quran_lib
-      ref: v1.3.0
+      # After v1.3.0: a cut download goes on from where it stopped.
+      ref: 3c34cb40a1474904f5bb1e32997273ca89027be8
   record: ^7.2.0
   share_plus: ^13.0.0
   shared_preferences: ^2.5.6
