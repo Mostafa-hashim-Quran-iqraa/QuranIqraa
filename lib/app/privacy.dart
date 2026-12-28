@@ -17,7 +17,7 @@ const privacyAr = <(String?, String)>[
   ),
   (
     'صورة شاشة القفل',
-    'لو اخترت صورة من الاستوديو خلفية للآية، التطبيق بياخد الصورة دي بس. ولو اخترت "صورة القفل الحالية"، أندرويد بيطلب إذن الصور، وممكن يطلب كمان الوصول إلى كل الملفات. التطبيق بيستخدمهم عشان يقرا صورة شاشة القفل بس، وما بيفتحش أي صورة أو ملف تاني، وتقدر تلغيهم بعدها من إعدادات الموبايل. نسخة الصورة بتفضل على موبايلك بس: ما بتترفعش، وما بتدخلش في النسخ الاحتياطي ولا في النسخة اللي بتصدّرها. وبتتمسح لما تدوس "إزالة صورتي" أو تختار غيرها أو تمسح التطبيق. إذن الإشعارات بيتطلب بس لو اخترت الآية تظهر في إشعار.',
+    'لو اخترت صورة من الاستوديو خلفية للآية، التطبيق بياخد الصورة دي بس. نسخة الصورة بتفضل على موبايلك بس: ما بتترفعش، وما بتدخلش في النسخ الاحتياطي ولا في النسخة اللي بتصدّرها. وبتتمسح لما تدوس "إزالة صورتي" أو تختار غيرها أو تمسح التطبيق. إذن الإشعارات بيتطلب بس لو اخترت الآية تظهر في إشعار.',
   ),
   (
     'الإنترنت',
@@ -56,7 +56,7 @@ const privacyEn = <(String?, String)>[
   ),
   (
     'The lock screen photo',
-    'If you pick a photo from the gallery for the ayah, the app takes that photo only. If you choose "My lock picture now", Android asks for the photos permission, and may ask for All files access too. The app uses them only to read the picture on your lock screen, and opens no other photo or file; you can withdraw them afterwards in your phone\'s settings. The photo\'s copy stays on your phone: it is not uploaded, and is in neither the phone\'s backup nor the one you export. It is deleted when you press "Remove my photo", pick another or delete the app. Permission for notifications is asked for only if you choose to have the ayah in one.',
+    'If you pick a photo from the gallery for the ayah, the app takes that photo only. The photo\'s copy stays on your phone: it is not uploaded, and is in neither the phone\'s backup nor the one you export. It is deleted when you press "Remove my photo", pick another or delete the app. Permission for notifications is asked for only if you choose to have the ayah in one.',
   ),
   (
     'The internet',

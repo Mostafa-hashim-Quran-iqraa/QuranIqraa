@@ -45,22 +45,13 @@ The user starts a recitation of the Quran. It keeps playing with the screen off 
 
 | الإذن | ليه |
 |---|---|
-| `MANAGE_EXTERNAL_STORAGE` | "صورة القفل الحالية": قراية الصورة اللي على شاشة القفل، من أندرويد 13. بيفتح صفحة "كل الملفات" في الإعدادات بعد شرح في التطبيق. **محتاج موافقة جوجل، شوف تحت** |
-| `READ_MEDIA_IMAGES` | نفس السبب، ومن غيره الصورة ما بتتقريش على HONOR. **محتاج إقرار برضه** |
-| `READ_EXTERNAL_STORAGE` | نفس السبب، لحد أندرويد 12 بس |
 | `SET_WALLPAPER` | الآية على خلفية شاشة القفل، ولما المستخدم يدوس الزرار بس. ما بيسألش المستخدم |
 | `POST_NOTIFICATIONS` | الآية في إشعار صامت. بيتطلب لما المستخدم يختار الطريقة دي بس |
 | `RECEIVE_BOOT_COMPLETED` | تكملة تغيير الآية بعد إعادة التشغيل. ما بيسألش المستخدم |
 
-الصورة سواء من الاستوديو أو من شاشة القفل ما بتخرجش من الموبايل، فإجابات Data safety زي ما هي.
+الصورة اللي من الاستوديو ما بتخرجش من الموبايل، فإجابات Data safety زي ما هي.
 
-**قبل الرفع: صلاحيات صورة القفل ممكن ترفض التطبيق.** جوجل بيطلب إقرار (Permissions declaration) لـ "All files access" ولـ "Photo and video permissions". الاستخدامات المسموحة لكل الملفات زي إدارة الملفات والنسخ الاحتياطي، والخلفيات مش منها. النص للإقرار:
-
-```text
-The user can place a Quran ayah on their current lock screen picture. Android gives no other way to read that picture: WallpaperManager.getWallpaperFile() needs this permission from Android 13, and MediaStore and the photo picker cannot return it. It is asked for only when the user presses "My lock picture now", after an explanation, and is used for that one call. No other file is opened, and nothing leaves the device.
-```
-
-لو جوجل رفض: امسح سطور `MANAGE_EXTERNAL_STORAGE` و`READ_MEDIA_IMAGES` و`READ_EXTERNAL_STORAGE` من `AndroidManifest.xml`. ساعتها زرار "صورة القفل الحالية" بيختفي لوحده، واختيار صورة من الاستوديو بيفضل شغال.
+**مفيش أذونات للصور ولا للملفات.** جوجل وقّفت 1.4.0 (رقم 7) بسبب `READ_MEDIA_IMAGES`، وكان فيها كمان `MANAGE_EXTERNAL_STORAGE`، فاتشالوا من 1.4.1. المستخدم بيختار الصورة من الاستوديو من غير إذن. ارفع 1.4.1 مكان رقم 7 في كل المسارات اللي هو فيها، وما تبعتش رقم 7 للمراجعة.
 
 ## الرفع
 
