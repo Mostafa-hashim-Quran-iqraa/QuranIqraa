@@ -36,6 +36,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Beside the app that is on the phone: `flutter build apk -P trial=true`.
         if (project.hasProperty("trial")) applicationIdSuffix = ".audiotest"
     }
@@ -86,6 +87,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation("androidx.work:work-runtime:2.10.5")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
     testImplementation("junit:junit:4.13.2")
     // Android's own is empty in the unit tests.
     testImplementation("org.json:json:20250517")

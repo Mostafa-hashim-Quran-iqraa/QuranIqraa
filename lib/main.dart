@@ -15,6 +15,7 @@ import 'audio/ayah_files.dart';
 import 'audio/just_recitation_audio.dart';
 import 'audio/old_reciters.dart';
 import 'audio/reciters_cubit.dart';
+import 'home/android_widgets.dart';
 import 'sdk/quran_lib_sdk.dart';
 import 'voice/voice_ear.dart';
 import 'voice/voice_model_cubit.dart';
@@ -49,6 +50,7 @@ Future<void> main() async {
         Directory(p.join(support.path, 'voice')),
       ),
       ear: PhoneVoiceEar(),
+      widgets: Platform.isAndroid ? AndroidWidgets() : null,
       audio: JustRecitationAudio(
         files: files,
         labels: (clip) {

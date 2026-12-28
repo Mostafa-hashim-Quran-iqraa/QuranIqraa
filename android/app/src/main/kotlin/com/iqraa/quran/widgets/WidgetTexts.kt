@@ -1,0 +1,32 @@
+package com.iqraa.quran.widgets
+
+/** The words of the widgets and the lock screen, in the app's language and not the phone's. */
+class WidgetTexts(language: String) {
+    val arabic = language != "en"
+
+    private fun of(ar: String, en: String) = if (arabic) ar else en
+
+    fun name(ar: String, en: String) = if (arabic || en.isEmpty()) ar else en
+
+    val openFirst get() = of("افتح التطبيق الأول", "Open the app first")
+    val continueReading get() = of("كمّل قراءتك", "Continue reading")
+    val search get() = of("بحث", "Search")
+    val play get() = of("تشغيل", "Play")
+    val pause get() = of("إيقاف مؤقت", "Pause")
+    val next get() = of("الآية التالية", "Next ayah")
+    val previous get() = of("الآية السابقة", "Previous ayah")
+    val listen get() = of("استمع للآية", "Listen to the ayah")
+    val another get() = of("آية تانية", "Another ayah")
+
+    fun surah(ar: String, en: String) = of("سورة $ar", "Surah ${name(ar, en)}")
+
+    /** [ref] is "surah:ayah". */
+    fun surahAyah(ar: String, en: String, ref: String) = "${surah(ar, en)} • ${ayah(ref)}"
+
+    fun ayahPlace(ar: String, en: String, ref: String) = "${name(ar, en)} • ${ayah(ref)}"
+
+    fun reading(at: ReadingState) =
+        of("صفحة ${at.page} • الجزء ${at.juz}", "Page ${at.page} • Juz ${at.juz}")
+
+    private fun ayah(ref: String) = ref.substringAfter(':').let { of("آية $it", "ayah $it") }
+}

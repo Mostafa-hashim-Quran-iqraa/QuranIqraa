@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The names in the phone's own list of widgets. -->
+<resources>
+    <string name="widget_player">Player</string>
+    <string name="widget_player_about">Play the recitation from the home screen</string>
+    <string name="widget_ayah">Ayah</string>
+    <string name="widget_ayah_about">An ayah that changes by itself</string>
+    <string name="widget_reading">Continue reading</string>
+    <string name="widget_reading_about">Back to the last page you read</string>
+</resources>

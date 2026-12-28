@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="15dp" android:paddingTop="13dp" android:paddingRight="15dp" android:paddingBottom="13dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="33dp" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingEnd="8dp" android:paddingStart="0dp">
+            <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:includeFontPadding="false"/>
+            <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:includeFontPadding="false"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/widget_search" android:layout_width="33dp" android:layout_height="33dp" android:padding="7dp" android:src="@drawable/widget_search"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/widget_ayah" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
+    <!-- The controls of a player keep their places in every language. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="42dp" android:gravity="center" android:layoutDirection="ltr">
+        <ImageView android:id="@+id/widget_previous" android:layout_width="33dp" android:layout_height="33dp" android:padding="7dp" android:src="@drawable/widget_previous"/>
+        <ImageView android:id="@+id/widget_play" android:layout_width="42dp" android:layout_height="42dp" android:padding="9dp" android:src="@drawable/widget_play" android:layout_marginLeft="17dp" android:layout_marginRight="17dp"/>
+        <ImageView android:id="@+id/widget_next" android:layout_width="33dp" android:layout_height="33dp" android:padding="7dp" android:src="@drawable/widget_next"/>
+    </LinearLayout>
+</LinearLayout>
