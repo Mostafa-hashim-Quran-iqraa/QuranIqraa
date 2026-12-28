@@ -288,13 +288,18 @@ void main() {
     expect(find.textContaining('اختارها من الاستوديو'), findsOneWidget);
   });
 
-  testWidgets('says that some phones show the notification until unlocked', (
+  testWidgets('says what keeps the notification off some lock screens', (
     tester,
   ) async {
     await start(tester);
     await turnOn(tester);
     await press(tester, 'إشعار صامت');
-    expect(find.textContaining('زي HONOR'), findsOneWidget);
+    expect(find.textContaining('على HONOR'), findsOneWidget);
+    // Two settings on Samsung, and what the second does to other apps.
+    expect(
+      find.textContaining(RegExp('Cards.*Show content.*كل التطبيقات')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a photo that cannot be read says so', (tester) async {
