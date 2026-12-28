@@ -107,7 +107,7 @@ def privacy():
         block = re.search(rf'const {name} = .*?\[\n(.*?)\n\];', source, re.S)[1]
         text = r"'((?:[^'\\]|\\.)*)'"
         rows = re.findall(rf"\(\s*(?:null|{text}),\s*((?:{text}\s*)+),?\s*\)", block)
-        assert len(rows) == 8, (name, len(rows))
+        assert len(rows) == 9, (name, len(rows))
         clean = lambda t: html.escape(re.sub(r'\\(.)', r'\1', t), quote=False)
         return '\n'.join(
             (f'<h2>{clean(row[0])}</h2>\n' if row[0] else '')

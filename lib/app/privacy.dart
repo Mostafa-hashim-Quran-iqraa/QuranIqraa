@@ -16,6 +16,10 @@ const privacyAr = <(String?, String)>[
     'مكان القراءة والمرجعيات والأخطاء والإعدادات والملفات اللي نزّلتها. محفوظة على موبايلك، وإحنا ما بنوصلّهاش. لو النسخ الاحتياطي بتاع الموبايل شغّال، ممكن النظام يحفظ نسخة منها في حسابك إنت. ولما تصدّر نسخة، إنت اللي بتختار تروح فين.',
   ),
   (
+    'صورة شاشة القفل',
+    'لو اخترت صورتك خلفية للآية، إنت اللي بتختارها، والتطبيق ما بيشوفش باقي صورك. نسختها بتفضل على موبايلك بس: ما بتترفعش، وما بتدخلش في النسخ الاحتياطي ولا في النسخة اللي بتصدّرها. وبتتمسح لما تدوس "إزالة صورتي" أو تختار غيرها أو تمسح التطبيق. إذن الإشعارات بيتطلب بس لو اخترت الآية تظهر في إشعار.',
+  ),
+  (
     'الإنترنت',
     'التطبيق بينزّل ملفات المصحف والتلاوات وملف التعرّف على التلاوة من سيرفر إقراء على أمازون. زي أي موقع، السيرفر ده بيشوف عنوان الإنترنت (IP) بتاعك وقت التحميل، وأمازون ليها سياستها.',
   ),
@@ -49,6 +53,10 @@ const privacyEn = <(String?, String)>[
   (
     'What is kept on your phone',
     'Your place, bookmarks, mistakes, settings and the files you downloaded. They are on your phone, and we have no access to them. If the phone\'s own backup is on, the system may keep a copy in your own account. When you export a backup, you choose where it goes.',
+  ),
+  (
+    'The lock screen photo',
+    'If you put the ayah on a photo of yours, you pick that photo, and the app does not see the others. Its copy stays on your phone: it is not uploaded, and is in neither the phone\'s backup nor the one you export. It is deleted when you press "Remove my photo", pick another or delete the app. Permission for notifications is asked for only if you choose to have the ayah in one.',
   ),
   (
     'The internet',
