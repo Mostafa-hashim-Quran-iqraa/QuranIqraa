@@ -45,6 +45,15 @@ for name, scale in DENSITIES.items():
     save(full, folder / 'ic_launcher.png', round(48 * scale))
     for layer, im in layers.items():
         save(im, folder / f'ic_launcher_{layer}.png', round(108 * scale))
+
+# Android draws only a notification icon's shape: the logo, as large as its 24 allow.
+tight = cut.crop(shape.getbbox())
+side = round(max(tight.size) * 24 / 22)
+notice = Image.new('RGBA', (side, side), (255, 255, 255, 0))
+notice.paste(tight, ((side - tight.width) // 2, (side - tight.height) // 2))
+for name, scale in DENSITIES.items():
+    save(notice, RES / f'drawable-{name}/ic_notification.png', round(24 * scale))
+
 xml = RES / 'mipmap-anydpi-v26/ic_launcher.xml'
 xml.parent.mkdir(exist_ok=True)
 xml.write_text('''<?xml version="1.0" encoding="utf-8"?>
