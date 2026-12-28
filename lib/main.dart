@@ -13,6 +13,8 @@ import 'app/store.dart';
 import 'app/strings.dart';
 import 'audio/ayah_files.dart';
 import 'audio/just_recitation_audio.dart';
+import 'audio/old_reciters.dart';
+import 'audio/reciters_cubit.dart';
 import 'sdk/quran_lib_sdk.dart';
 import 'voice/voice_ear.dart';
 import 'voice/voice_model_cubit.dart';
@@ -23,6 +25,7 @@ Future<void> main() async {
   final store = Store(await SharedPreferences.getInstance());
   final support = await getApplicationSupportDirectory();
   final files = AyahFiles(Directory(p.join(support.path, 'audio')));
+  moveOldDownloads(files.root);
   final settings = AppSettingsCubit(store);
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
@@ -41,6 +44,7 @@ Future<void> main() async {
       settings: settings,
       sdk: QuranLibSdk(),
       files: files,
+      reciters: RecitersCubit(store),
       voiceModel: VoiceModelCubit(
         store,
         Directory(p.join(support.path, 'voice')),

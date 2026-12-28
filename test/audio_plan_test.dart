@@ -70,8 +70,7 @@ void main() {
     );
   });
 
-  test('every reciter is there once', () {
-    expect({for (final r in reciters) r.id}.length, reciters.length);
-    expect(reciters.first.initials('محمود خليل الحصري'), 'م\u200C ح');
+  test('the letters of a reciter without a picture', () {
+    expect(firstReciter.initials('محمود خليل الحصري'), 'م\u200C ح');
   });
 }

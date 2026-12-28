@@ -1,12 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/app.dart';
 import 'package:quran_iqraa/app/app_settings.dart';
 import 'package:quran_iqraa/app/strings.dart';
 import 'package:quran_iqraa/audio/ayah_files.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
+import 'package:quran_iqraa/audio/reciters_cubit.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/screens/privacy_page.dart';
@@ -23,6 +27,7 @@ void main() {
   late FakeEar ear;
   final pubspec = File('pubspec.yaml');
   late VoiceModelCubit voiceModel;
+  var online = true;
 
   Future<void> start(
     WidgetTester tester, {
@@ -53,6 +58,14 @@ void main() {
         sdk: sdk,
         files: AyahFiles(Directory('nowhere')),
         audio: audio,
+        reciters: RecitersCubit(
+          store,
+          client: () => MockClient(
+            (_) async => online
+                ? http.Response.bytes(utf8.encode(jsonEncode(recitations)), 200)
+                : throw http.ClientException('no'),
+          ),
+        ),
         voiceModel: voiceModel,
         ear: ear,
       ),
@@ -60,7 +73,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  setUp(() => sdk = FakeMushafSdk());
+  setUp(() {
+    sdk = FakeMushafSdk();
+    online = true;
+  });
 
   Future<void> openReader(WidgetTester tester) async {
     await tester.tap(find.text('سورة البقرة'));
@@ -275,6 +291,24 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'تطبيق'));
     await tester.pumpAndSettle();
     expect(sdk.shown.light, lightPresets[3].colors);
+  });
+
+  testWidgets('the library waits for the list of the reciters', (tester) async {
+    online = false;
+    await start(tester);
+    await tester.tap(find.byTooltip('المكتبة الصوتية'));
+    await tester.pumpAndSettle();
+    expect(find.text('محمود علي البنا'), findsNothing);
+    online = true;
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+    expect(find.text('محمود علي البنا'), findsOneWidget);
+    await tester.ensureVisible(find.text('ورش'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ورش'));
+    await tester.pumpAndSettle();
+    expect(find.text('محمود علي البنا'), findsNothing);
+    expect(find.text('ياسين الجزائري'), findsOneWidget);
   });
 
   for (final language in ['ar', 'en']) {

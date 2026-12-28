@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import '../app/strings.dart';
 import '../app/theme.dart';
 import '../audio/recitation_cubit.dart';
 import '../audio/reciters.dart';
+import '../audio/reciters_cubit.dart';
 import '../mushaf/mushaf_search.dart';
 import '../widgets/controls.dart';
 import '../widgets/status_views.dart';
@@ -26,6 +29,13 @@ class _AudioLibraryPageState extends State<AudioLibraryPage> {
   var _filter = _Filter.all;
   String _name = '';
 
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<RecitersCubit>();
+    if (cubit.state.list.isEmpty) unawaited(cubit.load());
+  }
+
   bool _shown(Reciter r) =>
       switch (_filter) {
         _Filter.all => true,
@@ -43,7 +53,8 @@ class _AudioLibraryPageState extends State<AudioLibraryPage> {
     final chosen = context.select<RecitationCubit, Reciter>(
       (cubit) => cubit.state.reciter,
     );
-    final shown = reciters.where(_shown).toList();
+    final reciters = context.watch<RecitersCubit>().state;
+    final shown = reciters.list.where(_shown).toList();
     return Scaffold(
       appBar: AppBar(title: Text(s.audioLibrary)),
       body: SafeArea(
@@ -84,7 +95,11 @@ class _AudioLibraryPageState extends State<AudioLibraryPage> {
               ),
             ),
             Expanded(
-              child: shown.isEmpty
+              child: reciters.failed
+                  ? LoadFailed(onRetry: context.read<RecitersCubit>().load)
+                  : reciters.list.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : shown.isEmpty
                   ? EmptyState(
                       icon: Icons.person_search_rounded,
                       title: s.searchEmpty,

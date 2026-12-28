@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/store.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
+import 'package:quran_iqraa/audio/reciters.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/mushaf/riwaya.dart';
@@ -50,6 +51,39 @@ MushafIndex sampleIndex() {
     ],
   );
 }
+
+/// As `recitations.json` has them.
+const recitations = [
+  {
+    'reciter': 'husary',
+    'riwayah': 'hafs-an-asim',
+    'style': 'murattal',
+    'name_ar': 'محمود خليل الحصري',
+    'name_en': 'Mahmoud Khalil Al-Husary',
+    'bitrate_kbps': 128,
+    'broken_ayahs': <String>[],
+  },
+  {
+    'reciter': 'al-banna',
+    'riwayah': 'hafs-an-asim',
+    'style': 'mujawwad',
+    'name_ar': 'محمود علي البنا',
+    'name_en': 'Mahmoud Ali Al-Banna',
+    'bitrate_kbps': 32,
+    'broken_ayahs': ['002/003', '003/002'],
+  },
+  {
+    'reciter': 'yassin',
+    'riwayah': 'warsh-an-nafi',
+    'style': 'murattal',
+    'name_ar': 'ياسين الجزائري',
+    'name_en': 'Yassin Al-Jazaery',
+    'bitrate_kbps': 64,
+    'broken_ayahs': <String>[],
+  },
+];
+
+final reciters = [for (final r in recitations) Reciter.fromJson(r)!];
 
 class FakeMushafSdk implements MushafSdk {
   /// Fails the first time when true.

@@ -7,6 +7,7 @@ import '../audio/ayah_files.dart';
 import '../audio/downloads_cubit.dart';
 import '../audio/recitation_audio.dart';
 import '../audio/recitation_cubit.dart';
+import '../audio/reciters_cubit.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_settings.dart';
@@ -27,6 +28,7 @@ class QuranApp extends StatelessWidget {
     required this.sdk,
     required this.files,
     required this.audio,
+    required this.reciters,
     required this.voiceModel,
     required this.ear,
     super.key,
@@ -37,6 +39,7 @@ class QuranApp extends StatelessWidget {
   final MushafSdk sdk;
   final AyahFiles files;
   final RecitationAudio audio;
+  final RecitersCubit reciters;
   final VoiceModelCubit voiceModel;
   final VoiceEar ear;
 
@@ -59,7 +62,14 @@ class QuranApp extends StatelessWidget {
                 ..open(context.read<MushafSettingsCubit>().state.riwaya),
         ),
         BlocProvider(create: (_) => LibraryCubit(store)),
-        BlocProvider(create: (_) => RecitationCubit(store, audio: audio)),
+        BlocProvider.value(value: reciters),
+        BlocProvider(
+          create: (_) => RecitationCubit(
+            store,
+            audio: audio,
+            reciters: reciters.state.list,
+          ),
+        ),
         BlocProvider(create: (_) => DownloadsCubit(files)),
         BlocProvider.value(value: voiceModel),
       ],
@@ -112,6 +122,7 @@ class _GoesOnState extends State<_GoesOn> {
       if (mushaf.state.failed) mushaf.retry();
       unawaited(context.read<VoiceModelCubit>().goOn());
       context.read<DownloadsCubit>().goOn();
+      unawaited(context.read<RecitersCubit>().load());
     },
   );
 
@@ -119,6 +130,7 @@ class _GoesOnState extends State<_GoesOn> {
   void initState() {
     super.initState();
     _lifecycle;
+    unawaited(context.read<RecitersCubit>().load());
   }
 
   @override
@@ -128,5 +140,10 @@ class _GoesOnState extends State<_GoesOn> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      BlocListener<RecitersCubit, RecitersState>(
+        listener: (context, state) =>
+            context.read<RecitationCubit>().update(state.list),
+        child: widget.child,
+      );
 }

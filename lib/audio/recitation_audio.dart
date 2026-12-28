@@ -1,3 +1,4 @@
+import '../mushaf/mushaf_index.dart';
 import 'recitation_plan.dart';
 import 'reciters.dart';
 
@@ -8,12 +9,16 @@ class RecitationClip {
     required this.reciter,
     required this.surahAr,
     required this.surahEn,
+    this.skipped,
   });
 
   final RecitationStep step;
   final Reciter reciter;
   final String surahAr;
   final String surahEn;
+
+  /// An ayah passed over before this one: [reciter] has no sound file of it.
+  final AyahRef? skipped;
 }
 
 enum RecitationProblem { ayahUnavailable, offline }

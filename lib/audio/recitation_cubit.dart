@@ -7,6 +7,7 @@ import '../mushaf/mushaf_index.dart';
 import 'recitation_audio.dart';
 import 'recitation_plan.dart';
 import 'reciters.dart';
+import 'old_reciters.dart';
 
 /// Something to tell the reader once.
 class RecitationNotice {
@@ -77,7 +78,14 @@ class RecitationState {
 /// The audio player. It lives as long as the app: closing the panel or
 /// leaving the Mushaf does not stop it.
 class RecitationCubit extends Cubit<RecitationState> {
-  RecitationCubit(this._store, {required this._audio}) : super(_read(_store)) {
+  /// [reciters] is the list as it is now; [update] brings a newer one.
+  RecitationCubit(
+    this._store, {
+    required this._audio,
+    List<Reciter> reciters = const [],
+  }) : _chosen = _readChosen(_store),
+       super(_read(_store)) {
+    update(reciters);
     _states = _audio.states.listen(_onAudio);
     _commands = _audio.commands.listen(_onCommand);
     unawaited(_audio.setSpeed(state.speed));
@@ -90,6 +98,9 @@ class RecitationCubit extends Cubit<RecitationState> {
   late final StreamSubscription<RecitationAudioState> _states;
   late final StreamSubscription<RecitationCommand> _commands;
 
+  /// The reader's reciter, who may not be in the list yet. Null before one is
+  /// chosen.
+  String? _chosen;
   RecitationPlan? _plan;
   RecitationClip? _playing;
 
@@ -97,20 +108,38 @@ class RecitationCubit extends Cubit<RecitationState> {
   /// again to go on.
   bool _closed = true;
 
-  static RecitationState _read(Store store) {
-    final json = store.read(_key);
-    final saved = json is Map ? json : const <String, Object?>{};
-    return RecitationState(
-      reciter:
-          reciters.where((r) => r.id == saved['reciter']).firstOrNull ??
-          reciters.first,
-      speed:
-          recitationSpeeds.where((s) => s == saved['speed']).firstOrNull ?? 1,
-    );
-  }
+  static Map<Object?, Object?> _saved(Store store) =>
+      switch (store.read(_key)) {
+        final Map<Object?, Object?> saved => saved,
+        _ => const {},
+      };
+
+  static String? _readChosen(Store store) => switch (_saved(store)['reciter']) {
+    final String id => oldReciters[id] ?? id,
+    _ => null,
+  };
+
+  static RecitationState _read(Store store) => RecitationState(
+    reciter: firstReciter,
+    speed:
+        recitationSpeeds
+            .where((s) => s == _saved(store)['speed'])
+            .firstOrNull ??
+        1,
+  );
 
   void _save() =>
-      _store.write(_key, {'reciter': state.reciter.id, 'speed': state.speed});
+      _store.write(_key, {'reciter': _chosen, 'speed': state.speed});
+
+  /// Takes the reader's reciter from [reciters]. What plays goes on as it is.
+  void update(List<Reciter> reciters) {
+    if (reciters.isEmpty) return;
+    final id = _chosen ?? firstReciter.id;
+    final reciter =
+        reciters.where((r) => r.id == id).firstOrNull ?? reciters.first;
+    if (reciter != state.reciter && state.step != null) return;
+    emit(state.copyWith(reciter: reciter, duration: state.duration));
+  }
 
   /// The play button on [page]: from its first ayah, or from the range's
   /// start. A pause goes on where it was, unless the reader has turned to
@@ -170,14 +199,27 @@ class RecitationCubit extends Cubit<RecitationState> {
   }
 
   bool get hasPreviousAyah => switch (state.step) {
-    final step? =>
-      _plan?.previousAyah(step) != null || _beforeStart(step) != null,
+    final step? => _previous(step) != null || _beforeStart(step) != null,
     null => false,
   };
 
   /// Without a range, the ayah that playing began from is no limit.
-  AyahRef? _beforeStart(RecitationStep step) =>
-      state.repeat.hasRange ? null : _plan?.index.before(step.ayah);
+  AyahRef? _beforeStart(RecitationStep step) {
+    if (state.repeat.hasRange) return null;
+    var ayah = _plan?.index.before(step.ayah);
+    while (ayah != null && state.reciter.broken.contains(ayah)) {
+      ayah = _plan?.index.before(ayah);
+    }
+    return ayah;
+  }
+
+  RecitationStep? _previous(RecitationStep step) {
+    var previous = _plan?.previousAyah(step);
+    while (previous != null && state.reciter.broken.contains(previous.ayah)) {
+      previous = _plan?.previousAyah(previous);
+    }
+    return previous;
+  }
 
   bool get hasNextAyah => switch (state.step) {
     final step? => _plan?.nextAyah(step) != null,
@@ -193,7 +235,7 @@ class RecitationCubit extends Cubit<RecitationState> {
   void previousAyah() {
     final step = state.step;
     if (step == null) return;
-    if (_plan?.previousAyah(step) case final previous?) {
+    if (_previous(step) case final previous?) {
       _open(previous);
     } else if (_beforeStart(step) case final ayah?) {
       playFrom(_plan!.index, ayah);
@@ -212,6 +254,7 @@ class RecitationCubit extends Cubit<RecitationState> {
     if (reciter == state.reciter) return;
     final step = state.step;
     final playing = state.playing;
+    _chosen = reciter.id;
     emit(state.copyWith(reciter: reciter, position: Duration.zero));
     _save();
     if (step == null) return;
@@ -252,17 +295,32 @@ class RecitationCubit extends Cubit<RecitationState> {
   }
 
   void _open(RecitationStep step, {Duration position = Duration.zero}) {
+    final clip = _playable(step, state.reciter);
+    if (clip == null) {
+      _reset();
+      emit(state.copyWith(notice: _unavailable(step.file)).idle());
+      return;
+    }
+    final at = clip.step == step ? position : Duration.zero;
     _closed = false;
     emit(
       state.copyWith(
-        step: step,
+        step: clip.step,
         playing: true,
         loading: true,
-        position: position,
+        position: at,
+        notice: switch (clip.skipped) {
+          final ayah? => _unavailable(ayah),
+          null => null,
+        },
       ),
     );
-    unawaited(_audio.open(_clip(step), next: _following, position: position));
+    _playing = clip;
+    unawaited(_audio.open(clip, next: _following, position: at));
   }
+
+  static RecitationNotice _unavailable(AyahRef ayah) =>
+      RecitationNotice(RecitationProblem.ayahUnavailable, ayah);
 
   /// The clip after [clip]. The one playing goes by [state], as applying the
   /// repeat settings starts its count again.
@@ -271,16 +329,26 @@ class RecitationCubit extends Cubit<RecitationState> {
         ? state.step ?? clip.step
         : clip.step;
     final next = _plan?.after(step);
-    return next == null ? null : _clip(next, clip.reciter);
+    return next == null ? null : _playable(next, clip.reciter);
   }
 
-  RecitationClip _clip(RecitationStep step, [Reciter? reciter]) {
-    final surah = _plan?.index.surah(step.ayah.surah);
+  /// The clip of [step], or of the first after it that is not damaged. Null
+  /// when there is none.
+  RecitationClip? _playable(RecitationStep step, Reciter reciter) {
+    AyahRef? skipped;
+    RecitationStep? at = step;
+    while (at != null && reciter.broken.contains(at.file)) {
+      skipped ??= at.file;
+      at = _plan?.after(at);
+    }
+    if (at == null) return null;
+    final surah = _plan?.index.surah(at.ayah.surah);
     return RecitationClip(
-      step: step,
-      reciter: reciter ?? state.reciter,
+      step: at,
+      reciter: reciter,
       surahAr: surah?.nameAr ?? '',
       surahEn: surah?.nameEn ?? '',
+      skipped: skipped,
     );
   }
 
@@ -295,6 +363,8 @@ class RecitationCubit extends Cubit<RecitationState> {
     final step = identical(clip, _playing)
         ? state.step ?? clip.step
         : clip.step;
+    // Told when the playing passes it, not when the next ones are loaded.
+    final skipped = identical(clip, _playing) ? null : clip.skipped;
     _playing = clip;
     final problem = audio.problem;
     if (problem != null) {
@@ -308,7 +378,11 @@ class RecitationCubit extends Cubit<RecitationState> {
         loading: problem == null && audio.loading,
         position: audio.position,
         duration: audio.duration,
-        notice: problem == null ? null : RecitationNotice(problem, step.file),
+        notice: problem != null
+            ? RecitationNotice(problem, step.file)
+            : skipped != null
+            ? _unavailable(skipped)
+            : null,
       ),
     );
   }

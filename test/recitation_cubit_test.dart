@@ -103,15 +103,64 @@ void main() {
     final store = await emptyStore();
     final first = RecitationCubit(store, audio: audio)
       ..playFrom(index, const AyahRef(2, 3))
-      ..selectReciter(reciters[3])
+      ..selectReciter(reciters[2])
       ..selectSpeed(1.5);
-    expect(audio.clip!.reciter, reciters[3]);
+    expect(audio.clip!.reciter, reciters[2]);
     expect(first.state.step!.ayah, const AyahRef(2, 3));
-    final again = RecitationCubit(store, audio: audio);
-    expect(again.state.reciter, reciters[3]);
+    final again = RecitationCubit(store, audio: audio, reciters: reciters);
+    expect(again.state.reciter, reciters[2]);
     expect(again.state.speed, 1.5);
     await first.close();
     await again.close();
+  });
+
+  test('the chosen reciter is found when the list comes', () async {
+    final store = await emptyStore({
+      'recitation': '{"reciter":"warsh/warsh_yassin_al_jazaery_64kbps"}',
+    });
+    final c = RecitationCubit(store, audio: audio);
+    expect(c.state.reciter, firstReciter);
+    c.selectSpeed(1.5);
+    const id = 'yassin-al-jazaery/warsh-an-nafi/murattal';
+    c.update([...reciters, const Reciter(id, 'ي', 'Y', warsh: true)]);
+    expect(c.state.reciter.id, id);
+    expect(c.state.speed, 1.5);
+    await c.close();
+  });
+
+  test('a new list does not change who is playing', () {
+    cubit.playFrom(index, const AyahRef(2, 2));
+    cubit.update([reciters[1]]);
+    expect(cubit.state.reciter, firstReciter);
+    expect(audio.opened, 1);
+    cubit
+      ..stop()
+      ..update([reciters[1]]);
+    expect(cubit.state.reciter, reciters[1]);
+  });
+
+  test('a damaged ayah is passed over, and the reader is told', () {
+    cubit
+      ..selectReciter(reciters[1])
+      ..playFrom(index, const AyahRef(2, 2));
+    expect(cubit.state.notice, null);
+    audio.finishClip();
+    expect(cubit.state.step!.ayah, const AyahRef(2, 4));
+    expect(cubit.state.notice!.ayah, const AyahRef(2, 3));
+    cubit.previousAyah();
+    expect(cubit.state.step!.ayah, const AyahRef(2, 2));
+
+    final before = cubit.state.notice;
+    cubit.playFrom(index, const AyahRef(2, 3));
+    expect(cubit.state.step!.ayah, const AyahRef(2, 4));
+    expect(cubit.state.notice, isNot(before));
+
+    // The last one of all, and one asked for by itself.
+    final opened = audio.opened;
+    cubit.playOnly(index, const AyahRef(3, 2));
+    expect(audio.opened, opened);
+    expect(cubit.state.step, null);
+    expect(cubit.state.notice!.ayah, const AyahRef(3, 2));
   });
 
   test('previous goes back past where the playing began', () {

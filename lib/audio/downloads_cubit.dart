@@ -77,18 +77,21 @@ class DownloadsCubit extends Cubit<DownloadsState> {
           for (final key in state.done)
             if (key.$1 != reciter) key,
           for (final s in index.surahs)
-            if (_ayahs(s).every((a) => names.contains(AyahFiles.nameOf(a))))
+            if (_ayahs(
+              reciter,
+              s,
+            ).every((a) => names.contains(AyahFiles.nameOf(a))))
               (reciter, s.number),
         },
       ),
     );
   }
 
-  /// With the basmala that plays before it.
-  static Set<AyahRef> _ayahs(Surah surah) => {
+  /// With the basmala that plays before it, and without the damaged ones.
+  static Set<AyahRef> _ayahs(Reciter reciter, Surah surah) => {
     const AyahRef(1, 1),
     for (final a in surah.ayahs) a.ref,
-  };
+  }.difference(reciter.broken);
 
   Future<void> download(Reciter reciter, Surah surah) {
     final key = (reciter, surah.number);
@@ -115,7 +118,7 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     bool wanted() => !isClosed && state.running.containsKey(key);
     if (!wanted()) return;
     final client = _client();
-    final ayahs = _ayahs(surah).toList();
+    final ayahs = _ayahs(key.$1, surah).toList();
     var next = 0;
     var finished = 0;
     var broken = false;

@@ -20,7 +20,7 @@ class AyahFiles {
   File local(Reciter reciter, AyahRef ayah) =>
       File(p.join(folder(reciter).path, nameOf(ayah)));
 
-  Uri remote(Reciter reciter, AyahRef ayah) => reciter.file(nameOf(ayah));
+  Uri remote(Reciter reciter, AyahRef ayah) => reciter.file(ayah);
 
   Uri find(Reciter reciter, AyahRef ayah) {
     final file = local(reciter, ayah);

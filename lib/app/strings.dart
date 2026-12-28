@@ -358,8 +358,8 @@ class S {
   );
   String get about => _('عن التطبيق', 'About');
   String get aboutText => _(
-    'صفحات المصحف من طبعة مجمع الملك فهد، والتلاوات من everyayah.com.',
-    'The pages follow the King Fahd Complex print. Recitations come from everyayah.com.',
+    'صفحات المصحف من طبعة مجمع الملك فهد.',
+    'The pages follow the King Fahd Complex print.',
   );
   String get shareApp => _('شارك التطبيق', 'Share the app');
   String get shareAppHint =>
