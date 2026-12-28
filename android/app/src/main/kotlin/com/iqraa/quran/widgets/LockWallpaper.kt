@@ -29,7 +29,7 @@ class LockWallpaper(private val context: Context) : LockPaper {
 
     override fun allowed() = manager.isWallpaperSupported && manager.isSetWallpaperAllowed
 
-    override fun tells() = Build.MANUFACTURER.lowercase() in TRIED
+    override fun tells() = tells(Build.MANUFACTURER)
 
     override fun id(): Int = manager.getWallpaperId(WallpaperManager.FLAG_LOCK)
 
@@ -72,10 +72,12 @@ class LockWallpaper(private val context: Context) : LockPaper {
 
     companion object {
         /**
-         * The makers whose phones were tried: the number changed with every way to change the lock picture. On the
-         * others the ayah stays as it is until the button is pressed. See the trials in the design.
+         * The makers whose phones were tried: the number changed when a picture or a moving wallpaper was set outside
+         * the app. On the others the ayah stays as it is until the button is pressed. See the trials in the design.
          */
-        private val TRIED = setOf("google")
+        private val TRIED = setOf("google", "samsung")
+
+        fun tells(maker: String) = maker.lowercase() in TRIED
 
         private var lock: LockScreen? = null
 
