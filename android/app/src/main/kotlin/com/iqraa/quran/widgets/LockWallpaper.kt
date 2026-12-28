@@ -119,11 +119,11 @@ class LockDrawing(private val context: Context, language: String) {
         val canvas = Canvas(bitmap)
         val width = size.width.toFloat()
         val height = size.height.toFloat()
-        fun fill(from: Long, to: Long, star: Int) {
+        fun fill(from: Long, to: Long, line: Int) {
             val paint = Paint(Paint.DITHER_FLAG)
             paint.shader = LinearGradient(width * 0.4f, 0f, width * 0.6f, height, from.toInt(), to.toInt(), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, width, height, paint)
-            star(canvas, width, height, star)
+            square(canvas, width, height, line)
         }
         when (background) {
             LockBackground.GREEN -> fill(0xFF0B6B50, 0xFF052A20, 0x52E5C988)
@@ -143,22 +143,16 @@ class LockDrawing(private val context: Context, language: String) {
         return bitmap
     }
 
-    /** Two squares, one turned on the other, twice. Around the ayah's first place, which is the page's "middle". */
-    private fun star(canvas: Canvas, width: Float, height: Float, color: Int) {
+    /** Around the ayah's first place, which is the page's "middle". */
+    private fun square(canvas: Canvas, width: Float, height: Float, color: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = width * 0.0035f
             this.color = color
         }
-        canvas.save()
-        canvas.translate(width / 2, height * MIDDLE)
-        for (turn in 0..1) {
-            for (half in floatArrayOf(0.309f, 0.338f)) {
-                canvas.drawRect(-half * width, -half * width, half * width, half * width, paint)
-            }
-            canvas.rotate(45f)
-        }
-        canvas.restore()
+        val half = width * 0.338f
+        val middle = height * MIDDLE
+        canvas.drawRect(width / 2 - half, middle - half, width / 2 + half, middle + half, paint)
     }
 
     /** The ayah and its place in the frame, with nothing behind. */
