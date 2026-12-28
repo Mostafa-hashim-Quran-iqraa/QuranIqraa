@@ -51,13 +51,15 @@ class HomeWidgetsTest {
     }
 
     private fun all(view: View): List<View> =
-        if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else listOf(view)
+        if (view.visibility != View.VISIBLE) emptyList()
+        else if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else listOf(view)
 
     @Test
     fun nothingIsCutOrOutsideInAnySize() {
         val wrong = mutableListOf<String>()
         for (language in listOf("ar", "en")) for (kind in WidgetKind.entries) {
-            for (size in if (kind == WidgetKind.READING) listOf(Size(146, 116), Size(200, 200)) else listOf(Size(226, 116), Size(320, 140), Size(400, 320))) {
+            for (size in if (kind == WidgetKind.READING) listOf(Size(110, 40), Size(110, 60), Size(146, 90), Size(146, 116), Size(200, 200))
+            else listOf(Size(110, 40), Size(110, 200), Size(150, 60), Size(150, 90), Size(250, 60), Size(226, 116), Size(320, 90), Size(320, 140), Size(400, 320))) {
                 for (view in all(shown(state(language), kind, WidgetStyle.GREEN, size))) {
                     val name = "$language $kind $size ${runCatching { context.resources.getResourceEntryName(view.id) }.getOrNull()}"
                     if (view is TextView && (view.height < view.layout.height || view.layout.getEllipsisCount(0) > 0 && size.width >= 320)) wrong += "$name cut"
@@ -67,6 +69,30 @@ class HomeWidgetsTest {
             }
         }
         assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** What is left when the reader makes it smaller. */
+    @Test
+    fun theSmallerTheFewer() {
+        fun ids(kind: WidgetKind, width: Int, height: Int) =
+            all(shown(state("ar"), kind, WidgetStyle.GREEN, Size(width, height)))
+                .filter { it.id != View.NO_ID }
+                .map { context.resources.getResourceEntryName(it.id).removePrefix("widget_") }.toSet()
+        val controls = setOf("previous", "play", "next")
+        val player = WidgetKind.PLAYER
+        assertEquals(controls + setOf("title", "subtitle", "search", "ayah"), ids(player, 320, 140))
+        assertEquals(controls + setOf("title", "subtitle", "ayah"), ids(player, 185, 140))
+        assertEquals(controls + "ayah", ids(player, 320, 90))
+        assertEquals(controls + setOf("title", "subtitle"), ids(player, 320, 60))
+        assertEquals(controls, ids(player, 180, 60))
+        assertEquals(setOf("play", "next"), ids(player, 110, 60))
+        assertEquals(setOf("ayah", "title", "listen", "another"), ids(WidgetKind.AYAH, 320, 140))
+        assertEquals(setOf("ayah", "listen", "another"), ids(WidgetKind.AYAH, 160, 140))
+        assertEquals(setOf("ayah"), ids(WidgetKind.AYAH, 320, 70))
+        assertEquals(setOf("book", "subtitle", "title", "place"), ids(WidgetKind.READING, 160, 140))
+        assertEquals(setOf("subtitle", "title", "place"), ids(WidgetKind.READING, 160, 90))
+        assertEquals(setOf("title", "place"), ids(WidgetKind.READING, 160, 60))
+        assertEquals(setOf("title"), ids(WidgetKind.READING, 110, 40))
     }
 
     @Test

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:paddingLeft="8dp" android:paddingTop="5dp" android:paddingRight="8dp" android:paddingBottom="5dp">
+    <ImageView android:id="@+id/widget_ayah" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
+    <!-- The controls of a player keep their places in every language. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center" android:layoutDirection="ltr">
+        <ImageView android:id="@+id/widget_previous" android:layout_width="32dp" android:layout_height="32dp" android:padding="7dp" android:src="@drawable/widget_previous"/>
+        <ImageView android:id="@+id/widget_play" android:layout_width="34dp" android:layout_height="34dp" android:padding="8dp" android:src="@drawable/widget_play" android:layout_marginLeft="10dp" android:layout_marginRight="10dp"/>
+        <ImageView android:id="@+id/widget_next" android:layout_width="32dp" android:layout_height="32dp" android:padding="7dp" android:src="@drawable/widget_next"/>
+    </LinearLayout>
+</LinearLayout>

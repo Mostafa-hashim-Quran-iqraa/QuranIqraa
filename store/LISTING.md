@@ -45,6 +45,10 @@
 • حفظ الآيات وتصنيفها ومشاركتها
 • تصدير نسخة احتياطية من المرجعيات والأخطاء واستيرادها
 
+الشاشة الرئيسية وشاشة القفل
+• ويدجيت للتلاوة، وويدجيت لآية تتجدد، وويدجيت للعودة إلى موضع قراءتك، بثلاثة أشكال
+• آية على خلفية شاشة القفل، على صورتك أو على خلفيات إقراء، أو في إشعار صامت
+
 خصوصيتك
 يعمل التعرّف على التلاوة على هاتفك بعد تحميل ملفه مرة واحدة (121 ميجابايت)، ولا يُسجَّل صوتك ولا يُرسَل إلى أي جهة.
 
@@ -115,6 +119,10 @@ Search and order
 • Search by a surah's name, by words of an ayah, or by voice
 • Save, tag and share ayahs
 • Export a backup of your bookmarks and mistakes, and import it
+
+Home screen and lock screen
+• Widgets for the recitation, for an ayah that changes, and for going back to your page, in three styles
+• An ayah on the lock screen's wallpaper, over your own photo or one of ours, or in a silent notification
 
 Your privacy
 Recitation is understood on your phone, after one download of 121 MB. Your voice is not recorded and is not sent to anyone.

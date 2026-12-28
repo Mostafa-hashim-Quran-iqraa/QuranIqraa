@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
 import android.util.Size
+import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
@@ -117,11 +118,23 @@ object HomeWidgets {
     /** The home screen asks the reader. */
     fun add(context: Context, kind: WidgetKind): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canAdd(context) &&
-            AppWidgetManager.getInstance(context).requestPinAppWidget(component(context, kind), null, null)
+            AppWidgetManager.getInstance(context).requestPinAppWidget(component(context, kind), shown(context, kind), null)
+
+    /** What the home screen shows while it asks. */
+    private fun shown(context: Context, kind: WidgetKind) = WidgetStore.of(context).read().let { state ->
+        Bundle().apply {
+            putParcelable(
+                AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
+                views(context, state, kind, state.style(kind), previewSize(kind)),
+            )
+        }
+    }
+
+    private fun previewSize(kind: WidgetKind) = if (kind == WidgetKind.READING) Size(160, 140) else Size(320, 150)
 
     /** A PNG of the widget with what it shows now. */
     fun preview(context: Context, kind: WidgetKind, style: WidgetStyle): ByteArray {
-        val size = if (kind == WidgetKind.READING) Size(160, 140) else Size(320, 150)
+        val size = previewSize(kind)
         val view = views(context, WidgetStore.of(context).read(), kind, style, size).apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
         val width = (size.width * density).toInt()
@@ -180,12 +193,24 @@ private class Drawing(
         setOnClickPendingIntent(R.id.widget_root, open(Tap.FIRST, "first"))
     }
 
-    fun player(player: PlayerState) = layout(R.layout.widget_player).apply {
-        text(R.id.widget_title, texts.surahAyah(player.ar, player.en, player.ref), look.title)
-        text(R.id.widget_subtitle, texts.name(player.reciterAr, player.reciterEn), look.subtitle)
-        // Between the row above and the buttons.
-        ayah(player.text, size.height - 26 - 33 - 42, 24f, min = 15f, maxLines = 3)
-        button(R.id.widget_search, texts.search, open(Tap.SEARCH, "search"))
+    /** Smaller, it loses the search, then the names, then the ayah. The buttons stay. */
+    fun player(player: PlayerState) = when {
+        size.height < 76 -> layout(R.layout.widget_player_row).apply {
+            if (size.width < 230) hide(R.id.widget_texts) else names(player)
+            if (size.height < 48) hide(R.id.widget_subtitle)
+        }
+        size.height < 125 || size.width < 172 -> layout(R.layout.widget_player_small).apply {
+            ayah(player.text, size.height - 10 - 34, 20f, min = 10f, maxLines = 3, side = 8)
+        }
+        else -> layout(R.layout.widget_player).apply {
+            names(player)
+            // Between the row above and the buttons.
+            ayah(player.text, size.height - 26 - 33 - 42, 24f, min = 13f, maxLines = 3)
+            if (size.width < 200) hide(R.id.widget_search)
+            else button(R.id.widget_search, texts.search, open(Tap.SEARCH, "search"))
+        }
+    }.apply {
+        if (size.width < 144) hide(R.id.widget_previous)
         fun press(tap: Tap, kind: String) = if (player.canPlay) send(tap, kind) else open(Tap.PLAY_IN_APP, "play")
         button(
             R.id.widget_play,
@@ -199,9 +224,24 @@ private class Drawing(
         setOnClickPendingIntent(R.id.widget_root, open(Tap.PLAYER_AYAH, "ayah", ref = player.ref))
     }
 
+    private fun RemoteViews.hide(id: Int) = setViewVisibility(id, View.GONE)
+
+    private fun RemoteViews.names(player: PlayerState) {
+        text(R.id.widget_title, texts.surahAyah(player.ar, player.en, player.ref), look.title)
+        text(R.id.widget_subtitle, texts.name(player.reciterAr, player.reciterEn), look.subtitle)
+    }
+
+    /** Smaller, it loses its place, then the buttons. */
     fun ayah(ayah: AyahText) = layout(R.layout.widget_ayah).apply {
         text(R.id.widget_title, texts.ayahPlace(ayah.ar, ayah.en, ayah.ref), look.subtitle)
-        ayah(ayah.text, size.height - 26 - 33, 26f)
+        if (size.height < 100 || size.width < 130) {
+            hide(R.id.widget_foot)
+            inset(8)
+            ayah(ayah.text, size.height - 16, 22f, min = 10f, side = 8)
+        } else {
+            if (size.width < 190) setViewVisibility(R.id.widget_title, View.INVISIBLE)
+            ayah(ayah.text, size.height - 26 - 33, 26f, min = if (size.width < 220) 12f else null)
+        }
         val plays = state.player?.canPlay != false
         button(
             R.id.widget_listen,
@@ -212,7 +252,16 @@ private class Drawing(
         setOnClickPendingIntent(R.id.widget_root, open(Tap.AYAH, "ayah", ref = ayah.ref))
     }
 
+    /** Smaller, it loses the book, then its first line, then the page. */
     fun reading(reading: ReadingState) = layout(R.layout.widget_reading).apply {
+        if (size.height < 112) {
+            hide(R.id.widget_book)
+            hide(R.id.widget_space)
+            setInt(R.id.widget_root, "setGravity", Gravity.CENTER)
+            inset(8)
+        }
+        if (size.height < 76) hide(R.id.widget_subtitle)
+        if (size.height < 58) hide(R.id.widget_place)
         button(R.id.widget_book, texts.continueReading, null)
         text(R.id.widget_subtitle, texts.continueReading, look.subtitle)
         text(R.id.widget_title, texts.surah(reading.ar, reading.en), look.title)
@@ -220,11 +269,23 @@ private class Drawing(
         setOnClickPendingIntent(R.id.widget_root, open(Tap.READING, "page", page = reading.page))
     }
 
-    /** [height] and the letters' sizes in dp. */
-    private fun RemoteViews.ayah(text: String, height: Int, letters: Float, min: Float? = null, maxLines: Int = Int.MAX_VALUE) {
+    /** In dp, on every side. */
+    private fun RemoteViews.inset(side: Int) = (side * context.resources.displayMetrics.density).toInt().let {
+        setViewPadding(R.id.widget_root, it, it, it, it)
+    }
+
+    /** [height], [side] and the letters' sizes in dp. With a [min] a long ayah may end in "…". */
+    private fun RemoteViews.ayah(
+        text: String,
+        height: Int,
+        letters: Float,
+        min: Float? = null,
+        maxLines: Int = Int.MAX_VALUE,
+        side: Int = 15,
+    ) {
         if (height < 20) return setViewVisibility(R.id.widget_ayah, View.INVISIBLE)
         val metrics = context.resources.displayMetrics
-        val width = (size.width - 30).coerceAtLeast(40)
+        val width = (size.width - 2 * side).coerceAtLeast(40)
         // The system takes one screen and a half of pixels from a widget, for both directions together.
         val most = metrics.widthPixels.toFloat() * metrics.heightPixels * 0.5f
         val scale = min(metrics.density, sqrt(most / (width * height)))
