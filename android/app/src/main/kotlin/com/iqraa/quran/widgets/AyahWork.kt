@@ -1,6 +1,7 @@
 package com.iqraa.quran.widgets
 
 import android.content.Context
+import android.util.Log
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -16,7 +17,7 @@ import kotlin.random.Random
 class AyahWork(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
     override fun doWork(): Result {
         refresh(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
-        LockWallpaper.lockOf(applicationContext).follow(Ayahs.of(applicationContext))
+        lockScreen(applicationContext) { follow(it) }
         return Result.success()
     }
 
@@ -38,7 +39,16 @@ class AyahWork(context: Context, parameters: WorkerParameters) : Worker(context,
         fun refreshAll(context: Context) {
             refresh(context)
             val app = context.applicationContext
-            background.execute { LockWallpaper.lockOf(app).follow(Ayahs.of(app)) }
+            background.execute { lockScreen(app) { follow(it) } }
+        }
+
+        /** What breaks in the phone's own services stops neither the app nor the next change. */
+        fun lockScreen(context: Context, work: LockScreen.(Ayahs) -> Unit) {
+            try {
+                LockWallpaper.lockOf(context).work(Ayahs.of(context))
+            } catch (e: RuntimeException) {
+                Log.w("Iqraa", "The lock screen's ayah", e)
+            }
         }
 
         /** One at a time. */

@@ -60,7 +60,7 @@ class LockCubit extends Cubit<LockEdit> {
   final PhoneWidgets _phone;
 
   Future<void> load() async {
-    final status = await _phone.lockStatus();
+    final status = await _phone.lockStatus(opening: true);
     if (isClosed) return;
     emit(
       LockEdit(status: status, settings: status.settings, ayah: status.ayah),
@@ -83,7 +83,12 @@ class LockCubit extends Cubit<LockEdit> {
 
   /// The one that was not picked leaves everything as it is.
   Future<PhotoPick> pickPhoto() async {
-    final pick = await _phone.pickPhoto();
+    final PhotoPick pick;
+    try {
+      pick = await _phone.pickPhoto();
+    } on PlatformException {
+      return PhotoPick.failed;
+    }
     if (pick == PhotoPick.picked && !isClosed) {
       await _drawBackground(LockBackground.photo);
       setBackground(LockBackground.photo);
@@ -112,13 +117,19 @@ class LockCubit extends Cubit<LockEdit> {
     await _drawText();
   }
 
-  Future<LockResult> apply() async {
+  /// [agreed]: the wallpaper that is there may go.
+  Future<LockResult> apply({bool agreed = false}) async {
     emit(state.copyWith(busy: true));
-    final result =
-        state.settings.method == LockMethod.notification &&
-            !await _phone.askNotifications()
-        ? LockResult.notAllowed
-        : await _phone.applyLock(state.settings, state.ayah);
+    LockResult result;
+    try {
+      result =
+          state.settings.method == LockMethod.notification &&
+              !await _phone.askNotifications()
+          ? LockResult.notAllowed
+          : await _phone.applyLock(state.settings, state.ayah, agreed: agreed);
+    } on PlatformException {
+      result = LockResult.failed;
+    }
     if (isClosed) return result;
     if (result != LockResult.done) {
       emit(state.copyWith(busy: false));
@@ -132,9 +143,16 @@ class LockCubit extends Cubit<LockEdit> {
 
   Future<void> openNotificationSettings() => _phone.openNotificationSettings();
 
-  Future<LockStop> stop() async {
+  /// Null when the phone could not.
+  Future<LockStop?> stop() async {
     emit(state.copyWith(busy: true));
-    final stop = await _phone.stopLock();
+    final LockStop stop;
+    try {
+      stop = await _phone.stopLock();
+    } on PlatformException {
+      if (!isClosed) emit(state.copyWith(busy: false));
+      return null;
+    }
     final status = await _phone.lockStatus();
     if (!isClosed) {
       emit(state.copyWith(status: status, choosing: false, busy: false));

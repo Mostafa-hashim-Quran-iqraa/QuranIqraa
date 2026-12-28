@@ -70,6 +70,7 @@ class WidgetsSnapshot {
     required this.reciterEn,
     required this.playing,
     required this.canPlay,
+    this.keepsAyah = false,
     required this.page,
     required this.juz,
     required this.pageSurahAr,
@@ -90,6 +91,10 @@ class WidgetsSnapshot {
   /// The reader's riwaya has recitations.
   final bool canPlay;
 
+  /// The Mushaf that is open is numbered otherwise, so [ayah] is another one in
+  /// it. The widget keeps what it shows.
+  final bool keepsAyah;
+
   /// Where the reader stopped.
   final int page;
   final int juz;
@@ -108,6 +113,7 @@ class WidgetsSnapshot {
       'reciterEn': reciterEn,
       'playing': playing,
       'canPlay': canPlay,
+      'keeps': keepsAyah,
     },
     'reading': {'page': page, 'juz': juz, 'ar': pageSurahAr, 'en': pageSurahEn},
   };
@@ -283,7 +289,9 @@ class LockStatus {
 
 enum PhotoPick { picked, cancelled, failed }
 
-enum LockResult { done, notAllowed, failed }
+/// [notOurs]: the wallpaper there is not ours, and the reader has to agree that
+/// it goes.
+enum LockResult { done, notAllowed, notOurs, failed }
 
 enum LockStop { photoBack, removed, notOurs, hidden }
 
@@ -312,8 +320,9 @@ abstract interface class PhoneWidgets {
   /// A PNG of the widget as the home screen would show it.
   Future<Uint8List> preview(WidgetKind kind, WidgetStyle style);
 
-  /// A photo that was picked and not applied is forgotten.
-  Future<LockStatus> lockStatus();
+  /// When the page is [opening], a photo that was picked and not applied is
+  /// forgotten.
+  Future<LockStatus> lockStatus({bool opening = false});
 
   /// The phone's own picker. It is kept only when it is applied.
   Future<PhotoPick> pickPhoto();
@@ -327,7 +336,11 @@ abstract interface class PhoneWidgets {
 
   Future<AyahRef> anotherAyah(AyahRef after);
 
-  Future<LockResult> applyLock(LockSettings settings, AyahRef ayah);
+  Future<LockResult> applyLock(
+    LockSettings settings,
+    AyahRef ayah, {
+    bool agreed = false,
+  });
 
   Future<LockStop> stopLock();
 

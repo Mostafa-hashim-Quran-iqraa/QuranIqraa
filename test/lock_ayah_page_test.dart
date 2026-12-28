@@ -109,6 +109,49 @@ void main() {
     expect(phone.applied.single.frame.middle, closeTo(0.78, 1e-9));
   });
 
+  testWidgets('a wallpaper changed while the page was open is asked about', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(on: true);
+    await start(tester);
+    phone.changed = true;
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(phone.applied, isEmpty);
+    await tester.tap(find.text('الإلغاء'));
+    await tester.pumpAndSettle();
+    expect(phone.applied, isEmpty);
+    await press(tester, 'حطّها على شاشة القفل');
+    await tester.tap(find.text('موافق'));
+    await tester.pumpAndSettle();
+    expect(phone.applied.length, 1);
+  });
+
+  testWidgets('a phone that breaks says so, and the button works again', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(on: true);
+    phone.broken = true;
+    await start(tester);
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(find.textContaining('مقدرناش نغيّر الخلفية'), findsOneWidget);
+    await turnOn(tester);
+    expect(phone.lock.on, true);
+    phone.broken = false;
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(phone.applied.length, 1);
+  });
+
+  testWidgets('a picked photo is forgotten only when the page opens', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(on: true);
+    await start(tester);
+    await press(tester, 'صورتك');
+    await press(tester, 'حطّها على شاشة القفل');
+    await turnOn(tester);
+    expect(phone.opened, 1);
+  });
+
   testWidgets('the quick places', (tester) async {
     phone.lock = const LockStatus(on: true);
     await start(tester);
@@ -242,8 +285,6 @@ void main() {
     await start(tester);
     await turnOn(tester);
     await press(tester, 'حطّها على شاشة القفل');
-    await tester.tap(find.text('موافق'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('مش بيسمح'), findsOneWidget);
     expect(phone.lock.on, false);
   });

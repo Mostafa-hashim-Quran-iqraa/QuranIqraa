@@ -48,6 +48,15 @@ class WidgetStateTest {
         assertEquals(WidgetStyle.GREEN, state.style(WidgetKind.PLAYER))
     }
 
+    /** The numbers of another riwaya are other ayahs. */
+    @Test
+    fun aPlayerThatKeepsItsAyahOnlyStops() {
+        val sent = org.json.JSONObject().put("ref", "2:255").put("text", "other").put("keeps", true)
+        assertEquals(full.player!!.copy(playing = false), WidgetState.player(sent, full.player))
+        assertEquals("other", WidgetState.player(sent, null)!!.text)
+        assertEquals("other", WidgetState.player(sent.put("keeps", false), full.player)!!.text)
+    }
+
     @Test
     fun aChangeThatFailsLeavesTheFile() {
         val store = WidgetStore(folder.root)

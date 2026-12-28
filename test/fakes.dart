@@ -354,13 +354,21 @@ class FakePhoneWidgets implements PhoneWidgets {
   final applied = <LockSettings>[];
   final appliedAyahs = <AyahRef>[];
   int stopped = 0;
+  int opened = 0;
+
+  /// The reader changed the wallpaper while the page was open.
+  bool changed = false;
+  bool broken = false;
   bool allowsNotifications = true;
   int asked = 0;
   int settingsOpened = 0;
   bool photoRemoved = false;
 
   @override
-  Future<LockStatus> lockStatus() async => lock;
+  Future<LockStatus> lockStatus({bool opening = false}) async {
+    if (opening) opened++;
+    return lock;
+  }
 
   @override
   Future<PhotoPick> pickPhoto() async => pick;
@@ -383,7 +391,18 @@ class FakePhoneWidgets implements PhoneWidgets {
   Future<AyahRef> anotherAyah(AyahRef after) async => const AyahRef(2, 152);
 
   @override
-  Future<LockResult> applyLock(LockSettings settings, AyahRef ayah) async {
+  Future<LockResult> applyLock(
+    LockSettings settings,
+    AyahRef ayah, {
+    bool agreed = false,
+  }) async {
+    if (broken) throw PlatformException(code: 'lock');
+    if (settings.method == LockMethod.wallpaper &&
+        result != LockResult.notAllowed &&
+        !agreed &&
+        (changed || !lock.on || lock.settings.method != settings.method)) {
+      return LockResult.notOurs;
+    }
     applied.add(settings);
     appliedAyahs.add(ayah);
     if (result == LockResult.done) {
@@ -394,6 +413,7 @@ class FakePhoneWidgets implements PhoneWidgets {
 
   @override
   Future<LockStop> stopLock() async {
+    if (broken) throw PlatformException(code: 'lock');
     stopped++;
     final photo = lock.settings.background == LockBackground.photo;
     lock = LockStatus(settings: lock.settings, hasPhoto: lock.hasPhoto);

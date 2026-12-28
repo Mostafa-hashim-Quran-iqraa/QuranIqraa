@@ -264,7 +264,7 @@ class S {
       'الموبايل مش بيسمح بتغيير خلفية شاشة القفل',
       "This phone doesn't allow changing the lock wallpaper",
     ),
-    LockResult.failed => _(
+    LockResult.notOurs || LockResult.failed => _(
       'مقدرناش نغيّر الخلفية. جرّب تاني.',
       "The wallpaper couldn't be changed. Try again.",
     ),

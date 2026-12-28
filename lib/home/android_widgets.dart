@@ -77,8 +77,8 @@ class AndroidWidgets implements PhoneWidgets {
       }))!;
 
   @override
-  Future<LockStatus> lockStatus() async {
-    final answer = await _channel.invokeMethod<String>('lock');
+  Future<LockStatus> lockStatus({bool opening = false}) async {
+    final answer = await _channel.invokeMethod<String>('lock', opening);
     final json = jsonDecode(answer!) as Map<String, dynamic>;
     final settings = json['settings'] as Map<String, dynamic>;
     // As text, as `LockScreen.kt` keeps them.
@@ -136,13 +136,16 @@ class AndroidWidgets implements PhoneWidgets {
       after;
 
   @override
-  Future<LockResult> applyLock(LockSettings settings, AyahRef ayah) async =>
-      LockResult.values.byName(
-        (await _channel.invokeMethod<String>(
-          'applyLock',
-          _lock(settings, ayah),
-        ))!,
-      );
+  Future<LockResult> applyLock(
+    LockSettings settings,
+    AyahRef ayah, {
+    bool agreed = false,
+  }) async => LockResult.values.byName(
+    (await _channel.invokeMethod<String>('applyLock', {
+      ..._lock(settings, ayah),
+      'agreed': '$agreed',
+    }))!,
+  );
 
   @override
   Future<LockStop> stopLock() async => LockStop.values.byName(

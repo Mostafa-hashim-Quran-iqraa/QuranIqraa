@@ -97,6 +97,12 @@ interface LockPaper {
     /** False where the phone's owner, such as a company, forbids it. */
     fun allowed(): Boolean = true
 
+    /**
+     * Whether its number is known to change with every change of the picture. Some makers' own themes and lock
+     * screens may leave it as it was, and then we would write over the reader's picture.
+     */
+    fun tells(): Boolean
+
     /** The number of the wallpaper that is there now. */
     fun id(): Int
 
@@ -115,7 +121,8 @@ interface LockNotice {
     fun clear()
 }
 
-enum class LockResult { DONE, NOT_ALLOWED, FAILED }
+/** NOT_OURS: the wallpaper there is not ours, and the reader has to agree that it goes. */
+enum class LockResult { DONE, NOT_ALLOWED, NOT_OURS, FAILED }
 
 enum class StopResult { PHOTO_BACK, REMOVED, NOT_OURS, HIDDEN }
 
@@ -135,14 +142,15 @@ class LockScreen(
 
     /** The page's button. */
     @Synchronized
-    fun apply(settings: LockSettings, ayah: AyahText): LockResult {
+    fun apply(settings: LockSettings, ayah: AyahText, agreed: Boolean): LockResult {
         if (settings.method == LockMethod.NOTIFICATION) return notify(settings, ayah)
         if (!paper.allowed()) return LockResult.NOT_ALLOWED
         val usesPhoto = settings.background == LockBackground.PHOTO
         val picture = if (!usesPhoto) null else listOf(draft, photo).firstOrNull { it.exists() } ?: return LockResult.FAILED
-        val id = paper.set(LockPicture(settings, picture, ayah))
+        if (!agreed && !ours()) return LockResult.NOT_OURS
+        val id = put(LockPicture(settings, picture, ayah))
         if (id == 0) return LockResult.FAILED
-        val fixedOnly = paper.id() != id
+        val fixedOnly = !paper.tells() || paper.id() != id
         if (usesPhoto && draft.exists()) {
             photo.delete()
             draft.renameTo(photo)
@@ -150,6 +158,18 @@ class LockScreen(
         if (lock.settings.method == LockMethod.NOTIFICATION) notice.clear()
         keep(ayah, LockState(on = true, settings = settings, paperId = id, ayah = ayah.ref, fixedOnly = fixedOnly))
         return LockResult.DONE
+    }
+
+    /** The wallpaper there is surely the one that we set. */
+    private fun ours() = lock.settings.method == LockMethod.WALLPAPER && !lock.fixedOnly && check()
+
+    /** 0 too when the phone's own service breaks, or there is no memory for the picture. */
+    private fun put(picture: LockPicture): Int = try {
+        paper.set(picture)
+    } catch (_: RuntimeException) {
+        0
+    } catch (_: OutOfMemoryError) {
+        0
     }
 
     private fun notify(settings: LockSettings, ayah: AyahText): LockResult {
@@ -165,7 +185,6 @@ class LockScreen(
             it.copy(
                 ayah = ayah.ref,
                 shown = if (ayah.ref in it.shown) it.shown else it.shown + ayah.ref,
-                change = if (lock.fixedOnly) Change.FIXED else it.change,
                 lock = lock,
             )
         }
@@ -180,7 +199,7 @@ class LockScreen(
             store.change { it.copy(lock = it.lock.copy(ayah = ayah.ref)) }
             return
         }
-        val id = paper.set(LockPicture(lock.settings, photo.takeIf { lock.settings.background == LockBackground.PHOTO }, ayah))
+        val id = put(LockPicture(lock.settings, photo.takeIf { lock.settings.background == LockBackground.PHOTO }, ayah))
         if (id != 0) store.change { it.copy(lock = it.lock.copy(paperId = id, ayah = ayah.ref)) }
     }
 
@@ -199,10 +218,10 @@ class LockScreen(
         ayahs.find(lock.ayah)?.let(::turn)
     }
 
-    /** The page opened: a photo that was picked and not applied is forgotten. */
+    /** The page reads it. When it opens, a photo that was picked and not applied is forgotten. */
     @Synchronized
-    fun opened(): Boolean {
-        draft.delete()
+    fun seen(opening: Boolean): Boolean {
+        if (opening) draft.delete()
         check()
         return photo.exists()
     }
@@ -237,7 +256,7 @@ class LockScreen(
             return StopResult.NOT_OURS
         }
         val back = now.settings.background == LockBackground.PHOTO && photo.exists() &&
-            paper.set(LockPicture(now.settings, photo, null)) != 0
+            put(LockPicture(now.settings, photo, null)) != 0
         if (!back) paper.clear()
         store.change { it.copy(lock = it.lock.copy(on = false, changedOutside = false)) }
         return if (back) StopResult.PHOTO_BACK else StopResult.REMOVED

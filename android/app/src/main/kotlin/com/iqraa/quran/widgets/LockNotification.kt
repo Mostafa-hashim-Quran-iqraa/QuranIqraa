@@ -31,7 +31,10 @@ class LockNotification(private val context: Context) : LockNotice {
         val texts = WidgetTexts(WidgetStore.of(context).read().language)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, texts.lockChannel, NotificationManager.IMPORTANCE_LOW).apply {
+                // A phone may hide those of low importance from its lock screen. This one is silent all the same.
+                NotificationChannel(CHANNEL, texts.lockChannel, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    setSound(null, null)
+                    enableVibration(false)
                     lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
                     setShowBadge(false)
                 },
@@ -53,8 +56,7 @@ class LockNotification(private val context: Context) : LockNotice {
             .setCustomBigContentView(view(R.layout.notification_ayah_open, ayah, place, OPEN))
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setContentIntent(
                 PendingIntent.getActivity(
@@ -87,7 +89,7 @@ class LockNotification(private val context: Context) : LockNotice {
     }
 
     companion object {
-        const val CHANNEL = "ayah"
+        const val CHANNEL = "ayah_lock"
         private const val ID = 946
         private const val GREEN = 0xFF0B6B50.toInt()
         private const val CLOSED = 40
@@ -114,9 +116,10 @@ class Restarted : BroadcastReceiver() {
         AyahWork.background.execute {
             try {
                 AyahWork.refresh(app)
-                val lock = LockWallpaper.lockOf(app)
-                lock.follow(Ayahs.of(app))
-                lock.restarted(Ayahs.of(app))
+                AyahWork.lockScreen(app) {
+                    follow(it)
+                    restarted(it)
+                }
             } finally {
                 pending.finish()
             }

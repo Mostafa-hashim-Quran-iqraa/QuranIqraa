@@ -18,6 +18,8 @@ class LockScreenTest {
     private class FakePaper : LockPaper {
         var number = 3
         var tellsNumber = true
+        var isProven = true
+        var breaks = false
         var fails = false
         var isAllowed = true
         val pictures = mutableListOf<LockPicture>()
@@ -26,9 +28,12 @@ class LockScreenTest {
 
         override fun allowed() = isAllowed
 
+        override fun tells() = isProven
+
         override fun id() = if (tellsNumber) number else -1
 
         override fun set(picture: LockPicture): Int {
+            if (breaks) throw SecurityException("no")
             if (fails) return 0
             pictures += picture
             photos += picture.photo?.readText()
@@ -78,6 +83,9 @@ class LockScreenTest {
         store = WidgetStore(folder.root)
         lock = LockScreen(store, paper, notice, folder.root)
     }
+
+    /** The reader said yes to the warning. */
+    private fun LockScreen.apply(settings: LockSettings, ayah: AyahText) = apply(settings, ayah, agreed = true)
 
     private fun pick(text: String) = File(folder.root, "photo-draft.jpg").writeText(text)
 
@@ -168,7 +176,8 @@ class LockScreenTest {
         paper.tellsNumber = false
         assertEquals(LockResult.DONE, lock.apply(green, first))
         assertTrue(state.fixedOnly)
-        assertEquals(Change.FIXED, store.read().change)
+        // The widget's ayah goes on changing.
+        assertEquals(Change.DAILY, store.read().change)
         lock.turn(second)
         assertEquals(1, paper.pictures.size)
         // It cannot tell whose picture is there, so it is not taken away.
@@ -197,6 +206,53 @@ class LockScreenTest {
     }
 
     @Test
+    fun aWallpaperThatIsNotOursGoesOnlyWhenAgreed() {
+        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
+        lock.apply(green, first)
+        assertEquals(LockResult.DONE, lock.apply(green, second, agreed = false))
+        // The reader changes it while the page is open, and comes back to the button.
+        paper.changedOutside()
+        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
+        assertEquals(2, paper.pictures.size)
+        lock.apply(note, first)
+        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
+    }
+
+    /** Its number may stay the same when its own themes change the picture. */
+    @Test
+    fun aPhoneThatWasNotTriedIsFixedAndAlwaysAsks() {
+        paper.isProven = false
+        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertTrue(state.fixedOnly)
+        lock.turn(second)
+        assertEquals(1, paper.pictures.size)
+        assertEquals(LockResult.NOT_OURS, lock.apply(green, second, agreed = false))
+    }
+
+    @Test
+    fun aSystemThatThrowsBreaksNothing() {
+        val ayahs = Ayahs(listOf(first, second))
+        lock.apply(green, first)
+        store.change { it.copy(ayah = "94:6") }
+        paper.breaks = true
+        lock.follow(ayahs)
+        assertTrue(state.on)
+        assertEquals(LockResult.FAILED, lock.apply(green, second))
+        paper.breaks = false
+        lock.follow(ayahs)
+        assertEquals("94:6", state.ayah)
+    }
+
+    @Test
+    fun theDraftIsForgottenOnlyWhenThePageOpens() {
+        pick("new")
+        lock.seen(opening = false)
+        assertTrue(File(folder.root, "photo-draft.jpg").exists())
+        lock.seen(opening = true)
+        assertFalse(File(folder.root, "photo-draft.jpg").exists())
+    }
+
+    @Test
     fun itFollowsTheAyahOfNow() {
         val ayahs = Ayahs(listOf(first, second))
         lock.apply(green, first)
@@ -215,11 +271,11 @@ class LockScreenTest {
     @Test
     fun thePageForgetsAPhotoThatWasNotApplied() {
         pick("draft")
-        assertFalse(lock.opened())
+        assertFalse(lock.seen(opening = true))
         assertNull(lock.shownPhoto())
         pick("mine")
         lock.apply(photo, first)
-        assertTrue(lock.opened())
+        assertTrue(lock.seen(opening = true))
         assertEquals("mine", lock.shownPhoto()!!.readText())
     }
 

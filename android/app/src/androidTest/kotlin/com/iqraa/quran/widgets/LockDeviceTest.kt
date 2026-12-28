@@ -53,6 +53,8 @@ class LockDeviceTest {
     private fun shell(command: String) =
         instrumentation.uiAutomation.executeShellCommand(command).use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
 
+    private fun LockScreen.apply(settings: LockSettings, ayah: AyahText) = apply(settings, ayah, agreed = true)
+
     private fun photo(): Bitmap = Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888).also {
         Canvas(it).drawColor(0xFF7A6A5A.toInt())
     }
@@ -95,7 +97,9 @@ class LockDeviceTest {
         }
         assertNotNull(shown)
         assertEquals(android.app.Notification.VISIBILITY_PUBLIC, shown!!.notification.visibility)
-        assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel(LockNotification.CHANNEL).importance)
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, manager.getNotificationChannel(LockNotification.CHANNEL).importance)
+        assertNull(manager.getNotificationChannel(LockNotification.CHANNEL).sound)
+        assertFalse(manager.getNotificationChannel(LockNotification.CHANNEL).shouldVibrate())
         lock.stop()
         Thread.sleep(500)
         assertNull(manager.activeNotifications.firstOrNull { it.notification.channelId == LockNotification.CHANNEL })

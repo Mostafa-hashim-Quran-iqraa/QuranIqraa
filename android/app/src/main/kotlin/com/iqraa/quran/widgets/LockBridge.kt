@@ -30,7 +30,7 @@ object LockBridge {
     /** False when [call] is not one of its own. */
     fun answer(context: Context, call: MethodCall, result: MethodChannel.Result): Boolean {
         when (call.method) {
-            "lock" -> work(result) { status(context) }
+            "lock" -> work(result) { status(context, opening = call.arguments == true) }
             "lockBackground" -> work(result) {
                 keyed<LockBackground>(call.arguments as? String)?.let { background(context, it) }
             }
@@ -47,7 +47,8 @@ object LockBridge {
             }
             "applyLock" -> work(result) {
                 val (settings, ayah) = asked(context, call) ?: return@work null
-                val applied = LockWallpaper.lockOf(context).apply(settings, ayah)
+                val applied = LockWallpaper.lockOf(context)
+                    .apply(settings, ayah, agreed = (call.arguments as Map<*, *>)["agreed"] == "true")
                 if (applied == LockResult.DONE) AyahWork.refresh(context)
                 applied.key
             }
@@ -110,8 +111,8 @@ object LockBridge {
         return LockSettings.read(JSONObject(sent)) to ayah
     }
 
-    private fun status(context: Context): String {
-        val hasPhoto = LockWallpaper.lockOf(context).opened()
+    private fun status(context: Context, opening: Boolean): String {
+        val hasPhoto = LockWallpaper.lockOf(context).seen(opening)
         val state = WidgetStore.of(context).read()
         val screen = LockWallpaper.screen(context)
         return state.lock.toJson()
@@ -139,6 +140,8 @@ object LockBridge {
         val made = try {
             Result.success(make())
         } catch (e: Exception) {
+            Result.failure(e)
+        } catch (e: OutOfMemoryError) {
             Result.failure(e)
         }
         main.post {

@@ -86,6 +86,16 @@ data class WidgetState(
             lock = LockState.read(json.optJSONObject("lock")),
         )
 
+        /** What the app sends, over [before]. In a riwaya numbered otherwise the ayah that was recited stays. */
+        fun player(sent: JSONObject?, before: PlayerState?): PlayerState? = when {
+            sent == null -> before
+            sent.optBoolean("keeps") && before != null -> before.copy(
+                playing = sent.optBoolean("playing"),
+                canPlay = sent.optBoolean("canPlay"),
+            )
+            else -> readPlayer(sent) ?: before
+        }
+
         fun readPlayer(json: JSONObject): PlayerState? = PlayerState(
             ref = json.text("ref") ?: return null,
             ar = json.optString("ar"),

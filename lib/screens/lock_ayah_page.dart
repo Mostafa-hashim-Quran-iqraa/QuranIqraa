@@ -36,7 +36,15 @@ class _LockAyahPageState extends State<LockAyahPage> {
   Future<void> _switch(bool on) async {
     if (on || !_cubit.state.status!.on) return _cubit.choose(on);
     final stop = await _cubit.stop();
-    if (mounted) showMessage(context, S.of(context).lockStopped(stop));
+    if (!mounted) return;
+    final s = S.of(context);
+    final method = _cubit.state.settings.method;
+    showMessage(
+      context,
+      stop == null
+          ? s.lockApplied(LockResult.failed, method)
+          : s.lockStopped(stop),
+    );
   }
 
   Future<void> _pick() async {
@@ -57,10 +65,9 @@ class _LockAyahPageState extends State<LockAyahPage> {
   Future<void> _apply() async {
     final s = S.of(context);
     final method = _cubit.state.settings.method;
-    // What is there now is not ours, and goes.
-    final status = _cubit.state.status!;
-    if (method == LockMethod.wallpaper &&
-        !(status.on && status.settings.method == method)) {
+    var result = await _cubit.apply();
+    if (!mounted) return;
+    if (result == LockResult.notOurs) {
       final agreed = await confirm(
         context,
         title: s.lockWarningTitle,
@@ -68,9 +75,9 @@ class _LockAyahPageState extends State<LockAyahPage> {
         action: s.agree,
       );
       if (!agreed || !mounted) return;
+      result = await _cubit.apply(agreed: true);
+      if (!mounted) return;
     }
-    final result = await _cubit.apply();
-    if (!mounted) return;
     showMessage(context, s.lockApplied(result, method));
     unawaited(context.read<WidgetsCubit>().read());
   }

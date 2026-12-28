@@ -101,7 +101,7 @@ object WidgetBridge {
             it.copy(
                 language = if (json.text("language") == "en") "en" else "ar",
                 ready = true,
-                player = json.optJSONObject("player")?.let(WidgetState::readPlayer) ?: it.player,
+                player = WidgetState.player(json.optJSONObject("player"), it.player),
                 reading = json.optJSONObject("reading")?.let(WidgetState::readReading) ?: it.reading,
             )
         }

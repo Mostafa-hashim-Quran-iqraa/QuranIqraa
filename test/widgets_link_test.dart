@@ -135,6 +135,26 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('next after listen goes on to the ayah after it', (tester) async {
+    await start(tester);
+    await widgets.press!(const ListenTo(AyahRef(2, 2)));
+    await widgets.press!(const NextAyah());
+    expect(audio.clip!.step.ayah, const AyahRef(2, 3));
+    await tester.pump();
+  });
+
+  testWidgets('a riwaya numbered otherwise leaves the ayah of the player', (
+    tester,
+  ) async {
+    await start(tester, kept: riwaya(Riwaya.warsh));
+    expect((widgets.shown.last.toJson()['player']! as Map)['keeps'], true);
+  });
+
+  testWidgets('a riwaya numbered as Hafs tells its ayah', (tester) async {
+    await start(tester, kept: riwaya(Riwaya.shubah));
+    expect((widgets.shown.last.toJson()['player']! as Map)['keeps'], false);
+  });
+
   testWidgets('a riwaya without recitations plays nothing, and says so', (
     tester,
   ) async {

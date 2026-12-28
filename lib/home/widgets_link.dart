@@ -95,6 +95,7 @@ class _WidgetsLinkState extends State<WidgetsLink> {
       reciterEn: player.reciter.nameEn,
       playing: player.playing,
       canPlay: _riwaya.playsRecitations,
+      keepsAyah: !_riwaya.countsAsHafs,
       page: page,
       juz: index.juzAt(page),
       pageSurahAr: reading.nameAr,
@@ -143,8 +144,13 @@ class _WidgetsLinkState extends State<WidgetsLink> {
         return;
       case TogglePlaying():
         _recitation.playLast(index);
-      case NextAyah() when step != null:
+      case NextAyah() when _recitation.hasNextAyah:
         _recitation.nextAyah();
+      case NextAyah() when step != null:
+        // The end of one ayah that was listened to, or of a range.
+        if (index.after(step.ayah) case final ayah?) {
+          _recitation.playFrom(index, ayah);
+        }
       case PreviousAyah() when step != null:
         _recitation.previousAyah();
       case NextAyah():
