@@ -12,10 +12,13 @@ import android.text.TextPaint
 import android.text.TextUtils
 import kotlin.math.ceil
 
-/** An ayah's picture. [size] is what its letters came to; [cut] when only its beginning is there. */
-class Painted(val bitmap: Bitmap, val size: Float, val cut: Boolean)
+/** An ayah's picture. [size] is what its letters came to; [cut] when only its beginning is there; [bottom] where they end. */
+class Painted(val bitmap: Bitmap, val size: Float, val cut: Boolean, val bottom: Float)
 
-/** Draws the ayahs in the app's own font, which widgets, wallpapers and notifications cannot take. */
+/**
+ * Draws the ayahs as pictures: widgets, wallpapers and notifications take no font. Shubah's font comes with quran_lib
+ * and has every mark of Hafs in its place; the font of the app's own lists puts the open dammatan on the letter.
+ */
 class AyahPainter(context: Context) {
     private val font = fontOf(context)
 
@@ -84,7 +87,7 @@ class AyahPainter(context: Context) {
             translate(margin(at).toFloat(), (height - drawn.height) / 2f)
             drawn.draw(this)
         }
-        return Painted(bitmap, at, cut)
+        return Painted(bitmap, at, cut, (height + drawn.height) / 2f)
     }
 
     /** A line narrower than a word is broken inside it, which no ayah may be. */
@@ -101,7 +104,7 @@ class AyahPainter(context: Context) {
         private fun fontOf(context: Context): Typeface = font
             ?: Typeface.createFromAsset(
                 context.assets,
-                "flutter_assets/assets/fonts/KFGQPCNastaleeq-Regular.ttf",
+                "flutter_assets/packages/quran_lib/assets/fonts/riwayat/kfgqpc_shubah.ttf",
             ).also { font = it }
     }
 }

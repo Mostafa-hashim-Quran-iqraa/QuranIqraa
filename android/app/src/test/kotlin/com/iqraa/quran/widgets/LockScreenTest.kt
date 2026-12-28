@@ -1,0 +1,232 @@
+package com.iqraa.quran.widgets
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class LockScreenTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    /** The phone's lock wallpaper. Every new one has a number of its own. */
+    private class FakePaper : LockPaper {
+        var number = 3
+        var tellsNumber = true
+        var fails = false
+        var isAllowed = true
+        val pictures = mutableListOf<LockPicture>()
+        val photos = mutableListOf<String?>()
+        var cleared = 0
+
+        override fun allowed() = isAllowed
+
+        override fun id() = if (tellsNumber) number else -1
+
+        override fun set(picture: LockPicture): Int {
+            if (fails) return 0
+            pictures += picture
+            photos += picture.photo?.readText()
+            return ++number
+        }
+
+        override fun clear() {
+            cleared++
+            number = -1
+        }
+
+        /** The reader picks another in the phone's settings. */
+        fun changedOutside() {
+            number += 2
+        }
+    }
+
+    private val paper = FakePaper()
+    private lateinit var store: WidgetStore
+    private lateinit var lock: LockScreen
+    private val first = AyahText("1:2", "الفاتحة", "Al-Fatihah", "a")
+    private val second = AyahText("94:6", "الشرح", "Ash-Sharh", "b")
+    private val green = LockSettings(background = LockBackground.GREEN)
+    private val photo = LockSettings(background = LockBackground.PHOTO)
+    private val state get() = store.read().lock
+
+    @Before
+    fun start() {
+        store = WidgetStore(folder.root)
+        lock = LockScreen(store, paper, folder.root)
+    }
+
+    private fun pick(text: String) = File(folder.root, "photo-draft.jpg").writeText(text)
+
+    @Test
+    fun nothingIsShownBeforeItIsAsked() {
+        lock.turn(second)
+        assertTrue(paper.pictures.isEmpty())
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun theButtonShowsTheAyahAndTheScheduleTheNext() {
+        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertTrue(state.on)
+        assertEquals("1:2", store.read().ayah)
+        lock.turn(second)
+        assertEquals(listOf(first, second), paper.pictures.map { it.ayah })
+        assertTrue(lock.check())
+    }
+
+    @Test
+    fun aWallpaperChangedOutsideIsNeverWrittenOver() {
+        lock.apply(green, first)
+        paper.changedOutside()
+        lock.turn(second)
+        assertEquals(1, paper.pictures.size)
+        assertFalse(state.on)
+        assertTrue(state.changedOutside)
+    }
+
+    @Test
+    fun openingTheAppNoticesIt() {
+        lock.apply(green, first)
+        paper.changedOutside()
+        assertFalse(lock.check())
+        assertFalse(state.on)
+        assertEquals(0, paper.cleared)
+    }
+
+    @Test
+    fun aPhotoNotAppliedIsNotUsed() {
+        pick("old")
+        lock.apply(photo, first)
+        pick("new")
+        lock.turn(second)
+        assertEquals(listOf<String?>("old", "old"), paper.photos)
+        lock.apply(photo, second)
+        assertEquals("new", paper.photos.last())
+        assertFalse(File(folder.root, "photo-draft.jpg").exists())
+    }
+
+    @Test
+    fun withoutAPhotoItIsNotSet() {
+        assertEquals(LockResult.FAILED, lock.apply(photo, first))
+        assertTrue(paper.pictures.isEmpty())
+    }
+
+    @Test
+    fun offWithAPhotoPutsItBackWithoutTheAyah() {
+        pick("mine")
+        lock.apply(photo, first)
+        assertEquals(StopResult.PHOTO_BACK, lock.stop())
+        assertNull(paper.pictures.last().ayah)
+        assertEquals("mine", paper.photos.last())
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun offWithOurBackgroundClears() {
+        lock.apply(green, first)
+        assertEquals(StopResult.REMOVED, lock.stop())
+        assertEquals(1, paper.cleared)
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun offAfterAnOutsideChangeTouchesNothing() {
+        lock.apply(green, first)
+        paper.changedOutside()
+        assertEquals(StopResult.NOT_OURS, lock.stop())
+        assertEquals(1, paper.pictures.size)
+        assertEquals(0, paper.cleared)
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun anIdThatDoesNotMatchAtOnceMeansFixedOnly() {
+        paper.tellsNumber = false
+        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertTrue(state.fixedOnly)
+        assertEquals(Change.FIXED, store.read().change)
+        lock.turn(second)
+        assertEquals(1, paper.pictures.size)
+        // It cannot tell whose picture is there, so it is not taken away.
+        assertEquals(StopResult.NOT_OURS, lock.stop())
+        assertEquals(0, paper.cleared)
+    }
+
+    @Test
+    fun aFailedSetLeavesTheOldState() {
+        lock.apply(green, first)
+        val before = store.read()
+        paper.fails = true
+        pick("new")
+        assertEquals(LockResult.FAILED, lock.apply(photo, second))
+        assertEquals(before, store.read())
+        assertTrue(File(folder.root, "photo-draft.jpg").exists())
+        lock.turn(second)
+        assertTrue(lock.check())
+    }
+
+    @Test
+    fun aPhoneThatForbidsItSaysSo() {
+        paper.isAllowed = false
+        assertEquals(LockResult.NOT_ALLOWED, lock.apply(green, first))
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun itFollowsTheAyahOfNow() {
+        val ayahs = Ayahs(listOf(first, second))
+        lock.apply(green, first)
+        lock.follow(ayahs)
+        assertEquals(1, paper.pictures.size)
+        store.change { it.copy(ayah = "94:6") }
+        paper.fails = true
+        lock.follow(ayahs)
+        // It is tried again.
+        paper.fails = false
+        lock.follow(ayahs)
+        lock.follow(ayahs)
+        assertEquals(listOf(first, second), paper.pictures.map { it.ayah })
+    }
+
+    @Test
+    fun thePageForgetsAPhotoThatWasNotApplied() {
+        pick("draft")
+        assertFalse(lock.opened())
+        assertNull(lock.shownPhoto())
+        pick("mine")
+        lock.apply(photo, first)
+        assertTrue(lock.opened())
+        assertEquals("mine", lock.shownPhoto()!!.readText())
+    }
+
+    @Test
+    fun aRemovedPhotoIsDeleted() {
+        pick("mine")
+        lock.apply(photo, first)
+        pick("another")
+        lock.removePhoto()
+        assertEquals(listOf("state.json"), folder.root.list()!!.toList())
+    }
+
+    @Test
+    fun theStateIsKept() {
+        lock.apply(green.copy(frame = LockFrame(0.1f, 0.5f, 0.8f, 0.2f), size = AyahSize.LARGE), first)
+        assertEquals(store.read(), WidgetStore(folder.root).read())
+        assertEquals(AyahSize.LARGE, state.settings.size)
+        assertEquals(0.8f, state.settings.frame.width)
+    }
+
+    @Test
+    fun aFrameIsKeptInsideTheScreen() {
+        val frame = LockFrame(-1f, 0.95f, 0.1f, 3f).inside()
+        assertTrue(frame.left >= 0.02f && frame.top >= 0.02f)
+        assertTrue(frame.left + frame.width <= 0.981f && frame.top + frame.height <= 0.981f)
+        assertTrue(frame.width >= 0.5f && frame.height >= 0.14f)
+    }
+}

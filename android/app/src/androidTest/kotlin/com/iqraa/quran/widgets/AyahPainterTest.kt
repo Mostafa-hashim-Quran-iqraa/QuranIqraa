@@ -55,6 +55,24 @@ class AyahPainterTest {
     @Test
     fun everyAyahFitsTheSmallestFrameOnTheLockScreen() = allFit(540, 336 - 60, 0.054f * 1080)
 
+    /** The first row with anything on it. */
+    private fun top(text: String): Int {
+        val b = painter.paint(text, 400, 400, 120f, Color.WHITE).bitmap
+        val row = IntArray(b.width)
+        return (0 until b.height).first { y ->
+            b.getPixels(row, 0, b.width, 0, y, b.width, 1)
+            row.any { Color.alpha(it) > 128 }
+        }
+    }
+
+    /** One of the Complex's fonts puts it on the letter, and "شَدِيدٞ" reads as another word. */
+    @Test
+    fun theOpenDammatanIsAboveItsLetter() {
+        for (letter in listOf("د", "ق", "م", "ر")) {
+            assertTrue(letter, top(letter + "\u065E") < top(letter) - 10)
+        }
+    }
+
     @Test
     fun aLongAyahInThePlayerIsCutAtTheSmallestSize() {
         val long = List(12) { "ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِ" }.joinToString(" ")

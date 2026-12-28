@@ -9,7 +9,9 @@ import '../audio/downloads_cubit.dart';
 import '../audio/recitation_audio.dart';
 import '../audio/recitation_cubit.dart';
 import '../audio/reciters_cubit.dart';
+import '../home/lock_cubit.dart';
 import '../home/phone_widgets.dart';
+import '../home/widgets_cubit.dart';
 import '../home/widgets_link.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_cubit.dart';
@@ -79,6 +81,9 @@ class QuranApp extends StatelessWidget {
         ),
         BlocProvider(create: (_) => DownloadsCubit(files)),
         BlocProvider.value(value: voiceModel),
+        BlocProvider(create: (_) => WidgetsCubit(widgets)),
+        if (widgets case final phone?)
+          BlocProvider(create: (_) => LockCubit(phone)),
       ],
       child: BlocListener<MushafSettingsCubit, MushafSettings>(
         listenWhen: (a, b) => a.riwaya != b.riwaya,

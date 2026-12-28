@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../audio/reciters.dart';
+import '../home/phone_widgets.dart';
 import '../library/mistake.dart';
 import '../mushaf/mushaf_settings.dart';
 
@@ -168,6 +169,113 @@ class S {
   String place(String surah, int ayah) =>
       _('$surah، آية $ayah', '$surah, ayah $ayah');
   String surahName(String name) => _('سورة $name', 'Surah $name');
+
+  // The home screen and the lock screen.
+  String get homeAndLock =>
+      _('الشاشة الرئيسية وشاشة القفل', 'Home and lock screen');
+  String get widgets => _('الويدجيتس', 'Widgets');
+  String get widgetsHint =>
+      _('البلاير، وآية، وكمّل قراءتك', 'Player, ayah and continue reading');
+  String widgetName(WidgetKind kind) => switch (kind) {
+    WidgetKind.player => _('البلاير', 'Player'),
+    WidgetKind.ayah => _('آية', 'Ayah'),
+    WidgetKind.reading => _('كمّل قراءتك', 'Continue reading'),
+  };
+  String widgetStyle(WidgetStyle style) => switch (style) {
+    WidgetStyle.green => _('أخضر', 'Green'),
+    WidgetStyle.light => light,
+    WidgetStyle.clear => _('شفاف', 'Clear'),
+  };
+  String get addWidget => _('أضف للشاشة الرئيسية', 'Add to the home screen');
+  String get addWidgetSteps => _(
+    'اضغط مطوّلًا على مكان فاضي في الشاشة الرئيسية، واختار "الويدجيتس"، وبعدها "مصحف إقراء".',
+    'Press and hold an empty place on the home screen, choose "Widgets", then "Mushaf Iqraa".',
+  );
+  String get ayahChange => _('تغيير الآية', 'When the ayah changes');
+  String ayahChangeName(AyahChange change) => switch (change) {
+    AyahChange.fixed => _('ثابتة', 'Fixed'),
+    AyahChange.daily => _('كل يوم', 'Every day'),
+    AyahChange.sixHours => _('كل 6 ساعات', 'Every 6 hours'),
+  };
+  String get ayahChangeHint => _(
+    'الميعاد تقريبي، لأن الموبايل ممكن يأخّره عشان البطارية.',
+    'The time is approximate: the phone may put it off to save the battery.',
+  );
+
+  String get lockAyah => _('آية على شاشة القفل', 'Ayah on the lock screen');
+  String get lockAyahHint =>
+      _('آية جديدة على خلفية شاشة القفل', 'A new ayah on the lock wallpaper');
+  String get lockBackground => _('الخلفية', 'Background');
+  String lockBackgroundName(LockBackground background) => switch (background) {
+    LockBackground.photo => _('صورتك', 'Your photo'),
+    LockBackground.green => _('أخضر', 'Green'),
+    LockBackground.cream => _('كريمي', 'Cream'),
+    LockBackground.night => _('ليلي', 'Night'),
+  };
+  String get changePhoto => _('تغيير الصورة', 'Change the photo');
+  String get removePhoto => _('إزالة صورتي', 'Remove my photo');
+  String get photoFailed =>
+      _('مقدرناش نفتح الصورة دي. جرّب غيرها.', "That photo can't be opened.");
+  String get ayahPlace => _('مكان الآية', "The ayah's place");
+  String get dragHint => _(
+    'اسحب الإطار لتحريكه، والأركان لتغيير مساحته',
+    'Drag the frame to move it, and its corners to resize it',
+  );
+  String quickPlace(int at) =>
+      [_('فوق', 'Top'), _('الوسط', 'Middle'), _('تحت', 'Bottom')][at];
+  String get anotherAyah => _('آية تانية', 'Another ayah');
+  String get lockTextSize => _('حجم النص', 'Text size');
+  String lockTextSizeName(LockTextSize size) => switch (size) {
+    LockTextSize.small => _('صغير', 'Small'),
+    LockTextSize.medium => _('متوسط', 'Medium'),
+    LockTextSize.large => _('كبير', 'Large'),
+    LockTextSize.largest => _('كبير جدًا', 'Largest'),
+  };
+  String get lockApply =>
+      _('حطّها على شاشة القفل', 'Put it on the lock screen');
+  String get agree => _('موافق', 'OK');
+  String get lockWarningTitle =>
+      _('خلفية شاشة القفل هتتغيّر', 'Your lock wallpaper will change');
+  String get lockWarning => _(
+    'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختارها من الاستوديو.',
+    "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, pick it from your gallery.",
+  );
+  String lockApplied(LockResult result) => switch (result) {
+    LockResult.done => _(
+      'الآية بقت على شاشة القفل',
+      'It is on the lock screen',
+    ),
+    LockResult.notAllowed => _(
+      'الموبايل مش بيسمح بتغيير خلفية شاشة القفل',
+      "This phone doesn't allow changing the lock wallpaper",
+    ),
+    LockResult.failed => _(
+      'مقدرناش نغيّر الخلفية. جرّب تاني.',
+      "The wallpaper couldn't be changed. Try again.",
+    ),
+  };
+  String lockStopped(LockStop stop) => switch (stop) {
+    LockStop.photoBack => _(
+      'رجّعنا صورتك من غير الآية',
+      'Your photo is back, without the ayah',
+    ),
+    LockStop.removed => _(
+      'شلنا خلفيتنا، ورجعت خلفية الشاشة الرئيسية',
+      'Our wallpaper is gone, and the home one is back',
+    ),
+    LockStop.notOurs => _(
+      'الآية وقفت، ومغيّرناش الخلفية اللي على شاشة القفل',
+      'It is off, and the wallpaper there was left as it is',
+    ),
+  };
+  String get lockChangedOutside => _(
+    'وقفت لأن خلفية القفل اتغيّرت من بره التطبيق، ومش بنكتب فوق صورتك.',
+    'It went off because the lock wallpaper was changed outside the app. Your picture was left alone.',
+  );
+  String get lockFixedOnly => _(
+    'الموبايل ده مش بيقول لنا لو غيّرت الخلفية، فالآية بتفضل ثابتة عشان ما نكتبش فوق صورتك.',
+    "This phone doesn't tell us when you change the wallpaper, so the ayah stays the same and your picture is safe.",
+  );
 
   // Bookmarks.
   String get recentPages => _('آخر الصفحات', 'Recent pages');

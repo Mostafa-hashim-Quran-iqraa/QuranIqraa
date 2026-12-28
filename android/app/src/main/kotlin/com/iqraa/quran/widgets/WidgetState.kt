@@ -40,6 +40,7 @@ data class WidgetState(
     val widgetAyah: String? = null,
     /** Since the list began again, the newest last. */
     val shown: List<String> = emptyList(),
+    val lock: LockState = LockState(),
 ) {
     fun style(kind: WidgetKind): WidgetStyle = styles[kind] ?: WidgetStyle.GREEN
 
@@ -61,6 +62,7 @@ data class WidgetState(
         .put("ayah", ayah)
         .put("widgetAyah", widgetAyah)
         .put("shown", JSONArray(shown))
+        .put("lock", lock.toJson())
 
     companion object {
         /** What cannot be read is as it was in the beginning. */
@@ -81,6 +83,7 @@ data class WidgetState(
             shown = json.optJSONArray("shown")?.let { list ->
                 List(list.length()) { list.optString(it) }
             } ?: emptyList(),
+            lock = LockState.read(json.optJSONObject("lock")),
         )
 
         fun readPlayer(json: JSONObject): PlayerState? = PlayerState(

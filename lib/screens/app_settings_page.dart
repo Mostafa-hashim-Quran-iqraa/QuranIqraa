@@ -10,11 +10,14 @@ import '../app/app_settings.dart';
 import '../app/links.dart';
 import '../app/strings.dart';
 import '../app/theme.dart';
+import '../home/widgets_cubit.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/controls.dart';
 import 'about_iqraa_page.dart';
+import 'home_widgets_page.dart';
+import 'lock_ayah_page.dart';
 import 'mushaf_settings_page.dart';
 import 'privacy_page.dart';
 import 'voice_search_page.dart';
@@ -130,6 +133,35 @@ class AppSettingsPage extends StatelessWidget {
                 ),
             ],
           ),
+          if (context.read<WidgetsCubit>().available) ...[
+            SectionTitle(s.homeAndLock),
+            RowsCard(
+              children: [
+                SettingRow(
+                  icon: Icons.widgets_outlined,
+                  title: s.widgets,
+                  hint: s.widgetsHint,
+                  trailing: arrow,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HomeWidgetsPage(),
+                    ),
+                  ),
+                ),
+                SettingRow(
+                  icon: Icons.lock_outline_rounded,
+                  title: s.lockAyah,
+                  hint: s.lockAyahHint,
+                  trailing: arrow,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LockAyahPage(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           SectionTitle(s.backup),
           RowsCard(
             children: [

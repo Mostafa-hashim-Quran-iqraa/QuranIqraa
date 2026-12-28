@@ -7,6 +7,8 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.time.ZonedDateTime
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
@@ -14,6 +16,7 @@ import kotlin.random.Random
 class AyahWork(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
     override fun doWork(): Result {
         refresh(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
+        LockWallpaper.lockOf(applicationContext).follow(Ayahs.of(applicationContext))
         return Result.success()
     }
 
@@ -31,10 +34,20 @@ class AyahWork(context: Context, parameters: WorkerParameters) : Worker(context,
             plan(context, state, policy)
         }
 
+        /** The lock screen too, and not on the caller's thread: a wallpaper takes a second. */
+        fun refreshAll(context: Context) {
+            refresh(context)
+            val app = context.applicationContext
+            background.execute { LockWallpaper.lockOf(app).follow(Ayahs.of(app)) }
+        }
+
+        /** One at a time. */
+        val background: ExecutorService = Executors.newSingleThreadExecutor()
+
         private fun plan(context: Context, state: WidgetState, policy: ExistingWorkPolicy) {
             val work = WorkManager.getInstance(context)
             val at = state.nextAt
-            if (at == null || !HomeWidgets.any(context, WidgetKind.AYAH)) {
+            if (at == null || !(HomeWidgets.any(context, WidgetKind.AYAH) || state.lock.on)) {
                 if (policy == ExistingWorkPolicy.REPLACE) work.cancelUniqueWork(NAME)
                 return
             }

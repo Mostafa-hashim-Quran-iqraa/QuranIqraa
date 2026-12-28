@@ -43,6 +43,123 @@ class AndroidWidgets implements PhoneWidgets {
     }
   }
 
+  @override
+  Future<WidgetsSettings> read() async {
+    final answer = await _channel.invokeMethod<String>('settings');
+    final json = jsonDecode(answer!) as Map<String, dynamic>;
+    final styles = json['styles'] as Map<String, dynamic>;
+    return WidgetsSettings(
+      styles: {
+        for (final kind in WidgetKind.values)
+          kind: WidgetStyle.values.byName(styles[kind.name] as String),
+      },
+      change: AyahChange.values.byName(json['change'] as String),
+      canPin: json['canPin'] as bool,
+    );
+  }
+
+  @override
+  Future<void> setStyle(WidgetKind kind, WidgetStyle style) =>
+      _channel.invokeMethod('style', {'kind': kind.name, 'style': style.name});
+
+  @override
+  Future<void> setChange(AyahChange change) =>
+      _channel.invokeMethod('change', change.name);
+
+  @override
+  Future<void> add(WidgetKind kind) => _channel.invokeMethod('add', kind.name);
+
+  @override
+  Future<Uint8List> preview(WidgetKind kind, WidgetStyle style) async =>
+      (await _channel.invokeMethod<Uint8List>('preview', {
+        'kind': kind.name,
+        'style': style.name,
+      }))!;
+
+  @override
+  Future<LockStatus> lockStatus() async {
+    final answer = await _channel.invokeMethod<String>('lock');
+    final json = jsonDecode(answer!) as Map<String, dynamic>;
+    final settings = json['settings'] as Map<String, dynamic>;
+    // As text, as `LockScreen.kt` keeps them.
+    double part(String name) => double.parse(settings[name] as String);
+    return LockStatus(
+      on: json['on'] as bool,
+      settings: LockSettings(
+        method: LockMethod.values.byName(settings['method'] as String),
+        background: LockBackground.values.byName(
+          settings['background'] as String,
+        ),
+        size: LockTextSize.values.byName(settings['size'] as String),
+        frame: LockFrame(
+          part('left'),
+          part('top'),
+          part('width'),
+          part('height'),
+        ),
+      ),
+      ayah: AyahRef.parse(json['ref']) ?? const AyahRef(94, 6),
+      hasPhoto: json['hasPhoto'] as bool,
+      fixedOnly: json['fixedOnly'] as bool,
+      changedOutside: json['changedOutside'] as bool,
+      aspect: (json['aspect'] as num).toDouble(),
+    );
+  }
+
+  @override
+  Future<PhotoPick> pickPhoto() async => PhotoPick.values.byName(
+    (await _channel.invokeMethod<String>('pickPhoto'))!,
+  );
+
+  @override
+  Future<void> removePhoto() => _channel.invokeMethod('removePhoto');
+
+  @override
+  Future<Uint8List> lockBackground(LockBackground background) async =>
+      (await _channel.invokeMethod<Uint8List>(
+        'lockBackground',
+        background.name,
+      ))!;
+
+  @override
+  Future<Uint8List> lockText(LockSettings settings, AyahRef ayah) async =>
+      (await _channel.invokeMethod<Uint8List>(
+        'lockText',
+        _lock(settings, ayah),
+      ))!;
+
+  @override
+  Future<AyahRef> anotherAyah(AyahRef after) async =>
+      AyahRef.parse(
+        await _channel.invokeMethod<String>('anotherAyah', '$after'),
+      ) ??
+      after;
+
+  @override
+  Future<LockResult> applyLock(LockSettings settings, AyahRef ayah) async =>
+      LockResult.values.byName(
+        (await _channel.invokeMethod<String>(
+          'applyLock',
+          _lock(settings, ayah),
+        ))!,
+      );
+
+  @override
+  Future<LockStop> stopLock() async => LockStop.values.byName(
+    (await _channel.invokeMethod<String>('stopLock'))!,
+  );
+
+  static Map<String, String> _lock(LockSettings settings, AyahRef ayah) => {
+    'ref': '$ayah',
+    'method': settings.method.name,
+    'background': settings.background.name,
+    'size': settings.size.name,
+    'left': '${settings.frame.left}',
+    'top': '${settings.frame.top}',
+    'width': '${settings.frame.width}',
+    'height': '${settings.frame.height}',
+  };
+
   static WidgetCommand? _command(Object? arguments) => switch (arguments) {
     {'kind': 'toggle'} => const TogglePlaying(),
     {'kind': 'next'} => const NextAyah(),

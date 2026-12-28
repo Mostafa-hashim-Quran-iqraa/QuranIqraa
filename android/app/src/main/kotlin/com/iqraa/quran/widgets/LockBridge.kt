@@ -1,0 +1,120 @@
+package com.iqraa.quran.widgets
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.util.Size
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import kotlin.random.Random
+import org.json.JSONObject
+
+/** The lock screen's part of the bridge. It draws off the main thread, and answers on it. */
+object LockBridge {
+    /** The app's screen, which can open the phone's photo picker. */
+    var picker: (() -> Unit)? = null
+
+    private var picking: MethodChannel.Result? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /** False when [call] is not one of its own. */
+    fun answer(context: Context, call: MethodCall, result: MethodChannel.Result): Boolean {
+        when (call.method) {
+            "lock" -> work(result) { status(context) }
+            "lockBackground" -> work(result) {
+                keyed<LockBackground>(call.arguments as? String)?.let { background(context, it) }
+            }
+            "lockText" -> work(result) {
+                val (settings, ayah) = asked(context, call) ?: return@work null
+                val language = WidgetStore.of(context).read().language
+                LockDrawing(context, language).text(settings, ayah, LockWallpaper.screen(context))
+                    .bytes(Bitmap.CompressFormat.PNG, 100)
+            }
+            "anotherAyah" -> work(result) {
+                val shown = WidgetStore.of(context).read().shown
+                val after = call.arguments as? String
+                Ayahs.of(context).next(if (after == null || after in shown) shown else shown + after, Random).first.ref
+            }
+            "applyLock" -> work(result) {
+                val (settings, ayah) = asked(context, call) ?: return@work null
+                val applied = LockWallpaper.lockOf(context).apply(settings, ayah)
+                if (applied == LockResult.DONE) AyahWork.refresh(context)
+                applied.key
+            }
+            "stopLock" -> work(result) {
+                LockWallpaper.lockOf(context).stop().key.also { AyahWork.refresh(context) }
+            }
+            "removePhoto" -> work(result) {
+                LockWallpaper.lockOf(context).removePhoto()
+                true
+            }
+            "pickPhoto" -> {
+                val open = picker
+                if (open == null || picking != null) {
+                    result.success("cancelled")
+                } else {
+                    picking = result
+                    open()
+                }
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    fun picked(context: Context, photo: Uri?, failed: Boolean = false) {
+        val result = picking ?: return
+        picking = null
+        if (photo == null) return result.success(if (failed) "failed" else "cancelled")
+        val app = context.applicationContext
+        work(result) { if (PhotoPick.keep(app, photo, LockWallpaper.lockOf(app).draft)) "picked" else "failed" }
+    }
+
+    private fun asked(context: Context, call: MethodCall): Pair<LockSettings, AyahText>? {
+        val sent = call.arguments as? Map<*, *> ?: return null
+        val ayah = Ayahs.of(context).find(sent["ref"] as? String) ?: return null
+        return LockSettings.read(JSONObject(sent)) to ayah
+    }
+
+    private fun status(context: Context): String {
+        val hasPhoto = LockWallpaper.lockOf(context).opened()
+        val state = WidgetStore.of(context).read()
+        val screen = LockWallpaper.screen(context)
+        return state.lock.toJson()
+            .put("ref", state.lock.ayah.takeIf { state.lock.on } ?: state.ayah)
+            .put("hasPhoto", hasPhoto)
+            .put("aspect", screen.height.toDouble() / screen.width)
+            .toString()
+    }
+
+    private fun background(context: Context, background: LockBackground): ByteArray? {
+        val screen = LockWallpaper.screen(context)
+        val size = Size(PREVIEW, PREVIEW * screen.height / screen.width)
+        val language = WidgetStore.of(context).read().language
+        return LockDrawing(context, language).background(background, LockWallpaper.lockOf(context).shownPhoto(), size)
+            ?.bytes(Bitmap.CompressFormat.JPEG, 90)
+    }
+
+    private const val PREVIEW = 640
+
+    private fun Bitmap.bytes(format: Bitmap.CompressFormat, quality: Int): ByteArray =
+        ByteArrayOutputStream().also { compress(format, quality, it) }.toByteArray().also { recycle() }
+
+    /** Null is an error: what was asked for is not there. */
+    private fun work(result: MethodChannel.Result, make: () -> Any?) = AyahWork.background.execute {
+        val made = try {
+            Result.success(make())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+        main.post {
+            made.fold(
+                { if (it == null) result.error("unknown", null, null) else result.success(it) },
+                { result.error("lock", it.message, null) },
+            )
+        }
+    }
+}

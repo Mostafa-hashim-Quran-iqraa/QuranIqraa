@@ -6,12 +6,17 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Build
 import android.os.Bundle
 import android.util.Size
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.RemoteViews
 import com.iqraa.quran.MainActivity
 import com.iqraa.quran.R
+import java.io.ByteArrayOutputStream
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -103,6 +108,32 @@ object HomeWidgets {
         val upright = of(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
         val lying = of(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         return (upright ?: first) to (lying ?: upright ?: first)
+    }
+
+    fun canAdd(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            AppWidgetManager.getInstance(context)?.isRequestPinAppWidgetSupported == true
+
+    /** The home screen asks the reader. */
+    fun add(context: Context, kind: WidgetKind): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canAdd(context) &&
+            AppWidgetManager.getInstance(context).requestPinAppWidget(component(context, kind), null, null)
+
+    /** A PNG of the widget with what it shows now. */
+    fun preview(context: Context, kind: WidgetKind, style: WidgetStyle): ByteArray {
+        val size = if (kind == WidgetKind.READING) Size(160, 140) else Size(320, 150)
+        val view = views(context, WidgetStore.of(context).read(), kind, style, size).apply(context, FrameLayout(context))
+        val density = context.resources.displayMetrics.density
+        val width = (size.width * density).toInt()
+        val height = (size.height * density).toInt()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, width, height)
+        val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(picture))
+        return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
     /** [size] in dp. The app's own page shows the same views. */

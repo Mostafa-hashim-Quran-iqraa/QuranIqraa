@@ -4,10 +4,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- The recitation goes on with the screen off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- The ayah on the lock screen. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
+        android:supportsRtl="true"
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

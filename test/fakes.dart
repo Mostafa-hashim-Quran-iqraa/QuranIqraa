@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/store.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
@@ -316,6 +318,84 @@ class FakePhoneWidgets implements PhoneWidgets {
 
   @override
   Future<void> show(WidgetsSnapshot snapshot) async => shown.add(snapshot);
+
+  WidgetsSettings settings = const WidgetsSettings();
+  final added = <WidgetKind>[];
+  final previews = <(WidgetKind, WidgetStyle)>[];
+  bool previewFails = false;
+
+  @override
+  Future<WidgetsSettings> read() async => settings;
+
+  @override
+  Future<void> setStyle(WidgetKind kind, WidgetStyle style) async =>
+      settings = settings.copyWith(styles: {...settings.styles, kind: style});
+
+  @override
+  Future<void> setChange(AyahChange change) async {
+    changes.add(change);
+    settings = settings.copyWith(change: change);
+  }
+
+  @override
+  Future<void> add(WidgetKind kind) async => added.add(kind);
+
+  @override
+  Future<Uint8List> preview(WidgetKind kind, WidgetStyle style) async {
+    previews.add((kind, style));
+    if (previewFails) throw PlatformException(code: 'preview');
+    return File('assets/logo.png').readAsBytesSync();
+  }
+
+  final changes = <AyahChange>[];
+  LockStatus lock = const LockStatus();
+  PhotoPick pick = PhotoPick.picked;
+  LockResult result = LockResult.done;
+  final applied = <LockSettings>[];
+  final appliedAyahs = <AyahRef>[];
+  int stopped = 0;
+  bool photoRemoved = false;
+
+  @override
+  Future<LockStatus> lockStatus() async => lock;
+
+  @override
+  Future<PhotoPick> pickPhoto() async => pick;
+
+  @override
+  Future<void> removePhoto() async {
+    photoRemoved = true;
+    lock = LockStatus(on: lock.on, settings: lock.settings);
+  }
+
+  @override
+  Future<Uint8List> lockBackground(LockBackground background) async =>
+      File('assets/logo.png').readAsBytesSync();
+
+  @override
+  Future<Uint8List> lockText(LockSettings settings, AyahRef ayah) async =>
+      File('assets/logo.png').readAsBytesSync();
+
+  @override
+  Future<AyahRef> anotherAyah(AyahRef after) async => const AyahRef(2, 152);
+
+  @override
+  Future<LockResult> applyLock(LockSettings settings, AyahRef ayah) async {
+    applied.add(settings);
+    appliedAyahs.add(ayah);
+    if (result == LockResult.done) {
+      lock = LockStatus(on: true, settings: settings, ayah: ayah);
+    }
+    return result;
+  }
+
+  @override
+  Future<LockStop> stopLock() async {
+    stopped++;
+    final photo = lock.settings.background == LockBackground.photo;
+    lock = LockStatus(settings: lock.settings, hasPhoto: lock.hasPhoto);
+    return photo ? LockStop.photoBack : LockStop.removed;
+  }
 }
 
 Future<Store> emptyStore([Map<String, Object> values = const {}]) async {

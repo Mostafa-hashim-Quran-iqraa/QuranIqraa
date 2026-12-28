@@ -54,8 +54,46 @@ object WidgetBridge {
                     result.error("json", e.message, null)
                 }
             }
-            else -> result.notImplemented()
+            "settings" -> result.success(settings(context))
+            "style" -> {
+                val kind = keyed<WidgetKind>(call.argument("kind"))
+                val style = keyed<WidgetStyle>(call.argument("style"))
+                if (kind == null || style == null) return result.error("unknown", null, null)
+                WidgetStore.of(context).change { it.copy(styles = it.styles + (kind to style)) }
+                HomeWidgets.draw(context, kind)
+                result.success(null)
+            }
+            "change" -> {
+                val change = keyed<Change>(call.arguments as? String) ?: return result.error("unknown", null, null)
+                WidgetStore.of(context).change {
+                    if (it.change == change) it else it.copy(change = change, nextAt = null)
+                }
+                AyahWork.refreshAll(context)
+                result.success(null)
+            }
+            "add" -> {
+                val kind = keyed<WidgetKind>(call.arguments as? String) ?: return result.error("unknown", null, null)
+                result.success(HomeWidgets.add(context, kind))
+            }
+            "preview" -> {
+                val kind = keyed<WidgetKind>(call.argument("kind"))
+                val style = keyed<WidgetStyle>(call.argument("style"))
+                if (kind == null || style == null) return result.error("unknown", null, null)
+                result.success(HomeWidgets.preview(context, kind, style))
+            }
+            else -> if (!LockBridge.answer(context, call, result)) result.notImplemented()
         }
+    }
+
+    private fun settings(context: Context): String {
+        val state = WidgetStore.of(context).read()
+        val styles = JSONObject()
+        for (kind in WidgetKind.entries) styles.put(kind.key, state.style(kind).key)
+        return JSONObject()
+            .put("styles", styles)
+            .put("change", state.change.key)
+            .put("canPin", HomeWidgets.canAdd(context))
+            .toString()
     }
 
     private fun show(context: Context, json: JSONObject) {
@@ -67,7 +105,7 @@ object WidgetBridge {
                 reading = json.optJSONObject("reading")?.let(WidgetState::readReading) ?: it.reading,
             )
         }
-        AyahWork.refresh(context)
+        AyahWork.refreshAll(context)
     }
 
     private fun call(method: String, arguments: Any?, done: (listens: Boolean) -> Unit) {
