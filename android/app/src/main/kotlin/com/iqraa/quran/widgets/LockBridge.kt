@@ -23,6 +23,9 @@ object LockBridge {
     /** The app's screen, which can ask to show notifications. */
     var asker: (() -> Unit)? = null
 
+    /** The app's screen, which can ask to read the lock screen's picture. */
+    var reader: (() -> Unit)? = null
+
     private var picking: MethodChannel.Result? = null
     private var asking: MethodChannel.Result? = null
     private val main = Handler(Looper.getMainLooper())
@@ -68,6 +71,18 @@ object LockBridge {
                     open()
                 }
             }
+            "currentPhoto" -> {
+                val ask = reader
+                when {
+                    picking != null -> result.success("cancelled")
+                    CurrentPicture.allowed(context) -> takeCurrent(context, result)
+                    call.arguments != true || ask == null -> result.success("notAllowed")
+                    else -> {
+                        picking = result
+                        ask()
+                    }
+                }
+            }
             "askNotifications" -> {
                 val ask = asker
                 val may = NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -97,6 +112,18 @@ object LockBridge {
         asking = null
     }
 
+    /** The reader answered, with yes or no. */
+    fun askedToRead(context: Context) {
+        val result = picking ?: return
+        picking = null
+        if (CurrentPicture.allowed(context)) takeCurrent(context, result) else result.success("notAllowed")
+    }
+
+    private fun takeCurrent(context: Context, result: MethodChannel.Result) {
+        val app = context.applicationContext
+        work(result) { LockWallpaper.lockOf(app).takeCurrent().key }
+    }
+
     fun picked(context: Context, photo: Uri?, failed: Boolean = false) {
         val result = picking ?: return
         picking = null
@@ -118,6 +145,7 @@ object LockBridge {
         return state.lock.toJson()
             .put("ref", state.lock.ayah.takeIf { state.lock.on } ?: state.ayah)
             .put("hasPhoto", hasPhoto)
+            .put("canTakeCurrent", CurrentPicture.declared(context))
             .put("aspect", screen.height.toDouble() / screen.width)
             .toString()
     }

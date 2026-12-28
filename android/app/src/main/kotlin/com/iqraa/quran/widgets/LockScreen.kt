@@ -106,6 +106,9 @@ interface LockPaper {
     /** The number of the wallpaper that is there now. */
     fun id(): Int
 
+    /** Writes the picture that is there to [to]. False when there is none to read, such as a moving one. */
+    fun read(to: File): Boolean
+
     /** The number it got; 0 when it was not set. */
     fun set(picture: LockPicture): Int
 
@@ -123,6 +126,9 @@ interface LockNotice {
 
 /** NOT_OURS: the wallpaper there is not ours, and the reader has to agree that it goes. */
 enum class LockResult { DONE, NOT_ALLOWED, NOT_OURS, FAILED }
+
+/** OURS: there is an ayah on it already. */
+enum class CurrentPhoto { PICKED, OURS, FAILED }
 
 enum class StopResult { PHOTO_BACK, REMOVED, NOT_OURS, HIDDEN }
 
@@ -160,6 +166,25 @@ class LockScreen(
         return LockResult.DONE
     }
 
+    /** The picture that is on the lock screen now, as if the reader picked it. */
+    @Synchronized
+    fun takeCurrent(): CurrentPhoto {
+        val now = lock
+        if (now.paperId != 0 && paper.id() == now.paperId) {
+            if (now.settings.background != LockBackground.PHOTO || !photo.exists()) return CurrentPhoto.OURS
+            draft.delete()
+            return CurrentPhoto.PICKED
+        }
+        val read = try {
+            paper.read(draft)
+        } catch (_: RuntimeException) {
+            false
+        } catch (_: OutOfMemoryError) {
+            false
+        }
+        return if (read) CurrentPhoto.PICKED else CurrentPhoto.FAILED
+    }
+
     /** The wallpaper there is surely the one that we set. */
     private fun ours() = lock.settings.method == LockMethod.WALLPAPER && !lock.fixedOnly && check()
 
@@ -176,7 +201,8 @@ class LockScreen(
         if (!notice.allowed()) return LockResult.NOT_ALLOWED
         if (lock.settings.method == LockMethod.WALLPAPER) stop()
         notice.show(ayah)
-        keep(ayah, LockState(on = true, settings = settings, ayah = ayah.ref))
+        // Our picture may still be there, and this is how it is known.
+        keep(ayah, LockState(on = true, settings = settings, paperId = lock.paperId, ayah = ayah.ref))
         return LockResult.DONE
     }
 

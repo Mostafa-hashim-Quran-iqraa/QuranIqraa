@@ -45,6 +45,15 @@ class LockScreenTest {
             number = -1
         }
 
+        /** What is on the lock screen; null when it cannot be read. */
+        var there: String? = "theirs"
+
+        override fun read(to: File): Boolean {
+            if (breaks) throw SecurityException("no")
+            to.writeText(there ?: return false)
+            return true
+        }
+
         /** The reader picks another in the phone's settings. */
         fun changedOutside() {
             number += 2
@@ -88,6 +97,54 @@ class LockScreenTest {
     private fun LockScreen.apply(settings: LockSettings, ayah: AyahText) = apply(settings, ayah, agreed = true)
 
     private fun pick(text: String) = File(folder.root, "photo-draft.jpg").writeText(text)
+
+    @Test
+    fun thePictureOnTheLockScreenIsTaken() {
+        assertEquals(CurrentPhoto.PICKED, lock.takeCurrent())
+        lock.apply(photo, first)
+        assertEquals("theirs", paper.photos.single())
+    }
+
+    @Test
+    fun onePictureWithAnAyahOnItIsNeverTaken() {
+        lock.apply(green, first)
+        assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
+        assertNull(lock.shownPhoto())
+    }
+
+    /** Its photo is kept without the ayah. */
+    @Test
+    fun ourOwnPhotoIsTakenAsItWas() {
+        pick("mine")
+        lock.apply(photo, first)
+        paper.there = "mine with an ayah"
+        assertEquals(CurrentPhoto.PICKED, lock.takeCurrent())
+        assertEquals("mine", lock.shownPhoto()!!.readText())
+    }
+
+    /** Where the number is not trusted, off leaves our picture there. */
+    @Test
+    fun oursIsKnownAfterItWentOffAndAfterTheNotification() {
+        paper.isProven = false
+        lock.apply(green, first)
+        lock.stop()
+        assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
+        lock.apply(green, first)
+        lock.apply(note, first)
+        assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
+        paper.changedOutside()
+        assertEquals(CurrentPhoto.PICKED, lock.takeCurrent())
+    }
+
+    @Test
+    fun aPictureThatCannotBeReadLeavesTheOneThatWasPicked() {
+        pick("picked")
+        paper.there = null
+        assertEquals(CurrentPhoto.FAILED, lock.takeCurrent())
+        paper.breaks = true
+        assertEquals(CurrentPhoto.FAILED, lock.takeCurrent())
+        assertEquals("picked", lock.shownPhoto()!!.readText())
+    }
 
     @Test
     fun nothingIsShownBeforeItIsAsked() {

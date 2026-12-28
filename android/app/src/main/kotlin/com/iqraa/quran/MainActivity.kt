@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import com.iqraa.quran.widgets.CurrentPicture
 import com.iqraa.quran.widgets.LockBridge
 import com.iqraa.quran.widgets.PhotoPick
 import com.iqraa.quran.widgets.WidgetBridge
@@ -23,6 +24,7 @@ class MainActivity : AudioServiceActivity() {
         WidgetBridge.open(intent)
         LockBridge.picker = ::pickPhoto
         LockBridge.asker = ::askNotifications
+        LockBridge.reader = ::askToRead
     }
 
     override fun onDestroy() {
@@ -30,6 +32,7 @@ class MainActivity : AudioServiceActivity() {
         if (LockBridge.picker == ::pickPhoto) {
             LockBridge.picker = null
             LockBridge.asker = null
+            LockBridge.reader = null
         }
         super.onDestroy()
     }
@@ -46,6 +49,24 @@ class MainActivity : AudioServiceActivity() {
         LockBridge.picked(this, null, failed = true)
     }
 
+    /** The dialog, then the phone's page for all files where it takes that too. */
+    private fun askToRead() {
+        if (CurrentPicture.permitted(this)) openAllFiles()
+        else requestPermissions(arrayOf(CurrentPicture.permission), READ)
+    }
+
+    private fun openAllFiles() {
+        for (intent in CurrentPicture.settings(this)) {
+            try {
+                @Suppress("DEPRECATION")
+                return startActivityForResult(intent, ALL_FILES)
+            } catch (_: ActivityNotFoundException) {
+                // The page with every app, then.
+            }
+        }
+        LockBridge.askedToRead(this)
+    }
+
     private fun askNotifications() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATIONS)
@@ -57,10 +78,12 @@ class MainActivity : AudioServiceActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == NOTIFICATIONS) LockBridge.asked(this)
+        if (requestCode == READ) if (CurrentPicture.permitted(this)) openAllFiles() else LockBridge.askedToRead(this)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == ALL_FILES) LockBridge.askedToRead(this)
         if (requestCode == PHOTO) LockBridge.picked(this, data?.data.takeIf { resultCode == RESULT_OK })
     }
 
@@ -72,5 +95,7 @@ class MainActivity : AudioServiceActivity() {
     private companion object {
         const val PHOTO = 94
         const val NOTIFICATIONS = 95
+        const val READ = 96
+        const val ALL_FILES = 97
     }
 }

@@ -266,6 +266,7 @@ class LockStatus {
     this.fixedOnly = false,
     this.changedOutside = false,
     this.aspect = 2.2,
+    this.canTakeCurrent = true,
   });
 
   final bool on;
@@ -285,9 +286,14 @@ class LockStatus {
 
   /// The screen's height for its width.
   final double aspect;
+
+  /// Whether this app asks for what reading the lock screen's picture takes.
+  final bool canTakeCurrent;
 }
 
-enum PhotoPick { picked, cancelled, failed }
+/// [notAllowed] and [ours], which has an ayah on it already, are for the picture
+/// on the lock screen only.
+enum PhotoPick { picked, cancelled, failed, notAllowed, ours }
 
 /// [notOurs]: the wallpaper there is not ours, and the reader has to agree that
 /// it goes.
@@ -326,6 +332,10 @@ abstract interface class PhoneWidgets {
 
   /// The phone's own picker. It is kept only when it is applied.
   Future<PhotoPick> pickPhoto();
+
+  /// The picture that is on the lock screen now, kept as a picked one is. It
+  /// asks the reader to allow it only with [ask].
+  Future<PhotoPick> currentPhoto({bool ask = false});
 
   Future<void> removePhoto();
 

@@ -373,6 +373,22 @@ class FakePhoneWidgets implements PhoneWidgets {
   @override
   Future<PhotoPick> pickPhoto() async => pick;
 
+  /// Whether the reader allowed to read the lock screen's picture.
+  bool mayRead = true;
+
+  /// What the reader answers when asked.
+  bool willAllow = true;
+  int askedToRead = 0;
+
+  @override
+  Future<PhotoPick> currentPhoto({bool ask = false}) async {
+    if (!mayRead && ask) {
+      askedToRead++;
+      mayRead = willAllow;
+    }
+    return mayRead ? pick : PhotoPick.notAllowed;
+  }
+
   @override
   Future<void> removePhoto() async {
     photoRemoved = true;

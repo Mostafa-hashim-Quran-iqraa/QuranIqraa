@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- The ayah on the lock screen. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
+    <!-- To read the picture that is on the lock screen now, and nothing else: see CurrentPicture. From
+         Android 13 it takes both of the first two. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>

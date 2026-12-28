@@ -54,10 +54,31 @@ class _LockAyahPageState extends State<LockAyahPage> {
     }
   }
 
+  /// The picture on the lock screen now. The reader is told why before the
+  /// phone asks.
+  Future<void> _current() async {
+    final s = S.of(context);
+    var pick = await _cubit.currentPhoto();
+    if (!mounted) return;
+    if (pick == PhotoPick.notAllowed) {
+      final agreed = await confirm(
+        context,
+        title: s.currentPhoto,
+        hint: s.currentPhotoWhy,
+        action: s.agree,
+      );
+      if (!agreed || !mounted) return;
+      pick = await _cubit.currentPhoto(ask: true);
+      if (!mounted) return;
+    }
+    final message = s.currentPhotoTaken(pick);
+    if (message != null) showMessage(context, message);
+  }
+
   Future<void> _background(LockBackground background) async {
     if (background == LockBackground.photo &&
         !_cubit.state.backgrounds.containsKey(background)) {
-      return _pick();
+      return _cubit.state.status!.canTakeCurrent ? _current() : _pick();
     }
     _cubit.setBackground(background);
   }
@@ -71,7 +92,9 @@ class _LockAyahPageState extends State<LockAyahPage> {
       final agreed = await confirm(
         context,
         title: s.lockWarningTitle,
-        hint: s.lockWarning,
+        hint: s.lockWarning(
+          canTakeCurrent: _cubit.state.status!.canTakeCurrent,
+        ),
         action: s.agree,
       );
       if (!agreed || !mounted) return;
@@ -170,14 +193,19 @@ class _LockAyahPageState extends State<LockAyahPage> {
                           ),
                       ],
                     ),
-                    if (settings.background == LockBackground.photo)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
+                    Wrap(
+                      children: [
+                        if (status.canTakeCurrent)
+                          TextButton(
+                            onPressed: _current,
+                            child: Text(s.currentPhoto),
+                          ),
+                        TextButton(
                           onPressed: _pick,
-                          child: Text(s.changePhoto),
+                          child: Text(s.galleryPhoto),
                         ),
-                      ),
+                      ],
+                    ),
                     SectionTitle(s.ayahPlace),
                     Center(
                       child: ConstrainedBox(

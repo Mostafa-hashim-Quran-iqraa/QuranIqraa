@@ -223,7 +223,29 @@ class S {
     LockBackground.cream => _('كريمي', 'Cream'),
     LockBackground.night => _('ليلي', 'Night'),
   };
-  String get changePhoto => _('تغيير الصورة', 'Change the photo');
+  String get currentPhoto => _('صورة القفل الحالية', 'My lock picture now');
+  String get galleryPhoto => _('اختار من الاستوديو', 'Pick from the gallery');
+  String get currentPhotoWhy => _(
+    'عشان نجيب الصورة اللي على شاشة القفل دلوقتي ونحط عليها الآية، أندرويد بيطلب إذن الصور (اختار السماح بالكل)، وممكن يطلب كمان "الوصول إلى كل الملفات".\n\nالتطبيق بيستخدمهم للصورة دي بس، وهي بتفضل على موبايلك. وبعد ما نجيبها تقدر تلغي الإذن من إعدادات الموبايل.',
+    'To take the picture that is on your lock screen and put the ayah on it, Android asks for the photos permission (choose Allow all), and may ask for "All files access" too.\n\nThe app uses them for this picture only, and it stays on your phone. Once it is taken, you can withdraw them in your phone\'s settings.',
+  );
+
+  /// Null when there is nothing to say.
+  String? currentPhotoTaken(PhotoPick pick) => switch (pick) {
+    PhotoPick.picked || PhotoPick.cancelled => null,
+    PhotoPick.notAllowed => _(
+      'من غير الإذن مش هنقدر نجيبها. تقدر تختار صورة من الاستوديو.',
+      "It can't be taken without the permission. You can pick one from the gallery.",
+    ),
+    PhotoPick.ours => _(
+      'الصورة اللي على شاشة القفل عليها آية من التطبيق. اختار صورة من الاستوديو.',
+      'The picture on your lock screen has our ayah on it. Pick one from the gallery.',
+    ),
+    PhotoPick.failed => _(
+      'مقدرناش نفتح الصورة اللي على شاشة القفل. اختارها من الاستوديو.',
+      "The picture on your lock screen can't be opened. Pick it from the gallery.",
+    ),
+  };
   String get removePhoto => _('إزالة صورتي', 'Remove my photo');
   String get photoFailed =>
       _('مقدرناش نفتح الصورة دي. جرّب غيرها.', "That photo can't be opened.");
@@ -247,10 +269,15 @@ class S {
   String get agree => _('موافق', 'OK');
   String get lockWarningTitle =>
       _('خلفية شاشة القفل هتتغيّر', 'Your lock wallpaper will change');
-  String get lockWarning => _(
-    'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختارها من الاستوديو.',
-    "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, pick it from your gallery.",
-  );
+  String lockWarning({required bool canTakeCurrent}) => canTakeCurrent
+      ? _(
+          'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختار "صورة القفل الحالية" الأول.',
+          "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, choose 'My lock picture now' first.",
+        )
+      : _(
+          'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختارها من الاستوديو.',
+          "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, pick it from your gallery.",
+        );
   String lockApplied(LockResult result, LockMethod method) => switch (result) {
     LockResult.done => _(
       'الآية بقت على شاشة القفل',

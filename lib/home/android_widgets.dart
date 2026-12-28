@@ -103,6 +103,7 @@ class AndroidWidgets implements PhoneWidgets {
       fixedOnly: json['fixedOnly'] as bool,
       changedOutside: json['changedOutside'] as bool,
       aspect: (json['aspect'] as num).toDouble(),
+      canTakeCurrent: json['canTakeCurrent'] as bool,
     );
   }
 
@@ -110,6 +111,10 @@ class AndroidWidgets implements PhoneWidgets {
   Future<PhotoPick> pickPhoto() async => PhotoPick.values.byName(
     (await _channel.invokeMethod<String>('pickPhoto'))!,
   );
+
+  @override
+  Future<PhotoPick> currentPhoto({bool ask = false}) async => PhotoPick.values
+      .byName((await _channel.invokeMethod<String>('currentPhoto', ask))!);
 
   @override
   Future<void> removePhoto() => _channel.invokeMethod('removePhoto');

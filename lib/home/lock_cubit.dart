@@ -13,6 +13,7 @@ class LockEdit {
     this.ayah = const AyahRef(94, 6),
     this.choosing = false,
     this.busy = false,
+    this.keepsCurrent = false,
     this.backgrounds = const {},
     this.text,
   });
@@ -27,6 +28,9 @@ class LockEdit {
   /// The switch was turned on, and nothing was applied yet.
   final bool choosing;
   final bool busy;
+
+  /// The photo is the one that is on the lock screen, so it is not lost.
+  final bool keepsCurrent;
   final Map<LockBackground, Uint8List> backgrounds;
 
   /// The ayah and its place as the phone draws them, clear behind.
@@ -40,6 +44,7 @@ class LockEdit {
     AyahRef? ayah,
     bool? choosing,
     bool? busy,
+    bool? keepsCurrent,
     Map<LockBackground, Uint8List>? backgrounds,
     Uint8List? text,
   }) => LockEdit(
@@ -48,6 +53,7 @@ class LockEdit {
     ayah: ayah ?? this.ayah,
     choosing: choosing ?? this.choosing,
     busy: busy ?? this.busy,
+    keepsCurrent: keepsCurrent ?? this.keepsCurrent,
     backgrounds: backgrounds ?? this.backgrounds,
     text: text ?? this.text,
   );
@@ -82,14 +88,24 @@ class LockCubit extends Cubit<LockEdit> {
       _edit(state.settings.copyWith(background: background));
 
   /// The one that was not picked leaves everything as it is.
-  Future<PhotoPick> pickPhoto() async {
+  Future<PhotoPick> pickPhoto() => _pick(_phone.pickPhoto, current: false);
+
+  /// The picture that is on the lock screen now.
+  Future<PhotoPick> currentPhoto({bool ask = false}) =>
+      _pick(() => _phone.currentPhoto(ask: ask), current: true);
+
+  Future<PhotoPick> _pick(
+    Future<PhotoPick> Function() from, {
+    required bool current,
+  }) async {
     final PhotoPick pick;
     try {
-      pick = await _phone.pickPhoto();
+      pick = await from();
     } on PlatformException {
       return PhotoPick.failed;
     }
     if (pick == PhotoPick.picked && !isClosed) {
+      emit(state.copyWith(keepsCurrent: current));
       await _drawBackground(LockBackground.photo);
       setBackground(LockBackground.photo);
     }
@@ -119,6 +135,8 @@ class LockCubit extends Cubit<LockEdit> {
 
   /// [agreed]: the wallpaper that is there may go.
   Future<LockResult> apply({bool agreed = false}) async {
+    final keeps =
+        state.keepsCurrent && state.settings.background == LockBackground.photo;
     emit(state.copyWith(busy: true));
     LockResult result;
     try {
@@ -126,7 +144,11 @@ class LockCubit extends Cubit<LockEdit> {
           state.settings.method == LockMethod.notification &&
               !await _phone.askNotifications()
           ? LockResult.notAllowed
-          : await _phone.applyLock(state.settings, state.ayah, agreed: agreed);
+          : await _phone.applyLock(
+              state.settings,
+              state.ayah,
+              agreed: agreed || keeps,
+            );
     } on PlatformException {
       result = LockResult.failed;
     }
@@ -137,7 +159,15 @@ class LockCubit extends Cubit<LockEdit> {
     }
     final status = await _phone.lockStatus();
     if (isClosed) return result;
-    emit(state.copyWith(status: status, choosing: false, busy: false));
+    // From here another picture may come to the lock screen.
+    emit(
+      state.copyWith(
+        status: status,
+        choosing: false,
+        busy: false,
+        keepsCurrent: false,
+      ),
+    );
     return result;
   }
 

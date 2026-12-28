@@ -12,7 +12,9 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
+import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.util.DisplayMetrics
 import android.util.Size
 import android.view.Display
@@ -30,6 +32,22 @@ class LockWallpaper(private val context: Context) : LockPaper {
     override fun tells() = Build.MANUFACTURER.lowercase() in TRIED
 
     override fun id(): Int = manager.getWallpaperId(WallpaperManager.FLAG_LOCK)
+
+    /** The home screen's, when the lock screen has none of its own. */
+    override fun read(to: File): Boolean {
+        val there = manager.getWallpaperFile(WallpaperManager.FLAG_LOCK)
+            ?: manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
+            ?: return false
+        val whole = File(context.cacheDir, "lock-current")
+        return try {
+            ParcelFileDescriptor.AutoCloseInputStream(there).use { from -> whole.outputStream().use { from.copyTo(it) } }
+            PhotoPick.keep(context, Uri.fromFile(whole), to)
+        } catch (_: IOException) {
+            false
+        } finally {
+            whole.delete()
+        }
+    }
 
     override fun set(picture: LockPicture): Int {
         val language = WidgetStore.of(context).read().language

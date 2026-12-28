@@ -217,6 +217,77 @@ void main() {
     expect(phone.applied.last.background, LockBackground.photo);
   });
 
+  testWidgets('the lock screen\'s own picture is one press away', (
+    tester,
+  ) async {
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'صورتك');
+    expect(phone.askedToRead, 0);
+    await press(tester, 'حطّها على شاشة القفل');
+    // It is kept, so there is nothing to warn about.
+    expect(find.text('الإلغاء'), findsNothing);
+    expect(phone.applied.single.background, LockBackground.photo);
+  });
+
+  testWidgets('it says why before it asks, and no leaves all as it was', (
+    tester,
+  ) async {
+    phone.mayRead = false;
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'صورة القفل الحالية');
+    expect(find.textContaining('كل الملفات'), findsOneWidget);
+    expect(phone.askedToRead, 0);
+    await tester.tap(find.text('الإلغاء'));
+    await tester.pumpAndSettle();
+    expect(phone.askedToRead, 0);
+
+    phone.willAllow = false;
+    await press(tester, 'صورة القفل الحالية');
+    await tester.tap(find.text('موافق'));
+    await tester.pumpAndSettle();
+    expect(phone.askedToRead, 1);
+    expect(find.textContaining('من غير الإذن'), findsOneWidget);
+
+    phone.willAllow = true;
+    await press(tester, 'صورة القفل الحالية');
+    await tester.tap(find.text('موافق'));
+    await tester.pumpAndSettle();
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(phone.applied.single.background, LockBackground.photo);
+  });
+
+  testWidgets('a picture with our ayah on it is not taken', (tester) async {
+    phone.pick = PhotoPick.ours;
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'صورة القفل الحالية');
+    expect(find.textContaining('عليها آية من التطبيق'), findsOneWidget);
+  });
+
+  testWidgets('one from the gallery is warned about as before', (tester) async {
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'اختار من الاستوديو');
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(find.text('الإلغاء'), findsOneWidget);
+    expect(phone.applied, isEmpty);
+  });
+
+  testWidgets('without the permissions in the app it is not offered', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(canTakeCurrent: false);
+    await start(tester);
+    await turnOn(tester);
+    expect(find.text('صورة القفل الحالية'), findsNothing);
+    await press(tester, 'صورتك');
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(find.text('الإلغاء'), findsOneWidget);
+    expect(find.textContaining('اختارها من الاستوديو'), findsOneWidget);
+  });
+
   testWidgets('a photo that cannot be read says so', (tester) async {
     phone.lock = const LockStatus(on: true);
     phone.pick = PhotoPick.failed;
