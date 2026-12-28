@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-    <ImageView android:id="@+id/widget_ayah" android:layout_width="match_parent" android:layout_height="132dp" android:scaleType="fitCenter" android:tint="@color/notice_ink"/>
+    <ImageView android:id="@+id/widget_ayah" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" android:tint="@color/notice_ink"/>
     <TextView android:id="@+id/widget_place" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="13sp" android:textColor="@color/notice_ink" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
