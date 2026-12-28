@@ -34,6 +34,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Beside the app that is on the phone: `flutter build apk -P trial=true`.
+        if (project.hasProperty("trial")) applicationIdSuffix = ".audiotest"
     }
 
     signingConfigs {
@@ -62,6 +64,12 @@ androidComponents {
     onVariants(selector().withBuildType("release")) {
         it.packaging.jniLibs.excludes.add("lib/x86_64/**")
     }
+}
+
+// Gradle uninstalls the app it tested, with all that the reader kept in it.
+tasks.matching { it.name.startsWith("connected") || it.name.startsWith("uninstall") }.configureEach {
+    val trial = project.hasProperty("trial")
+    doFirst { check(trial) { "Run it with -Ptrial=true: it removes the app from the phone." } }
 }
 
 kotlin {

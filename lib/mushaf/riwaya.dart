@@ -17,6 +17,10 @@ enum Riwaya {
   /// the ayahs alike.
   String get numbering => this == hafsTajweed ? hafs.name : name;
 
+  /// An ayah has the same number in it as in Hafs.
+  bool get countsAsHafs =>
+      this == hafs || this == hafsTajweed || this == shubah;
+
   /// The recitations' files are numbered as in Hafs, those of Warsh too. A
   /// Mushaf numbered otherwise needs a table before it can play them.
   bool get playsRecitations => this == hafs || this == hafsTajweed;

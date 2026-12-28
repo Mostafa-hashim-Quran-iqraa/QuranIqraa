@@ -21,7 +21,6 @@ import 'voice/voice_model_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final store = Store(await SharedPreferences.getInstance());
   final support = await getApplicationSupportDirectory();
   final files = AyahFiles(Directory(p.join(support.path, 'audio')));

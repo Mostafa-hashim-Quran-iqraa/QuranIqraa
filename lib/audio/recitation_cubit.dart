@@ -92,6 +92,7 @@ class RecitationCubit extends Cubit<RecitationState> {
   }
 
   static const _key = 'recitation';
+  static const _lastKey = 'recitation_last';
   final Store _store;
   final RecitationAudio _audio;
 
@@ -131,6 +132,19 @@ class RecitationCubit extends Cubit<RecitationState> {
   void _save() =>
       _store.write(_key, {'reciter': _chosen, 'speed': state.speed});
 
+  /// The ayah that was recited last, now or before the app was closed.
+  late AyahRef last =
+      AyahRef.parse(_store.read(_lastKey)) ?? const AyahRef(1, 1);
+
+  @override
+  void onChange(Change<RecitationState> change) {
+    super.onChange(change);
+    final ayah = change.nextState.step?.ayah;
+    if (ayah == null || ayah == last) return;
+    last = ayah;
+    _store.write(_lastKey, '$ayah');
+  }
+
   /// Takes the reader's reciter from [reciters]. What plays goes on as it is.
   void update(List<Reciter> reciters) {
     if (reciters.isEmpty) return;
@@ -153,6 +167,11 @@ class RecitationCubit extends Cubit<RecitationState> {
     }
     playFrom(index, state.repeat.from ?? index.firstAyahOf(page));
   }
+
+  /// Goes on from where it stopped, even in another day.
+  void playLast(MushafIndex index) => state.step != null
+      ? resume()
+      : playFrom(index, index.ayah(last) == null ? const AyahRef(1, 1) : last);
 
   /// A range that [ayah] is not in ends: the reader asked for this ayah.
   void playFrom(MushafIndex index, AyahRef ayah) {

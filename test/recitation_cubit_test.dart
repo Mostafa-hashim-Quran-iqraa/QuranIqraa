@@ -186,4 +186,43 @@ void main() {
     audio.sent.add(RecitationCommand.stop);
     expect(cubit.state.step, null);
   });
+
+  test('the last ayah is kept, and playing goes on from it', () async {
+    final store = await emptyStore();
+    final before = RecitationCubit(store, audio: FakeAudio());
+    expect(before.last, const AyahRef(1, 1));
+    before
+      ..playFrom(index, const AyahRef(2, 2))
+      ..nextAyah()
+      ..stop();
+    await before.close();
+
+    final after = RecitationCubit(store, audio: audio);
+    expect(after.last, const AyahRef(2, 3));
+    after.playLast(index);
+    expect(after.state.step!.ayah, const AyahRef(2, 3));
+    expect(audio.opened, 1);
+    await after.close();
+  });
+
+  test('playLast goes on with a pause where it was', () {
+    cubit
+      ..playFrom(index, const AyahRef(2, 2))
+      ..pause()
+      ..playLast(index);
+    expect(audio.opened, 1);
+    expect(cubit.state.playing, true);
+  });
+
+  test(
+    'a last ayah that is not in the Mushaf starts at its beginning',
+    () async {
+      final odd = RecitationCubit(
+        await emptyStore({'recitation_last': '"2:999"'}),
+        audio: audio,
+      )..playLast(index);
+      expect(odd.state.step!.ayah, const AyahRef(1, 1));
+      await odd.close();
+    },
+  );
 }

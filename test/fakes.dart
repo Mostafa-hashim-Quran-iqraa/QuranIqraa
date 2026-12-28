@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/store.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
 import 'package:quran_iqraa/audio/reciters.dart';
+import 'package:quran_iqraa/home/phone_widgets.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/mushaf/riwaya.dart';
@@ -106,7 +107,10 @@ class FakeMushafSdk implements MushafSdk {
   final turned = <int>[];
 
   @override
-  Set<Riwaya> get available => {Riwaya.hafs, Riwaya.hafsTajweed};
+  Set<Riwaya> available = {Riwaya.hafs, Riwaya.hafsTajweed};
+
+  /// Until it is completed the Mushaf is not ready.
+  Completer<void>? opening;
 
   @override
   bool get supportsFrames => false;
@@ -116,6 +120,7 @@ class FakeMushafSdk implements MushafSdk {
 
   @override
   Stream<SdkSetup> prepare(Riwaya riwaya) async* {
+    await opening?.future;
     if (failsOnce) {
       failsOnce = false;
       yield const SdkFailed();
@@ -237,6 +242,10 @@ class FakeAudio implements RecitationAudio {
     }
   }
 
+  void progress(Duration position) => _states.add(
+    RecitationAudioState(clip: clip, playing: true, position: position),
+  );
+
   void fail(RecitationProblem problem) => _states.add(
     RecitationAudioState(
       clip: clip,
@@ -289,6 +298,24 @@ class FakeEar implements VoiceEar {
 
   @override
   void followFrom(AyahRef from) => followed.add(from);
+}
+
+class FakePhoneWidgets implements PhoneWidgets {
+  Future<void> Function(WidgetCommand command)? press;
+  void Function(WidgetPlace place)? tap;
+  final shown = <WidgetsSnapshot>[];
+
+  @override
+  void listen({
+    required Future<void> Function(WidgetCommand command) onCommand,
+    required void Function(WidgetPlace place) onPlace,
+  }) {
+    press = onCommand;
+    tap = onPlace;
+  }
+
+  @override
+  Future<void> show(WidgetsSnapshot snapshot) async => shown.add(snapshot);
 }
 
 Future<Store> emptyStore([Map<String, Object> values = const {}]) async {

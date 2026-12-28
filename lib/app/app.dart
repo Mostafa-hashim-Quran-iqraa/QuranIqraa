@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,8 @@ import '../audio/downloads_cubit.dart';
 import '../audio/recitation_audio.dart';
 import '../audio/recitation_cubit.dart';
 import '../audio/reciters_cubit.dart';
+import '../home/phone_widgets.dart';
+import '../home/widgets_link.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_settings.dart';
@@ -31,6 +34,7 @@ class QuranApp extends StatelessWidget {
     required this.reciters,
     required this.voiceModel,
     required this.ear,
+    this.widgets,
     super.key,
   });
 
@@ -42,6 +46,9 @@ class QuranApp extends StatelessWidget {
   final RecitersCubit reciters;
   final VoiceModelCubit voiceModel;
   final VoiceEar ear;
+
+  /// Null on iOS.
+  final PhoneWidgets? widgets;
 
   @override
   Widget build(BuildContext context) => MultiRepositoryProvider(
@@ -82,20 +89,25 @@ class QuranApp extends StatelessWidget {
           context.read<MushafCubit>().open(settings.riwaya);
         },
         child: _GoesOn(
-          child: BlocBuilder<AppSettingsCubit, AppSettings>(
-            builder: (context, app) => MaterialApp(
-              onGenerateTitle: (context) => 'مصحف إقراء',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light,
-              darkTheme: AppTheme.dark,
-              themeMode: app.theme,
-              locale: Locale(app.language),
-              supportedLocales: const [Locale('ar'), Locale('en')],
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              home: BlocBuilder<MushafCubit, MushafState>(
-                buildWhen: (a, b) => a.index != b.index,
-                builder: (context, state) =>
-                    state.index == null ? const SetupPage() : const HomePage(),
+          child: WidgetsLink(
+            widgets: widgets,
+            builder: (navigator) => BlocBuilder<AppSettingsCubit, AppSettings>(
+              builder: (context, app) => MaterialApp(
+                navigatorKey: navigator,
+                onGenerateTitle: (context) => 'مصحف إقراء',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: app.theme,
+                locale: Locale(app.language),
+                supportedLocales: const [Locale('ar'), Locale('en')],
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                home: BlocBuilder<MushafCubit, MushafState>(
+                  buildWhen: (a, b) => a.index != b.index,
+                  builder: (context, state) => state.index == null
+                      ? const SetupPage()
+                      : const HomePage(),
+                ),
               ),
             ),
           ),
@@ -118,6 +130,8 @@ class _GoesOn extends StatefulWidget {
 class _GoesOnState extends State<_GoesOn> {
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
+      // Not in `main`: without a screen its answer never comes.
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
       final mushaf = context.read<MushafCubit>();
       if (mushaf.state.failed) mushaf.retry();
       unawaited(context.read<VoiceModelCubit>().goOn());
@@ -130,6 +144,7 @@ class _GoesOnState extends State<_GoesOn> {
   void initState() {
     super.initState();
     _lifecycle;
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     unawaited(context.read<RecitersCubit>().load());
   }
 
