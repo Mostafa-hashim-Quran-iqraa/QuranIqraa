@@ -8,11 +8,11 @@ import 'package:path/path.dart' as p;
 import '../app/downloading.dart';
 import '../app/store.dart';
 
-/// Where the model is downloaded from. To serve it from the company's server,
-/// put the two files there and change this: the folder, with a / at the end.
+/// Where the model is downloaded from: the folder, with a / at the end. The
+/// files are obadx/muaalem-fastconformer-base-v1 at 6fe7b3a on Hugging Face.
 const voiceModelUrl =
-    'https://huggingface.co/obadx/muaalem-fastconformer-base-v1/resolve/'
-    '6fe7b3ad531f202e5e0f828277fa24b67d061e08/';
+    'https://quran-iqraa-bucket.s3.us-east-2.amazonaws.com/app/quran-audio/'
+    'voice-model/';
 
 class VoiceFile {
   const VoiceFile(this.name, this.bytes);

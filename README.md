@@ -22,7 +22,7 @@ fvm flutter test
 
 الموديل (`obadx/muaalem-fastconformer-base-v1`، 121 ميجا) بينزل أول مرة المستخدم يفتح الميزة، وبعدها كله على الموبايل.
 
-- الموديل على سيرفرنا: ارفع الملفين بنفس الاسمين، وغيّر `voiceModelUrl` في `lib/voice/voice_model_cubit.dart`.
+- الموديل على سيرفرنا، ومكانه `voiceModelUrl` في `lib/voice/voice_model_cubit.dart`. نسخة احتياطية منه في `app/backup/voice-model.zip` في ريبو QuranSDK، جنب نسخ الداتا بيز والخطوط.
 - `assets/voice/hafs.txt` فيه أصوات كل آية ونهاية كل كلمة، وبيتعمل بـ `tool/voice_index.py`. الموديل بيعرف حفص بس، وباقي الروايات بيظهر عليها "قريبًا" (`understandsVoice` في `lib/mushaf/riwaya.dart`).
 - رخصة الموديل (`assets/voice/QML-LICENSE.txt`) بتلزمنا: التنبيه يظهر قبل أول استخدام ويفضل موجود في الإعدادات بنفس نصه، ومفيش أي إعلانات في التطبيق، ولو الميزة بقت بفلوس يبقى فيه طريق مجاني لغير القادر.
 
