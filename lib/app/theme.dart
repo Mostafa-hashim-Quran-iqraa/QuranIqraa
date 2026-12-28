@@ -107,13 +107,6 @@ TextStyle rubik(
   fontVariations: [FontVariation('wght', weight.toDouble())],
 );
 
-TextStyle ayahText(double size, Color color) => TextStyle(
-  fontFamily: 'AyahText',
-  fontSize: size,
-  height: 1.9,
-  color: color,
-);
-
 abstract final class AppTheme {
   static final light = _theme(Palette.light, Brightness.light);
   static final dark = _theme(Palette.dark, Brightness.dark);

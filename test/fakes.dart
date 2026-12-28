@@ -118,7 +118,7 @@ class FakeMushafSdk implements MushafSdk {
   bool get supportsFrames => false;
 
   @override
-  String? fontFamily(Riwaya riwaya) => null;
+  String fontFamily(Riwaya riwaya) => 'Rubik';
 
   @override
   Stream<SdkSetup> prepare(Riwaya riwaya) async* {

@@ -22,8 +22,11 @@ class QuranLibSdk implements MushafSdk {
     Riwaya.warsh: QuranConstants.versionWarsh,
   };
 
-  /// The riwayat other than Hafs have one font each, which comes with the SDK.
+  /// The SDK's Hafs is drawn with a font for each page, so its texts are in
+  /// Shubah's: it has all their marks in their places.
   static const _fonts = {
+    Riwaya.hafs: 'QuranRiwayaShubah',
+    Riwaya.hafsTajweed: 'QuranRiwayaShubah',
     Riwaya.shubah: 'QuranRiwayaShubah',
     Riwaya.duri: 'QuranRiwayaDuri',
     Riwaya.susi: 'QuranRiwayaSusi',
@@ -40,10 +43,7 @@ class QuranLibSdk implements MushafSdk {
   bool get supportsFrames => true;
 
   @override
-  String? fontFamily(Riwaya riwaya) => switch (_fonts[riwaya]) {
-    final family? => 'packages/quran_lib/$family',
-    null => null,
-  };
+  String fontFamily(Riwaya riwaya) => 'packages/quran_lib/${_fonts[riwaya]!}';
 
   int _version(Riwaya riwaya) => _versions[riwaya]!;
 

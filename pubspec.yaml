@@ -51,7 +51,3 @@ flutter:
     - family: Rubik
       fonts:
         - asset: assets/fonts/Rubik-VariableFont_wght.ttf
-    # Ayahs with their Uthmani marks, which Rubik does not have.
-    - family: AyahText
-      fonts:
-        - asset: assets/fonts/KFGQPCNastaleeq-Regular.ttf
