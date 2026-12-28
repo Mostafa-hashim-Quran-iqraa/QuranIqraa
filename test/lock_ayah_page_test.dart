@@ -288,6 +288,15 @@ void main() {
     expect(find.textContaining('اختارها من الاستوديو'), findsOneWidget);
   });
 
+  testWidgets('says that some phones show the notification until unlocked', (
+    tester,
+  ) async {
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'إشعار صامت');
+    expect(find.textContaining('زي HONOR'), findsOneWidget);
+  });
+
   testWidgets('a photo that cannot be read says so', (tester) async {
     phone.lock = const LockStatus(on: true);
     phone.pick = PhotoPick.failed;

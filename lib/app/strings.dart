@@ -212,8 +212,8 @@ class S {
     LockMethod.notification => _('إشعار صامت', 'Silent notification'),
   };
   String get noticeHint => _(
-    'خلفيتك بتفضل زي ما هي. الآية الطويلة بيظهر أولها، وتبان كاملة لما تفتح الإشعار. ولو مسحته، يرجع مع الآية الجاية.\n\nبعض الموبايلات، زي سامسونج، بتعرض الإشعارات أيقونات بس على شاشة القفل. ده بيتغيّر من إعدادات الموبايل.',
-    'Your wallpaper stays as it is. A long ayah shows its beginning, and all of it when you open the notification. If you dismiss it, it comes back with the next ayah.\n\nSome phones, such as Samsung, show only icons on the lock screen. You can change that in the phone\'s settings.',
+    'خلفيتك بتفضل زي ما هي. الآية الطويلة بيظهر أولها، وتبان كاملة لما تفتح الإشعار. ولو مسحته، يرجع مع الآية الجاية.\n\nبعض الموبايلات، زي سامسونج، بتعرض الإشعارات أيقونات بس على شاشة القفل. ده بيتغيّر من إعدادات الموبايل.\n\nوموبايلات تانية، زي HONOR، بتعرض الإشعار اللي وصل والموبايل مقفول بس، وبيختفي من شاشة القفل بعد ما تفتحه. لو عايز الآية ظاهرة على طول، اختار الخلفية.',
+    'Your wallpaper stays as it is. A long ayah shows its beginning, and all of it when you open the notification. If you dismiss it, it comes back with the next ayah.\n\nSome phones, such as Samsung, show only icons on the lock screen. You can change that in the phone\'s settings.\n\nOthers, such as HONOR, show only what came while the phone was locked, until you unlock it. To see the ayah all the time, choose the wallpaper.',
   );
   String get noticeSettings => _('إعدادات الإشعارات', 'Notification settings');
   String get lockBackground => _('الخلفية', 'Background');
