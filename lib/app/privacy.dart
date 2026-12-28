@@ -17,7 +17,7 @@ const privacyAr = <(String?, String)>[
   ),
   (
     'الإنترنت',
-    'التطبيق بينزّل ملفات المصحف والتلاوات من سيرفر إقراء على أمازون، وملف التعرّف على التلاوة من huggingface.co. زي أي موقع، السيرفرات دي بتشوف عنوان الإنترنت (IP) بتاعك وقت التحميل، ولكل واحد منها سياسته.',
+    'التطبيق بينزّل ملفات المصحف والتلاوات وملف التعرّف على التلاوة من سيرفر إقراء على أمازون. زي أي موقع، السيرفر ده بيشوف عنوان الإنترنت (IP) بتاعك وقت التحميل، وأمازون ليها سياستها.',
   ),
   (
     'مسح بياناتك',
@@ -52,7 +52,7 @@ const privacyEn = <(String?, String)>[
   ),
   (
     'The internet',
-    'The app downloads the Mushaf\'s files and the recitations from Iqraa\'s storage at Amazon, and the file that understands recitation from huggingface.co. Like any site, these servers see your IP address during a download, and each has its own policy.',
+    'The app downloads the Mushaf\'s files, the recitations and the file that understands recitation from Iqraa\'s storage at Amazon. Like any site, this server sees your IP address during a download, and Amazon has its own policy.',
   ),
   (
     'Deleting your data',
