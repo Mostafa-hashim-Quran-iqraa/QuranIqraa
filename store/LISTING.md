@@ -60,7 +60,7 @@
 ### الجديد في هذا الإصدار
 
 ```text
-الإصدار الأول من مصحف إقراء: المصحف بست روايات، والاستماع، ومراجعة الحفظ بالصوت.
+ويدجيتس للشاشة الرئيسية: التشغيل والآية والقراءة. وآية على شاشة القفل، على الخلفية أو في إشعار صامت. وخط أوضح للآيات في البحث والعلامات.
 ```
 
 ### النص البديل للصور
@@ -135,7 +135,7 @@ The app needs the internet to download the Mushaf's files when it is first opene
 ### What's new
 
 ```text
-The first release of Mushaf Iqraa: the Quran in six riwayat, recitations, and review by voice.
+Home screen widgets: the player, an ayah, and your reading. An ayah on the lock screen, on the wallpaper or in a silent notification. A clearer font for ayahs in search and bookmarks.
 ```
 
 ### Alt text
