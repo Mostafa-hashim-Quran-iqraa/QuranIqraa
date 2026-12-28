@@ -248,6 +248,50 @@ void main() {
     expect(phone.lock.on, false);
   });
 
+  testWidgets('the permission is asked for by the button, and only for the '
+      'notification', (tester) async {
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'إشعار صامت');
+    expect(phone.asked, 0);
+    expect(find.byType(LockPreview), findsNothing);
+    await press(tester, 'حطّها على شاشة القفل');
+    // The wallpaper stays, so there is nothing to warn of.
+    expect(find.text('الإلغاء'), findsNothing);
+    expect(phone.asked, 1);
+    expect(phone.applied.single.method, LockMethod.notification);
+    await press(tester, 'خلفية');
+    await press(tester, 'حطّها على شاشة القفل');
+    await tester.tap(find.text('موافق'));
+    await tester.pumpAndSettle();
+    expect(phone.asked, 1);
+    expect(phone.applied.last.method, LockMethod.wallpaper);
+  });
+
+  testWidgets('a refused notification stays off, and says where to allow it', (
+    tester,
+  ) async {
+    phone.allowsNotifications = false;
+    await start(tester);
+    await turnOn(tester);
+    await press(tester, 'إشعار صامت');
+    await press(tester, 'حطّها على شاشة القفل');
+    expect(phone.applied, isEmpty);
+    expect(phone.lock.on, false);
+    expect(find.textContaining('الإشعارات مقفولة'), findsOneWidget);
+    await press(tester, 'إعدادات الإشعارات');
+    expect(phone.settingsOpened, 1);
+  });
+
+  testWidgets('forbidden later: it is off, and says why', (tester) async {
+    phone.lock = const LockStatus(
+      changedOutside: true,
+      settings: LockSettings(method: LockMethod.notification),
+    );
+    await start(tester);
+    expect(find.textContaining('الإشعارات اتقفلت'), findsOneWidget);
+  });
+
   for (final language in ['ar', 'en']) {
     for (final size in const [Size(320, 568), Size(390, 844)]) {
       testWidgets('the page fits $language $size', (tester) async {

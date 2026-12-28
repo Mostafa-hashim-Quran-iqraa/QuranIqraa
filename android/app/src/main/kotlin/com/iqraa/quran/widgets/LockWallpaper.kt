@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.util.DisplayMetrics
 import android.util.Size
 import android.view.Display
@@ -54,7 +55,7 @@ class LockWallpaper(private val context: Context) : LockPaper {
 
         @Synchronized
         fun lockOf(context: Context): LockScreen = lock ?: context.applicationContext.let { app ->
-            LockScreen(WidgetStore.of(app), LockWallpaper(app), File(app.noBackupFilesDir, "lock"))
+            LockScreen(WidgetStore.of(app), LockWallpaper(app), LockNotification(app), File(app.noBackupFilesDir, "lock"))
         }.also { lock = it }
 
         /** The whole screen, upright. */
@@ -100,7 +101,7 @@ class LockDrawing(private val context: Context, language: String) {
         }
         when (background) {
             LockBackground.GREEN -> fill(0xFF0B6B50, 0xFF052A20, 0x52E5C988)
-            LockBackground.CREAM -> fill(0xFFFBF6E9, 0xFFEBDDBF, 0x660B6B50)
+            LockBackground.CREAM -> fill(0xFFFBF6E9, 0xFFEBDDBF, 0x3D0B6B50)
             LockBackground.NIGHT -> fill(0xFF17243B, 0xFF060A14, 0x47E5C988)
             LockBackground.PHOTO -> {
                 val source = photo?.let { read(it, size) } ?: return null
@@ -116,7 +117,7 @@ class LockDrawing(private val context: Context, language: String) {
         return bitmap
     }
 
-    /** Two squares, one turned on the other, twice. */
+    /** Two squares, one turned on the other, twice. Around the ayah's first place, which is the page's "middle". */
     private fun star(canvas: Canvas, width: Float, height: Float, color: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -124,7 +125,7 @@ class LockDrawing(private val context: Context, language: String) {
             this.color = color
         }
         canvas.save()
-        canvas.translate(width / 2, height * 0.62f)
+        canvas.translate(width / 2, height * MIDDLE)
         for (turn in 0..1) {
             for (half in floatArrayOf(0.309f, 0.338f)) {
                 canvas.drawRect(-half * width, -half * width, half * width, half * width, paint)
@@ -176,10 +177,17 @@ class LockDrawing(private val context: Context, language: String) {
     }
 
     private companion object {
+        const val MIDDLE = 0.56f
+
         var label: Typeface? = null
 
         fun labelFont(context: Context): Typeface = label
-            ?: Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Rubik-VariableFont_wght.ttf")
-                .also { label = it }
+            ?: "flutter_assets/assets/fonts/Rubik-VariableFont_wght.ttf".let {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Typeface.Builder(context.assets, it).setFontVariationSettings("'wght' 500").build()
+                } else {
+                    Typeface.createFromAsset(context.assets, it)
+                }
+            }.also { label = it }
     }
 }

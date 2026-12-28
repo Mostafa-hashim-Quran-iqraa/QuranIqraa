@@ -1,7 +1,9 @@
 package com.iqraa.quran
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import com.iqraa.quran.widgets.LockBridge
 import com.iqraa.quran.widgets.PhotoPick
@@ -20,10 +22,15 @@ class MainActivity : AudioServiceActivity() {
         super.onCreate(savedInstanceState)
         WidgetBridge.open(intent)
         LockBridge.picker = ::pickPhoto
+        LockBridge.asker = ::askNotifications
     }
 
     override fun onDestroy() {
-        if (LockBridge.picker == ::pickPhoto) LockBridge.picker = null
+        // A new screen may have come before this one went.
+        if (LockBridge.picker == ::pickPhoto) {
+            LockBridge.picker = null
+            LockBridge.asker = null
+        }
         super.onDestroy()
     }
 
@@ -39,6 +46,19 @@ class MainActivity : AudioServiceActivity() {
         LockBridge.picked(this, null, failed = true)
     }
 
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATIONS)
+        } else {
+            LockBridge.asked(this)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATIONS) LockBridge.asked(this)
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == PHOTO) LockBridge.picked(this, data?.data.takeIf { resultCode == RESULT_OK })
@@ -51,5 +71,6 @@ class MainActivity : AudioServiceActivity() {
 
     private companion object {
         const val PHOTO = 94
+        const val NOTIFICATIONS = 95
     }
 }

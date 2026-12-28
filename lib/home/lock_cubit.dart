@@ -75,6 +75,9 @@ class LockCubit extends Cubit<LockEdit> {
 
   void choose(bool choosing) => emit(state.copyWith(choosing: choosing));
 
+  void setMethod(LockMethod method) =>
+      _edit(state.settings.copyWith(method: method));
+
   void setBackground(LockBackground background) =>
       _edit(state.settings.copyWith(background: background));
 
@@ -111,7 +114,11 @@ class LockCubit extends Cubit<LockEdit> {
 
   Future<LockResult> apply() async {
     emit(state.copyWith(busy: true));
-    final result = await _phone.applyLock(state.settings, state.ayah);
+    final result =
+        state.settings.method == LockMethod.notification &&
+            !await _phone.askNotifications()
+        ? LockResult.notAllowed
+        : await _phone.applyLock(state.settings, state.ayah);
     if (isClosed) return result;
     if (result != LockResult.done) {
       emit(state.copyWith(busy: false));
@@ -122,6 +129,8 @@ class LockCubit extends Cubit<LockEdit> {
     emit(state.copyWith(status: status, choosing: false, busy: false));
     return result;
   }
+
+  Future<void> openNotificationSettings() => _phone.openNotificationSettings();
 
   Future<LockStop> stop() async {
     emit(state.copyWith(busy: true));

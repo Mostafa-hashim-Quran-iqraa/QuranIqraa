@@ -273,7 +273,8 @@ class LockStatus {
   /// by itself.
   final bool fixedOnly;
 
-  /// It went off because the reader chose another wallpaper.
+  /// It went off because the reader chose another wallpaper, or forbade the
+  /// notifications.
   final bool changedOutside;
 
   /// The screen's height for its width.
@@ -284,7 +285,7 @@ enum PhotoPick { picked, cancelled, failed }
 
 enum LockResult { done, notAllowed, failed }
 
-enum LockStop { photoBack, removed, notOurs }
+enum LockStop { photoBack, removed, notOurs, hidden }
 
 /// The widgets of the phone's home screen, and the ayah on its lock screen.
 /// There are none on iOS.
@@ -329,4 +330,9 @@ abstract interface class PhoneWidgets {
   Future<LockResult> applyLock(LockSettings settings, AyahRef ayah);
 
   Future<LockStop> stopLock();
+
+  /// The phone asks the reader, when it must. True when they are allowed.
+  Future<bool> askNotifications();
+
+  Future<void> openNotificationSettings();
 }

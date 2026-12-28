@@ -1,11 +1,14 @@
 package com.iqraa.quran.widgets
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Size
+import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
@@ -17,7 +20,11 @@ object LockBridge {
     /** The app's screen, which can open the phone's photo picker. */
     var picker: (() -> Unit)? = null
 
+    /** The app's screen, which can ask to show notifications. */
+    var asker: (() -> Unit)? = null
+
     private var picking: MethodChannel.Result? = null
+    private var asking: MethodChannel.Result? = null
     private val main = Handler(Looper.getMainLooper())
 
     /** False when [call] is not one of its own. */
@@ -60,9 +67,33 @@ object LockBridge {
                     open()
                 }
             }
+            "askNotifications" -> {
+                val ask = asker
+                val may = NotificationManagerCompat.from(context).areNotificationsEnabled()
+                if (may || ask == null || asking != null) {
+                    result.success(LockNotification(context).allowed())
+                } else {
+                    asking = result
+                    ask()
+                }
+            }
+            "notificationSettings" -> {
+                val settings = LockNotification.settings(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                try {
+                    context.startActivity(settings)
+                } catch (_: ActivityNotFoundException) {
+                    // The line on the page says where it is.
+                }
+                result.success(null)
+            }
             else -> return false
         }
         return true
+    }
+
+    fun asked(context: Context) {
+        asking?.success(LockNotification(context).allowed())
+        asking = null
     }
 
     fun picked(context: Context, photo: Uri?, failed: Boolean = false) {

@@ -66,7 +66,7 @@ data class LockState(
     val ayah: String? = null,
     /** This phone does not tell the number, so the wallpaper is set once and never again by itself. */
     val fixedOnly: Boolean = false,
-    /** It went off because the reader chose another wallpaper outside the app. */
+    /** It went off because the reader chose another wallpaper outside the app, or forbade the notifications. */
     val changedOutside: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject()
@@ -106,12 +106,26 @@ interface LockPaper {
     fun clear()
 }
 
+/** The notification, or a test's. */
+interface LockNotice {
+    fun allowed(): Boolean
+
+    fun show(ayah: AyahText)
+
+    fun clear()
+}
+
 enum class LockResult { DONE, NOT_ALLOWED, FAILED }
 
-enum class StopResult { PHOTO_BACK, REMOVED, NOT_OURS }
+enum class StopResult { PHOTO_BACK, REMOVED, NOT_OURS, HIDDEN }
 
 /** The ayah on the lock screen. It never writes over a wallpaper that is not its own, except when asked by the button. */
-class LockScreen(private val store: WidgetStore, private val paper: LockPaper, folder: File) {
+class LockScreen(
+    private val store: WidgetStore,
+    private val paper: LockPaper,
+    private val notice: LockNotice,
+    folder: File,
+) {
     private val photo = File(folder, "photo.jpg")
 
     /** Picked, and not on the lock screen yet. */
@@ -122,6 +136,7 @@ class LockScreen(private val store: WidgetStore, private val paper: LockPaper, f
     /** The page's button. */
     @Synchronized
     fun apply(settings: LockSettings, ayah: AyahText): LockResult {
+        if (settings.method == LockMethod.NOTIFICATION) return notify(settings, ayah)
         if (!paper.allowed()) return LockResult.NOT_ALLOWED
         val usesPhoto = settings.background == LockBackground.PHOTO
         val picture = if (!usesPhoto) null else listOf(draft, photo).firstOrNull { it.exists() } ?: return LockResult.FAILED
@@ -132,21 +147,39 @@ class LockScreen(private val store: WidgetStore, private val paper: LockPaper, f
             photo.delete()
             draft.renameTo(photo)
         }
+        if (lock.settings.method == LockMethod.NOTIFICATION) notice.clear()
+        keep(ayah, LockState(on = true, settings = settings, paperId = id, ayah = ayah.ref, fixedOnly = fixedOnly))
+        return LockResult.DONE
+    }
+
+    private fun notify(settings: LockSettings, ayah: AyahText): LockResult {
+        if (!notice.allowed()) return LockResult.NOT_ALLOWED
+        if (lock.settings.method == LockMethod.WALLPAPER) stop()
+        notice.show(ayah)
+        keep(ayah, LockState(on = true, settings = settings, ayah = ayah.ref))
+        return LockResult.DONE
+    }
+
+    private fun keep(ayah: AyahText, lock: LockState) {
         store.change {
             it.copy(
                 ayah = ayah.ref,
                 shown = if (ayah.ref in it.shown) it.shown else it.shown + ayah.ref,
-                change = if (fixedOnly) Change.FIXED else it.change,
-                lock = LockState(on = true, settings = settings, paperId = id, ayah = ayah.ref, fixedOnly = fixedOnly),
+                change = if (lock.fixedOnly) Change.FIXED else it.change,
+                lock = lock,
             )
         }
-        return LockResult.DONE
     }
 
     /** The schedule's. */
     @Synchronized
     fun turn(ayah: AyahText) {
         if (!check() || lock.fixedOnly) return
+        if (lock.settings.method == LockMethod.NOTIFICATION) {
+            notice.show(ayah)
+            store.change { it.copy(lock = it.lock.copy(ayah = ayah.ref)) }
+            return
+        }
         val id = paper.set(LockPicture(lock.settings, photo.takeIf { lock.settings.background == LockBackground.PHOTO }, ayah))
         if (id != 0) store.change { it.copy(lock = it.lock.copy(paperId = id, ayah = ayah.ref)) }
     }
@@ -157,6 +190,13 @@ class LockScreen(private val store: WidgetStore, private val paper: LockPaper, f
         if (!check()) return
         val now = ayahs.find(store.read().ayah) ?: return
         if (now.ref != lock.ayah) turn(now)
+    }
+
+    /** The phone restarted or the app was updated, and the system dropped the notification. */
+    @Synchronized
+    fun restarted(ayahs: Ayahs) {
+        if (lock.settings.method != LockMethod.NOTIFICATION || !check()) return
+        ayahs.find(lock.ayah)?.let(::turn)
     }
 
     /** The page opened: a photo that was picked and not applied is forgotten. */
@@ -170,12 +210,16 @@ class LockScreen(private val store: WidgetStore, private val paper: LockPaper, f
     /** The one the page shows. */
     fun shownPhoto(): File? = listOf(draft, photo).firstOrNull { it.exists() }
 
-    /** False when it is off, and when it goes off now because the wallpaper there is not ours. */
+    /** False when it is off, and when it goes off now: the wallpaper there is not ours, or notifications are off. */
     @Synchronized
     fun check(): Boolean {
         val now = lock
         if (!now.on) return false
-        if (now.fixedOnly || paper.id() == now.paperId) return true
+        val there = when (now.settings.method) {
+            LockMethod.NOTIFICATION -> notice.allowed()
+            LockMethod.WALLPAPER -> now.fixedOnly || paper.id() == now.paperId
+        }
+        if (there) return true
         store.change { it.copy(lock = it.lock.copy(on = false, changedOutside = true)) }
         return false
     }
@@ -183,6 +227,11 @@ class LockScreen(private val store: WidgetStore, private val paper: LockPaper, f
     @Synchronized
     fun stop(): StopResult {
         val now = lock
+        if (now.settings.method == LockMethod.NOTIFICATION) {
+            notice.clear()
+            store.change { it.copy(lock = it.lock.copy(on = false, changedOutside = false)) }
+            return StopResult.HIDDEN
+        }
         if (!check() || now.fixedOnly) {
             store.change { it.copy(lock = it.lock.copy(on = false)) }
             return StopResult.NOT_OURS

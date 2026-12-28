@@ -149,6 +149,14 @@ class AndroidWidgets implements PhoneWidgets {
     (await _channel.invokeMethod<String>('stopLock'))!,
   );
 
+  @override
+  Future<bool> askNotifications() async =>
+      (await _channel.invokeMethod<bool>('askNotifications'))!;
+
+  @override
+  Future<void> openNotificationSettings() =>
+      _channel.invokeMethod('notificationSettings');
+
   static Map<String, String> _lock(LockSettings settings, AyahRef ayah) => {
     'ref': '$ayah',
     'method': settings.method.name,

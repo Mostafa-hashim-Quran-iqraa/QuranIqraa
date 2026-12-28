@@ -23,6 +23,8 @@ class WidgetTexts(language: String) {
     /** [ref] is "surah:ayah". */
     fun surahAyah(ar: String, en: String, ref: String) = "${surah(ar, en)} • ${ayah(ref)}"
 
+    val lockChannel get() = of("آية على شاشة القفل", "Ayah on the lock screen")
+
     fun ayahPlace(ar: String, en: String, ref: String) = "${name(ar, en)} • ${ayah(ref)}"
 
     fun reading(at: ReadingState) =

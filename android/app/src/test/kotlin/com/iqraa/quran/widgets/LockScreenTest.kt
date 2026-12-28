@@ -46,6 +46,24 @@ class LockScreenTest {
         }
     }
 
+    private class FakeNotice : LockNotice {
+        var isAllowed = true
+        val shown = mutableListOf<AyahText>()
+        var cleared = 0
+
+        override fun allowed() = isAllowed
+
+        override fun show(ayah: AyahText) {
+            shown += ayah
+        }
+
+        override fun clear() {
+            cleared++
+        }
+    }
+
+    private val notice = FakeNotice()
+    private val note = LockSettings(method = LockMethod.NOTIFICATION)
     private val paper = FakePaper()
     private lateinit var store: WidgetStore
     private lateinit var lock: LockScreen
@@ -58,7 +76,7 @@ class LockScreenTest {
     @Before
     fun start() {
         store = WidgetStore(folder.root)
-        lock = LockScreen(store, paper, folder.root)
+        lock = LockScreen(store, paper, notice, folder.root)
     }
 
     private fun pick(text: String) = File(folder.root, "photo-draft.jpg").writeText(text)
@@ -203,6 +221,70 @@ class LockScreenTest {
         lock.apply(photo, first)
         assertTrue(lock.opened())
         assertEquals("mine", lock.shownPhoto()!!.readText())
+    }
+
+    @Test
+    fun theNotificationLeavesTheWallpaperAlone() {
+        assertEquals(LockResult.DONE, lock.apply(note, first))
+        lock.turn(second)
+        assertEquals(listOf(first, second), notice.shown)
+        assertTrue(lock.check())
+        assertEquals(StopResult.HIDDEN, lock.stop())
+        assertEquals(1, notice.cleared)
+        assertTrue(paper.pictures.isEmpty())
+        assertEquals(0, paper.cleared)
+        assertFalse(state.on)
+    }
+
+    @Test
+    fun aRefusedNotificationIsNotOn() {
+        notice.isAllowed = false
+        assertEquals(LockResult.NOT_ALLOWED, lock.apply(note, first))
+        assertFalse(state.on)
+        assertTrue(notice.shown.isEmpty())
+    }
+
+    @Test
+    fun aNotificationForbiddenLaterGoesOff() {
+        lock.apply(note, first)
+        notice.isAllowed = false
+        lock.turn(second)
+        assertEquals(listOf(first), notice.shown)
+        assertFalse(state.on)
+        assertTrue(state.changedOutside)
+    }
+
+    @Test
+    fun fromTheWallpaperToTheNotificationGivesThePhotoBack() {
+        pick("mine")
+        lock.apply(photo, first)
+        lock.apply(note, second)
+        assertNull(paper.pictures.last().ayah)
+        assertEquals(listOf(second), notice.shown)
+        assertTrue(state.on)
+    }
+
+    @Test
+    fun fromTheNotificationToTheWallpaperTakesItAway() {
+        lock.apply(note, first)
+        lock.apply(green, first)
+        assertEquals(1, notice.cleared)
+        assertTrue(lock.check())
+        assertEquals(LockMethod.WALLPAPER, state.settings.method)
+    }
+
+    /** The system drops notifications when the phone restarts or the app is updated. */
+    @Test
+    fun afterARestartTheNotificationIsThereAgain() {
+        val ayahs = Ayahs(listOf(first, second))
+        lock.restarted(ayahs)
+        assertTrue(notice.shown.isEmpty())
+        lock.apply(note, first)
+        lock.restarted(ayahs)
+        assertEquals(listOf(first, first), notice.shown)
+        lock.apply(green, first)
+        lock.restarted(ayahs)
+        assertEquals(1, paper.pictures.size)
     }
 
     @Test

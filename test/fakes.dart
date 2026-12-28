@@ -354,6 +354,9 @@ class FakePhoneWidgets implements PhoneWidgets {
   final applied = <LockSettings>[];
   final appliedAyahs = <AyahRef>[];
   int stopped = 0;
+  bool allowsNotifications = true;
+  int asked = 0;
+  int settingsOpened = 0;
   bool photoRemoved = false;
 
   @override
@@ -396,6 +399,15 @@ class FakePhoneWidgets implements PhoneWidgets {
     lock = LockStatus(settings: lock.settings, hasPhoto: lock.hasPhoto);
     return photo ? LockStop.photoBack : LockStop.removed;
   }
+
+  @override
+  Future<bool> askNotifications() async {
+    asked++;
+    return allowsNotifications;
+  }
+
+  @override
+  Future<void> openNotificationSettings() async => settingsOpened++;
 }
 
 Future<Store> emptyStore([Map<String, Object> values = const {}]) async {

@@ -203,8 +203,19 @@ class S {
   );
 
   String get lockAyah => _('آية على شاشة القفل', 'Ayah on the lock screen');
-  String get lockAyahHint =>
-      _('آية جديدة على خلفية شاشة القفل', 'A new ayah on the lock wallpaper');
+  String get lockAyahHint => _(
+    'على الخلفية، أو في إشعار صامت',
+    'On the wallpaper, or in a silent notification',
+  );
+  String lockMethodName(LockMethod method) => switch (method) {
+    LockMethod.wallpaper => _('خلفية', 'Wallpaper'),
+    LockMethod.notification => _('إشعار صامت', 'Silent notification'),
+  };
+  String get noticeHint => _(
+    'خلفيتك بتفضل زي ما هي. الآية الطويلة بيظهر أولها، وتبان كاملة لما تفتح الإشعار. ولو مسحته، يرجع مع الآية الجاية.\n\nبعض الموبايلات، زي سامسونج، بتعرض الإشعارات أيقونات بس على شاشة القفل. ده بيتغيّر من إعدادات الموبايل.',
+    'Your wallpaper stays as it is. A long ayah shows its beginning, and all of it when you open the notification. If you dismiss it, it comes back with the next ayah.\n\nSome phones, such as Samsung, show only icons on the lock screen. You can change that in the phone\'s settings.',
+  );
+  String get noticeSettings => _('إعدادات الإشعارات', 'Notification settings');
   String get lockBackground => _('الخلفية', 'Background');
   String lockBackgroundName(LockBackground background) => switch (background) {
     LockBackground.photo => _('صورتك', 'Your photo'),
@@ -240,10 +251,14 @@ class S {
     'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختارها من الاستوديو.',
     "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, pick it from your gallery.",
   );
-  String lockApplied(LockResult result) => switch (result) {
+  String lockApplied(LockResult result, LockMethod method) => switch (result) {
     LockResult.done => _(
       'الآية بقت على شاشة القفل',
       'It is on the lock screen',
+    ),
+    LockResult.notAllowed when method == LockMethod.notification => _(
+      'الإشعارات مقفولة. افتحها من إعدادات الموبايل وجرّب تاني.',
+      "Notifications are off. Allow them in the phone's settings and try again.",
     ),
     LockResult.notAllowed => _(
       'الموبايل مش بيسمح بتغيير خلفية شاشة القفل',
@@ -263,15 +278,22 @@ class S {
       'شلنا خلفيتنا، ورجعت خلفية الشاشة الرئيسية',
       'Our wallpaper is gone, and the home one is back',
     ),
+    LockStop.hidden => _('الإشعار اتشال', 'The notification is gone'),
     LockStop.notOurs => _(
       'الآية وقفت، ومغيّرناش الخلفية اللي على شاشة القفل',
       'It is off, and the wallpaper there was left as it is',
     ),
   };
-  String get lockChangedOutside => _(
-    'وقفت لأن خلفية القفل اتغيّرت من بره التطبيق، ومش بنكتب فوق صورتك.',
-    'It went off because the lock wallpaper was changed outside the app. Your picture was left alone.',
-  );
+  String lockWentOff(LockMethod method) => switch (method) {
+    LockMethod.wallpaper => _(
+      'وقفت لأن خلفية القفل اتغيّرت من بره التطبيق، ومش بنكتب فوق صورتك.',
+      'It went off because the lock wallpaper was changed outside the app. Your picture was left alone.',
+    ),
+    LockMethod.notification => _(
+      'وقفت لأن الإشعارات اتقفلت من إعدادات الموبايل.',
+      "It went off because notifications were turned off in the phone's settings.",
+    ),
+  };
   String get lockFixedOnly => _(
     'الموبايل ده مش بيقول لنا لو غيّرت الخلفية، فالآية بتفضل ثابتة عشان ما نكتبش فوق صورتك.',
     "This phone doesn't tell us when you change the wallpaper, so the ayah stays the same and your picture is safe.",

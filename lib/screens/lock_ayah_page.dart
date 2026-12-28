@@ -56,7 +56,11 @@ class _LockAyahPageState extends State<LockAyahPage> {
 
   Future<void> _apply() async {
     final s = S.of(context);
-    if (!_cubit.state.status!.on) {
+    final method = _cubit.state.settings.method;
+    // What is there now is not ours, and goes.
+    final status = _cubit.state.status!;
+    if (method == LockMethod.wallpaper &&
+        !(status.on && status.settings.method == method)) {
       final agreed = await confirm(
         context,
         title: s.lockWarningTitle,
@@ -67,7 +71,7 @@ class _LockAyahPageState extends State<LockAyahPage> {
     }
     final result = await _cubit.apply();
     if (!mounted) return;
-    showMessage(context, s.lockApplied(result));
+    showMessage(context, s.lockApplied(result, method));
     unawaited(context.read<WidgetsCubit>().read());
   }
 
@@ -79,9 +83,12 @@ class _LockAyahPageState extends State<LockAyahPage> {
     final status = state.status;
     final settings = state.settings;
     final change = context.watch<WidgetsCubit>().state.settings?.change;
+    final onWallpaper = settings.method == LockMethod.wallpaper;
+    final fixedOnly = onWallpaper && (status?.fixedOnly ?? false);
     final photoOnLock =
         status != null &&
         status.on &&
+        status.settings.method == LockMethod.wallpaper &&
         status.settings.background == LockBackground.photo;
     return Scaffold(
       appBar: AppBar(title: Text(s.lockAyah)),
@@ -117,11 +124,31 @@ class _LockAyahPageState extends State<LockAyahPage> {
                   if (status.changedOutside && !state.open) ...[
                     const SizedBox(height: 10),
                     Text(
-                      s.lockChangedOutside,
+                      s.lockWentOff(status.settings.method),
                       style: rubik(13.5, color: c.textSoft),
                     ),
                   ],
                   if (state.open) ...[
+                    const SizedBox(height: 12),
+                    Segments(
+                      values: LockMethod.values,
+                      selected: settings.method,
+                      label: s.lockMethodName,
+                      onSelected: _cubit.setMethod,
+                    ),
+                  ],
+                  if (state.open && !onWallpaper) ...[
+                    const SizedBox(height: 14),
+                    Text(s.noticeHint, style: rubik(13.5, color: c.textSoft)),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: _cubit.openNotificationSettings,
+                        child: Text(s.noticeSettings),
+                      ),
+                    ),
+                  ],
+                  if (state.open && onWallpaper) ...[
                     SectionTitle(s.lockBackground),
                     Row(
                       children: [
@@ -197,28 +224,26 @@ class _LockAyahPageState extends State<LockAyahPage> {
                       label: s.lockTextSizeName,
                       onSelected: _cubit.setSize,
                     ),
-                    if (change != null) ...[
-                      SectionTitle(s.ayahChange),
-                      IgnorePointer(
-                        ignoring: status.fixedOnly,
-                        child: Opacity(
-                          opacity: status.fixedOnly ? 0.5 : 1,
-                          child: Segments(
-                            values: AyahChange.values,
-                            selected: status.fixedOnly
-                                ? AyahChange.fixed
-                                : change,
-                            label: s.ayahChangeName,
-                            onSelected: context.read<WidgetsCubit>().setChange,
-                          ),
+                  ],
+                  if (state.open && change != null) ...[
+                    SectionTitle(s.ayahChange),
+                    IgnorePointer(
+                      ignoring: fixedOnly,
+                      child: Opacity(
+                        opacity: fixedOnly ? 0.5 : 1,
+                        child: Segments(
+                          values: AyahChange.values,
+                          selected: fixedOnly ? AyahChange.fixed : change,
+                          label: s.ayahChangeName,
+                          onSelected: context.read<WidgetsCubit>().setChange,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        status.fixedOnly ? s.lockFixedOnly : s.ayahChangeHint,
-                        style: rubik(12.5, color: c.textSoft),
-                      ),
-                    ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      fixedOnly ? s.lockFixedOnly : s.ayahChangeHint,
+                      style: rubik(12.5, color: c.textSoft),
+                    ),
                   ],
                   // The one on the lock screen is needed until it is off.
                   if (status.hasPhoto && !photoOnLock)
