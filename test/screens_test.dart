@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:quran_iqraa/app/app.dart';
 import 'package:quran_iqraa/app/app_settings.dart';
 import 'package:quran_iqraa/app/strings.dart';
@@ -76,6 +77,13 @@ void main() {
   setUp(() {
     sdk = FakeMushafSdk();
     online = true;
+    PackageInfo.setMockInitialValues(
+      appName: '',
+      packageName: '',
+      version: '1.3.0',
+      buildNumber: '6',
+      buildSignature: '',
+    );
   });
 
   Future<void> openReader(WidgetTester tester) async {
@@ -339,6 +347,11 @@ void main() {
           await tester.drag(find.byType(ListView).last, const Offset(0, -900));
           await tester.pumpAndSettle();
           await back();
+          final version = find.text('1.3.0 (6)');
+          await tester.scrollUntilVisible(version, 200);
+          expect(version, findsOneWidget);
+          await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+          await tester.pumpAndSettle();
           final privacy = find.text(ar ? 'سياسة الخصوصية' : 'Privacy policy');
           await tester.scrollUntilVisible(privacy, 200);
           await tester.ensureVisible(privacy);

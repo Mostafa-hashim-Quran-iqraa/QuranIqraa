@@ -1,5 +1,7 @@
 # Makes the upload key of Google Play once, then builds the signed bundle into
 # release\google-play. Run it again for each new version: the key is kept.
+# Raise both parts of the version in pubspec.yaml first (1.3.0+6 to 1.3.1+7):
+# Google Play shows the name, and needs a higher number.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $store = "$root\android\upload-keystore.jks"
@@ -7,6 +9,18 @@ $properties = "$root\android\key.properties"
 $jbr = "$env:ProgramFiles\Android\Android Studio\jbr"
 $keytool = "$jbr\bin\keytool.exe"
 if (-not (Test-Path $keytool)) { throw "keytool was not found in $jbr" }
+
+# Every version built so far. The same one may be built again.
+$history = "$root\store\versions.txt"
+$version = (Select-String -Path "$root\pubspec.yaml" -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+$name, $number = $version -split '\+'
+$built = @(Get-Content $history | Where-Object { $_ })
+foreach ($old in $built) {
+    $oldName, $oldNumber = $old -split '\+'
+    if ($old -ne $version -and ($oldName -eq $name -or [int]$oldNumber -ge [int]$number)) {
+        throw "Version $version comes after $old. Raise the name and the number in pubspec.yaml."
+    }
+}
 
 function Read-Password($prompt) {
     $secret = Read-Host $prompt -AsSecureString
@@ -60,14 +74,16 @@ try {
     Pop-Location
 }
 
-$built = "$root\build\app\outputs\bundle\release\app-release.aab"
-$owner = & $keytool -printcert -jarfile $built | Out-String
+$aab = "$root\build\app\outputs\bundle\release\app-release.aab"
+$owner = & $keytool -printcert -jarfile $aab | Out-String
 if ($owner -notmatch 'CN=Mushaf Iqraa') { throw 'The bundle is not signed with the upload key.' }
-$version = (Select-String -Path "$root\pubspec.yaml" -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
 $out = "$root\release\google-play"
 New-Item -ItemType Directory -Force $out | Out-Null
 $bundle = "$out\mushaf-iqraa-$version.aab"
-Copy-Item $built $bundle -Force
+Copy-Item $aab $bundle -Force
+if ($built -notcontains $version) {
+    [IO.File]::AppendAllText($history, "$version`n")
+}
 Write-Host ''
 Write-Host "Ready for Google Play: $bundle"
 Write-Host 'Keep a copy of these two files, and the password, in a safe place off this computer:'

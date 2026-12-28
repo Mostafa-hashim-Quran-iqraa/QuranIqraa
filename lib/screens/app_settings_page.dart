@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_settings.dart';
@@ -210,10 +211,40 @@ class AppSettingsPage extends StatelessWidget {
                   applicationName: s.appName,
                 ),
               ),
+              const _VersionRow(),
             ],
           ),
         ],
       ),
     );
   }
+}
+
+/// As Google Play shows it, with the number of the build.
+class _VersionRow extends StatefulWidget {
+  const _VersionRow();
+
+  @override
+  State<_VersionRow> createState() => _VersionRowState();
+}
+
+class _VersionRowState extends State<_VersionRow> {
+  final _info = PackageInfo.fromPlatform();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _info,
+    builder: (context, info) => SettingRow(
+      icon: Icons.new_releases_outlined,
+      title: S.of(context).version,
+      trailing: Text(
+        switch (info.data) {
+          final info? => '${info.version} (${info.buildNumber})',
+          null => '',
+        },
+        textDirection: TextDirection.ltr,
+        style: rubik(14, color: context.palette.textSoft),
+      ),
+    ),
+  );
 }

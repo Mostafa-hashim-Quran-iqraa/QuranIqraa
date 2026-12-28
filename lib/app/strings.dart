@@ -410,6 +410,7 @@ class S {
   String get site => _('الموقع', 'Website');
 
   String get privacy => _('سياسة الخصوصية', 'Privacy policy');
+  String get version => _('الإصدار', 'Version');
   String get licenses => _('التراخيص', 'Licences');
 
   String part(MushafPart part) => switch (part) {
