@@ -6,14 +6,16 @@ import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'ayah_files.dart';
+import 'interruptions.dart';
 import 'recitation_audio.dart';
 
 /// The names the lock screen shows, in the app's language.
 typedef RecitationLabels = ({String title, String reciter, String channel});
 
 /// Plays the ayah files with just_audio, and shows the playing on the lock
-/// screen with audio_service. A call or unplugged headphones pause it, and it
-/// stays paused until the reader plays it again.
+/// screen with audio_service. Unplugged headphones pause it, and it stays
+/// paused until the reader plays it again. For other sounds see
+/// [Interruptions].
 class JustRecitationAudio implements RecitationAudio {
   JustRecitationAudio({required this._files, required this._labels});
 
@@ -30,6 +32,7 @@ class JustRecitationAudio implements RecitationAudio {
   final _states = StreamController<RecitationAudioState>.broadcast(sync: true);
   final _commands = StreamController<RecitationCommand>.broadcast();
 
+  final _interruptions = Interruptions();
   AudioPlayer? _player;
   _LockScreen? _lockScreen;
   Future<AudioPlayer>? _starting;
@@ -61,23 +64,32 @@ class JustRecitationAudio implements RecitationAudio {
 
   Future<AudioPlayer> _create(RecitationClip clip) async {
     final session = await AudioSession.instance;
-    await session.configure(const AudioSessionConfiguration.speech());
+    await session.configure(recitationSession);
     _lockScreen = await AudioService.init(
       builder: () => _LockScreen(_commands.add),
       config: AudioServiceConfig(
         androidNotificationChannelId: 'recitation',
         androidNotificationChannelName: _labels(clip).channel,
         androidNotificationIcon: 'drawable/ic_notification',
+        // Or the system ends the service a minute after a pause, and the player
+        // is gone from the notifications. `PlayerRest.kt` lets the phone sleep.
+        androidStopForegroundOnPause: false,
       ),
     );
-    // By itself the player goes on after a call.
+    // [Interruptions] answers: by itself the player goes on after a call.
     final player = _player = AudioPlayer(handleInterruptions: false);
     session.becomingNoisyEventStream.listen((_) => unawaited(pause()));
     session.interruptionEventStream.listen((event) {
-      if (event.type == AudioInterruptionType.duck) {
-        unawaited(player.setVolume(event.begin ? 0.5 : 1));
-      } else if (event.begin) {
-        unawaited(pause());
+      switch (_interruptions.on(event, playing: player.playing)) {
+        case InterruptionAnswer.lower:
+          unawaited(player.setVolume(0.4));
+        case InterruptionAnswer.restore:
+          unawaited(player.setVolume(1));
+        case InterruptionAnswer.pause:
+          unawaited(_pause());
+        case InterruptionAnswer.resume:
+          unawaited(player.setVolume(1));
+          unawaited(play());
       }
     });
     player.playerStateStream.listen((_) => _changed());
@@ -111,6 +123,7 @@ class JustRecitationAudio implements RecitationAudio {
     Duration position = Duration.zero,
   }) async {
     _next = next;
+    _interruptions.forget();
     final opening = ++_opening;
     _paused = false;
     _ready = false;
@@ -233,13 +246,13 @@ class JustRecitationAudio implements RecitationAudio {
     }
     // There, and still it does not play: the file is broken.
     final problem = _problem = found ?? RecitationProblem.ayahUnavailable;
-    _states.add(
-      RecitationAudioState(
-        clip: _clips[index],
-        position: index == current ? at : Duration.zero,
-        problem: problem,
-      ),
+    final state = RecitationAudioState(
+      clip: _clips[index],
+      position: index == current ? at : Duration.zero,
+      problem: problem,
     );
+    _lockScreen?.show(state, _labels(_clips[index]), _speed);
+    _states.add(state);
   }
 
   /// Null when the file is there.
@@ -265,18 +278,25 @@ class JustRecitationAudio implements RecitationAudio {
 
   @override
   Future<void> play() async {
+    _interruptions.forget();
     _paused = false;
     unawaited(_player?.play());
   }
 
   @override
-  Future<void> pause() async {
+  Future<void> pause() {
+    _interruptions.forget();
+    return _pause();
+  }
+
+  Future<void> _pause() async {
     _paused = true;
     await _player?.pause();
   }
 
   @override
   Future<void> stop() async {
+    _interruptions.forget();
     _opening++;
     _ready = false;
     _clips.clear();

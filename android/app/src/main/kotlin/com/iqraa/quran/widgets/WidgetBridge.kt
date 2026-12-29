@@ -2,6 +2,7 @@ package com.iqraa.quran.widgets
 
 import android.content.Context
 import android.content.Intent
+import com.iqraa.quran.PlayerRest
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -97,6 +98,7 @@ object WidgetBridge {
     }
 
     private fun show(context: Context, json: JSONObject) {
+        if (json.optJSONObject("player")?.optBoolean("playing") == false) PlayerRest.sleep()
         WidgetStore.of(context).change {
             it.copy(
                 language = if (json.text("language") == "en") "en" else "ar",
