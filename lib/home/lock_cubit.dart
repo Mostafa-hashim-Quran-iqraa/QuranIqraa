@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../mushaf/mushaf_index.dart';
+import 'lock_gallery.dart';
 import 'phone_widgets.dart';
 
 class LockEdit {
@@ -14,7 +15,7 @@ class LockEdit {
     this.choosing = false,
     this.busy = false,
     this.keepsCurrent = false,
-    this.backgrounds = const {},
+    this.photo,
     this.text,
   });
 
@@ -31,7 +32,9 @@ class LockEdit {
 
   /// The photo is the one that is on the lock screen, so it is not lost.
   final bool keepsCurrent;
-  final Map<LockBackground, Uint8List> backgrounds;
+
+  /// The reader's own, when there is one.
+  final Uint8List? photo;
 
   /// The ayah and its place as the phone draws them, clear behind.
   final Uint8List? text;
@@ -45,7 +48,7 @@ class LockEdit {
     bool? choosing,
     bool? busy,
     bool? keepsCurrent,
-    Map<LockBackground, Uint8List>? backgrounds,
+    Uint8List? photo,
     Uint8List? text,
   }) => LockEdit(
     status: status ?? this.status,
@@ -54,7 +57,7 @@ class LockEdit {
     choosing: choosing ?? this.choosing,
     busy: busy ?? this.busy,
     keepsCurrent: keepsCurrent ?? this.keepsCurrent,
-    backgrounds: backgrounds ?? this.backgrounds,
+    photo: photo ?? this.photo,
     text: text ?? this.text,
   );
 }
@@ -72,20 +75,27 @@ class LockCubit extends Cubit<LockEdit> {
       LockEdit(status: status, settings: status.settings, ayah: status.ayah),
     );
     unawaited(_drawText());
-    for (final background in LockBackground.values) {
-      if (background != LockBackground.photo || status.hasPhoto) {
-        await _drawBackground(background);
-      }
-    }
+    if (status.hasPhoto) await _readPhoto();
   }
 
   void choose(bool choosing) => emit(state.copyWith(choosing: choosing));
 
-  void setMethod(LockMethod method) =>
-      _edit(state.settings.copyWith(method: method));
+  /// Another picture begins uncut.
+  void setBackground(String background) {
+    if (background != state.settings.background) _lay(background);
+  }
 
-  void setBackground(LockBackground background) =>
-      _edit(state.settings.copyWith(background: background));
+  void _lay(String background) => emit(
+    state.copyWith(
+      settings: state.settings.copyWith(
+        background: background,
+        crop: const LockCrop(),
+      ),
+    ),
+  );
+
+  void setCrop(LockCrop crop) =>
+      emit(state.copyWith(settings: state.settings.copyWith(crop: crop)));
 
   /// The one that was not picked leaves everything as it is.
   Future<PhotoPick> pickPhoto() => _pick(_phone.pickPhoto, current: false);
@@ -106,8 +116,8 @@ class LockCubit extends Cubit<LockEdit> {
     }
     if (pick == PhotoPick.picked && !isClosed) {
       emit(state.copyWith(keepsCurrent: current));
-      await _drawBackground(LockBackground.photo);
-      setBackground(LockBackground.photo);
+      await _readPhoto();
+      if (!isClosed) _lay(lockPhoto);
     }
     return pick;
   }
@@ -135,20 +145,15 @@ class LockCubit extends Cubit<LockEdit> {
 
   /// [agreed]: the wallpaper that is there may go.
   Future<LockResult> apply({bool agreed = false}) async {
-    final keeps =
-        state.keepsCurrent && state.settings.background == LockBackground.photo;
+    final keeps = state.keepsCurrent && state.settings.background == lockPhoto;
     emit(state.copyWith(busy: true));
     LockResult result;
     try {
-      result =
-          state.settings.method == LockMethod.notification &&
-              !await _phone.askNotifications()
-          ? LockResult.notAllowed
-          : await _phone.applyLock(
-              state.settings,
-              state.ayah,
-              agreed: agreed || keeps,
-            );
+      result = await _phone.applyLock(
+        state.settings,
+        state.ayah,
+        agreed: agreed || keeps,
+      );
     } on PlatformException {
       result = LockResult.failed;
     }
@@ -169,6 +174,26 @@ class LockCubit extends Cubit<LockEdit> {
       ),
     );
     return result;
+  }
+
+  /// The silent notification, at once. False when it could not be shown: the
+  /// notifications are off.
+  Future<bool> setNotice(bool on) async {
+    emit(state.copyWith(busy: true));
+    var done = false;
+    try {
+      if (on) {
+        done = await _phone.askNotifications() && await _phone.showNotice();
+      } else {
+        await _phone.hideNotice();
+        done = true;
+      }
+    } on PlatformException {
+      // It is as it was.
+    }
+    final status = await _phone.lockStatus();
+    if (!isClosed) emit(state.copyWith(status: status, busy: false));
+    return done;
   }
 
   Future<void> openNotificationSettings() => _phone.openNotificationSettings();
@@ -204,20 +229,22 @@ class LockCubit extends Cubit<LockEdit> {
       return;
     }
     // A newer one is on its way.
-    if (isClosed || state.settings != settings || state.ayah != ayah) return;
+    if (isClosed ||
+        state.settings.frame != settings.frame ||
+        state.settings.size != settings.size ||
+        state.ayah != ayah) {
+      return;
+    }
     emit(state.copyWith(text: text));
   }
 
-  Future<void> _drawBackground(LockBackground background) async {
-    final Uint8List picture;
+  Future<void> _readPhoto() async {
+    final Uint8List photo;
     try {
-      picture = await _phone.lockBackground(background);
+      photo = await _phone.lockPhotoFile();
     } on PlatformException {
       return;
     }
-    if (isClosed) return;
-    emit(
-      state.copyWith(backgrounds: {...state.backgrounds, background: picture}),
-    );
+    if (!isClosed) emit(state.copyWith(photo: photo));
   }
 }

@@ -60,7 +60,7 @@ void main() {
 
   testWidgets('adding asks for that widget', (tester) async {
     await start(tester);
-    await tester.tap(find.text('أضف للشاشة الرئيسية').first);
+    await tester.tap(find.text('إضافة إلى الشاشة الرئيسية').first);
     await tester.pumpAndSettle();
     expect(widgets.added, [WidgetKind.player]);
   });
@@ -68,7 +68,7 @@ void main() {
   testWidgets('a phone that cannot add shows the steps', (tester) async {
     widgets.settings = const WidgetsSettings(canPin: false);
     await start(tester);
-    expect(find.text('أضف للشاشة الرئيسية'), findsNothing);
+    expect(find.text('إضافة إلى الشاشة الرئيسية'), findsNothing);
     await see(tester, find.textContaining('اضغط مطوّلًا'));
   });
 

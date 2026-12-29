@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/store.dart';
 import 'package:quran_iqraa/audio/recitation_audio.dart';
 import 'package:quran_iqraa/audio/reciters.dart';
+import 'package:quran_iqraa/home/lock_gallery.dart';
 import 'package:quran_iqraa/home/phone_widgets.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
@@ -392,11 +393,15 @@ class FakePhoneWidgets implements PhoneWidgets {
   @override
   Future<void> removePhoto() async {
     photoRemoved = true;
-    lock = LockStatus(on: lock.on, settings: lock.settings);
+    lock = LockStatus(
+      on: lock.on,
+      settings: lock.settings,
+      notice: lock.notice,
+    );
   }
 
   @override
-  Future<Uint8List> lockBackground(LockBackground background) async =>
+  Future<Uint8List> lockPhotoFile() async =>
       File('assets/logo.png').readAsBytesSync();
 
   @override
@@ -413,16 +418,18 @@ class FakePhoneWidgets implements PhoneWidgets {
     bool agreed = false,
   }) async {
     if (broken) throw PlatformException(code: 'lock');
-    if (settings.method == LockMethod.wallpaper &&
-        result != LockResult.notAllowed &&
-        !agreed &&
-        (changed || !lock.on || lock.settings.method != settings.method)) {
+    if (result != LockResult.notAllowed && !agreed && (changed || !lock.on)) {
       return LockResult.notOurs;
     }
     applied.add(settings);
     appliedAyahs.add(ayah);
     if (result == LockResult.done) {
-      lock = LockStatus(on: true, settings: settings, ayah: ayah);
+      lock = LockStatus(
+        on: true,
+        settings: settings,
+        ayah: ayah,
+        notice: lock.notice,
+      );
     }
     return result;
   }
@@ -431,10 +438,33 @@ class FakePhoneWidgets implements PhoneWidgets {
   Future<LockStop> stopLock() async {
     if (broken) throw PlatformException(code: 'lock');
     stopped++;
-    final photo = lock.settings.background == LockBackground.photo;
-    lock = LockStatus(settings: lock.settings, hasPhoto: lock.hasPhoto);
+    final photo = lock.settings.background == lockPhoto;
+    lock = LockStatus(
+      settings: lock.settings,
+      hasPhoto: lock.hasPhoto,
+      notice: lock.notice,
+    );
     return photo ? LockStop.photoBack : LockStop.removed;
   }
+
+  void _notice(bool on) => lock = LockStatus(
+    on: lock.on,
+    settings: lock.settings,
+    ayah: lock.ayah,
+    hasPhoto: lock.hasPhoto,
+    fixedOnly: lock.fixedOnly,
+    notice: on,
+  );
+
+  @override
+  Future<bool> showNotice() async {
+    if (broken) throw PlatformException(code: 'lock');
+    _notice(true);
+    return true;
+  }
+
+  @override
+  Future<void> hideNotice() async => _notice(false);
 
   @override
   Future<bool> askNotifications() async {

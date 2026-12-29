@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.util.Size
 import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -34,9 +33,7 @@ object LockBridge {
     fun answer(context: Context, call: MethodCall, result: MethodChannel.Result): Boolean {
         when (call.method) {
             "lock" -> work(result) { status(context, opening = call.arguments == true) }
-            "lockBackground" -> work(result) {
-                keyed<LockBackground>(call.arguments as? String)?.let { background(context, it) }
-            }
+            "lockPhoto" -> work(result) { photo(context) }
             "lockText" -> work(result) {
                 val (settings, ayah) = asked(context, call) ?: return@work null
                 val language = WidgetStore.of(context).read().language
@@ -57,6 +54,18 @@ object LockBridge {
             }
             "stopLock" -> work(result) {
                 LockWallpaper.lockOf(context).stop().key.also { AyahWork.refresh(context) }
+            }
+            "showNotice" -> work(result) {
+                AyahWork.refresh(context)
+                val ayahs = Ayahs.of(context)
+                val state = WidgetStore.of(context).read()
+                val ayah = ayahs.find(state.ayah) ?: ayahs.next(state.shown, Random).first
+                LockWallpaper.lockOf(context).notify(ayah).key.also { AyahWork.refresh(context) }
+            }
+            "hideNotice" -> work(result) {
+                LockWallpaper.lockOf(context).hide()
+                AyahWork.refresh(context)
+                true
             }
             "removePhoto" -> work(result) {
                 LockWallpaper.lockOf(context).removePhoto()
@@ -143,6 +152,8 @@ object LockBridge {
         val state = WidgetStore.of(context).read()
         val screen = LockWallpaper.screen(context)
         return state.lock.toJson()
+            .put("notice", state.notice.on)
+            .put("noticeForbidden", state.notice.forbidden)
             .put("ref", state.lock.ayah.takeIf { state.lock.on } ?: state.ayah)
             .put("hasPhoto", hasPhoto)
             .put("canTakeCurrent", CurrentPicture.declared(context))
@@ -150,15 +161,14 @@ object LockBridge {
             .toString()
     }
 
-    private fun background(context: Context, background: LockBackground): ByteArray? {
-        val screen = LockWallpaper.screen(context)
-        val size = Size(PREVIEW, PREVIEW * screen.height / screen.width)
-        val language = WidgetStore.of(context).read().language
-        return LockDrawing(context, language).background(background, LockWallpaper.lockOf(context).shownPhoto(), size)
-            ?.bytes(Bitmap.CompressFormat.JPEG, 90)
+    private fun photo(context: Context): ByteArray? {
+        val photo = LockWallpaper.lockOf(context).shownPhoto() ?: return null
+        return LockDrawing(context, WidgetStore.of(context).read().language).photo(photo, PREVIEW)
+            ?.bytes(Bitmap.CompressFormat.JPEG, 88)
     }
 
-    private const val PREVIEW = 640
+    /** Large enough to be seen close. */
+    private const val PREVIEW = 2000
 
     private fun Bitmap.bytes(format: Bitmap.CompressFormat, quality: Int): ByteArray =
         ByteArrayOutputStream().also { compress(format, quality, it) }.toByteArray().also { recycle() }

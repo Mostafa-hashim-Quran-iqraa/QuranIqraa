@@ -155,7 +155,7 @@ final darkPresets = [
     ),
   ),
   MushafPreset(
-    'أخضر غامق',
+    'أخضر داكن',
     'Deep green',
     _colors(
       0xFF14352A,
@@ -167,7 +167,7 @@ final darkPresets = [
     ),
   ),
   MushafPreset(
-    'بني دافي',
+    'بني دافئ',
     'Warm brown',
     _colors(
       0xFF231B14,

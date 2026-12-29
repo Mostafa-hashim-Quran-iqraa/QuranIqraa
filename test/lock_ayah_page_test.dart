@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_iqraa/app/theme.dart';
 import 'package:quran_iqraa/home/lock_cubit.dart';
+import 'package:quran_iqraa/home/lock_gallery.dart';
 import 'package:quran_iqraa/home/phone_widgets.dart';
 import 'package:quran_iqraa/home/widgets_cubit.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
@@ -13,6 +16,9 @@ import 'fakes.dart';
 
 void main() {
   late FakePhoneWidgets phone;
+  final wallpaper = find.byType(Switch).first;
+  final notice = find.byType(Switch).last;
+  bool isOn(WidgetTester tester, Finder of) => tester.widget<Switch>(of).value;
 
   Future<void> start(
     WidgetTester tester, {
@@ -57,7 +63,8 @@ void main() {
   }
 
   Future<void> turnOn(WidgetTester tester) async {
-    await tester.tap(find.byType(Switch));
+    await tester.ensureVisible(wallpaper);
+    await tester.tap(wallpaper);
     await tester.pumpAndSettle();
   }
 
@@ -81,16 +88,16 @@ void main() {
   ) async {
     await start(tester);
     await turnOn(tester);
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(find.textContaining('مش هنقدر نرجّعها'), findsOneWidget);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(find.textContaining('لا يستطيع التطبيق إعادتها'), findsOneWidget);
     await tester.tap(find.text('الإلغاء'));
     await tester.pumpAndSettle();
     expect(phone.applied, isEmpty);
 
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     await tester.tap(find.text('موافق'));
     await tester.pumpAndSettle();
-    expect(phone.applied.single.background, LockBackground.green);
+    expect(phone.applied.single.background, lockGallery.first.id);
     expect(phone.lock.on, true);
   });
 
@@ -100,9 +107,9 @@ void main() {
     phone.lock = const LockStatus(on: true);
     await start(tester);
     await press(tester, 'كبير');
-    await press(tester, 'تحت');
+    await press(tester, 'أسفل');
     expect(phone.applied, isEmpty);
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     // It was asked once, the first time.
     expect(find.text('الإلغاء'), findsNothing);
     expect(phone.applied.single.size, LockTextSize.large);
@@ -115,12 +122,12 @@ void main() {
     phone.lock = const LockStatus(on: true);
     await start(tester);
     phone.changed = true;
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     expect(phone.applied, isEmpty);
     await tester.tap(find.text('الإلغاء'));
     await tester.pumpAndSettle();
     expect(phone.applied, isEmpty);
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     await tester.tap(find.text('موافق'));
     await tester.pumpAndSettle();
     expect(phone.applied.length, 1);
@@ -132,12 +139,12 @@ void main() {
     phone.lock = const LockStatus(on: true);
     phone.broken = true;
     await start(tester);
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(find.textContaining('مقدرناش نغيّر الخلفية'), findsOneWidget);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(find.textContaining('تعذّر تغيير الخلفية'), findsOneWidget);
     await turnOn(tester);
     expect(phone.lock.on, true);
     phone.broken = false;
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     expect(phone.applied.length, 1);
   });
 
@@ -147,7 +154,7 @@ void main() {
     phone.lock = const LockStatus(on: true);
     await start(tester);
     await press(tester, 'صورتك');
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     await turnOn(tester);
     expect(phone.opened, 1);
   });
@@ -156,9 +163,9 @@ void main() {
     phone.lock = const LockStatus(on: true);
     await start(tester);
     for (final (name, middle) in [
-      ('فوق', 0.36),
+      ('أعلى', 0.36),
       ('الوسط', 0.56),
-      ('تحت', 0.78),
+      ('أسفل', 0.78),
     ]) {
       await press(tester, name);
       expect(frame(tester).middle, closeTo(middle, 1e-9));
@@ -208,13 +215,13 @@ void main() {
     phone.pick = PhotoPick.cancelled;
     await start(tester);
     await press(tester, 'صورتك');
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(phone.applied.single.background, LockBackground.green);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(phone.applied.single.background, lockGallery.first.id);
 
     phone.pick = PhotoPick.picked;
     await press(tester, 'صورتك');
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(phone.applied.last.background, LockBackground.photo);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(phone.applied.last.background, lockPhoto);
   });
 
   testWidgets('the lock screen\'s own picture is one press away', (
@@ -224,10 +231,10 @@ void main() {
     await turnOn(tester);
     await press(tester, 'صورتك');
     expect(phone.askedToRead, 0);
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     // It is kept, so there is nothing to warn about.
     expect(find.text('الإلغاء'), findsNothing);
-    expect(phone.applied.single.background, LockBackground.photo);
+    expect(phone.applied.single.background, lockPhoto);
   });
 
   testWidgets('it says why before it asks, and no leaves all as it was', (
@@ -248,14 +255,14 @@ void main() {
     await tester.tap(find.text('موافق'));
     await tester.pumpAndSettle();
     expect(phone.askedToRead, 1);
-    expect(find.textContaining('من غير الإذن'), findsOneWidget);
+    expect(find.textContaining('دون الإذن'), findsOneWidget);
 
     phone.willAllow = true;
     await press(tester, 'صورة القفل الحالية');
     await tester.tap(find.text('موافق'));
     await tester.pumpAndSettle();
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(phone.applied.single.background, LockBackground.photo);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(phone.applied.single.background, lockPhoto);
   });
 
   testWidgets('a picture with our ayah on it is not taken', (tester) async {
@@ -269,8 +276,8 @@ void main() {
   testWidgets('one from the gallery is warned about as before', (tester) async {
     await start(tester);
     await turnOn(tester);
-    await press(tester, 'اختار من الاستوديو');
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'اختيار من المعرض');
+    await press(tester, 'ضعها على شاشة القفل');
     expect(find.text('الإلغاء'), findsOneWidget);
     expect(phone.applied, isEmpty);
   });
@@ -283,23 +290,27 @@ void main() {
     await turnOn(tester);
     expect(find.text('صورة القفل الحالية'), findsNothing);
     await press(tester, 'صورتك');
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     expect(find.text('الإلغاء'), findsOneWidget);
-    expect(find.textContaining('اختارها من الاستوديو'), findsOneWidget);
+    expect(find.textContaining('اخترها من المعرض'), findsOneWidget);
   });
 
   testWidgets('says what keeps the notification off some lock screens', (
     tester,
   ) async {
-    await start(tester);
-    await turnOn(tester);
-    await press(tester, 'إشعار صامت');
+    phone.lock = const LockStatus(notice: true);
+    await start(tester, size: const Size(320, 568));
+    await press(tester, 'لا يظهر على شاشة القفل؟');
     expect(find.textContaining('على HONOR'), findsOneWidget);
     // Two settings on Samsung, and what the second does to other apps.
     expect(
       find.textContaining(RegExp('Cards.*Show content.*كل التطبيقات')),
       findsOneWidget,
     );
+    expect(tester.takeException(), null);
+    await tester.tap(find.text('إعدادات الإشعارات'));
+    await tester.pumpAndSettle();
+    expect(phone.settingsOpened, 1);
   });
 
   testWidgets('a photo that cannot be read says so', (tester) async {
@@ -307,14 +318,14 @@ void main() {
     phone.pick = PhotoPick.failed;
     await start(tester);
     await press(tester, 'صورتك');
-    expect(find.textContaining('مقدرناش نفتح الصورة'), findsOneWidget);
+    expect(find.textContaining('تعذّر فتح'), findsOneWidget);
   });
 
   testWidgets('changed outside: it is off, and says why', (tester) async {
     phone.lock = const LockStatus(changedOutside: true);
     await start(tester);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, false);
-    expect(find.textContaining('خلفية القفل اتغيّرت'), findsOneWidget);
+    expect(isOn(tester, wallpaper), false);
+    expect(find.textContaining('خلفية القفل تغيّرت'), findsOneWidget);
   });
 
   testWidgets('a phone that does not tell has a fixed ayah only', (
@@ -324,15 +335,21 @@ void main() {
     await start(tester);
     await press(tester, 'كل يوم');
     expect(phone.changes, isEmpty);
-    expect(find.textContaining('الموبايل ده'), findsOneWidget);
+    expect(find.textContaining('هذا الهاتف'), findsOneWidget);
+    // The notification's still changes.
+    await tester.ensureVisible(notice);
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+    await press(tester, 'كل يوم');
+    expect(phone.changes, [AyahChange.daily]);
   });
 
   testWidgets('another ayah is shown before it is applied', (tester) async {
     phone.lock = const LockStatus(on: true);
     await start(tester);
-    await press(tester, 'آية تانية');
+    await press(tester, 'آية أخرى');
     expect(phone.applied, isEmpty);
-    await press(tester, 'حطّها على شاشة القفل');
+    await press(tester, 'ضعها على شاشة القفل');
     expect(phone.appliedAyahs.single, const AyahRef(2, 152));
   });
 
@@ -340,12 +357,12 @@ void main() {
     phone.lock = const LockStatus(
       on: true,
       hasPhoto: true,
-      settings: LockSettings(background: LockBackground.photo),
+      settings: LockSettings(background: lockPhoto),
     );
     await start(tester);
     await turnOn(tester);
     expect(phone.stopped, 1);
-    expect(find.textContaining('رجّعنا صورتك'), findsOneWidget);
+    expect(find.textContaining('عادت صورتك'), findsOneWidget);
     expect(find.byType(LockPreview), findsNothing);
   });
 
@@ -355,7 +372,7 @@ void main() {
     phone.lock = const LockStatus(
       on: true,
       hasPhoto: true,
-      settings: LockSettings(background: LockBackground.photo),
+      settings: LockSettings(background: lockPhoto),
     );
     await start(tester);
     expect(find.text('إزالة صورتي'), findsNothing);
@@ -369,29 +386,48 @@ void main() {
     phone.result = LockResult.notAllowed;
     await start(tester);
     await turnOn(tester);
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(find.textContaining('مش بيسمح'), findsOneWidget);
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(find.textContaining('لا يسمح'), findsOneWidget);
     expect(phone.lock.on, false);
   });
 
-  testWidgets('the permission is asked for by the button, and only for the '
-      'notification', (tester) async {
+  testWidgets('the notification is on at once, and the wallpaper stays', (
+    tester,
+  ) async {
     await start(tester);
-    await turnOn(tester);
-    await press(tester, 'إشعار صامت');
     expect(phone.asked, 0);
-    expect(find.byType(LockPreview), findsNothing);
-    await press(tester, 'حطّها على شاشة القفل');
-    // The wallpaper stays, so there is nothing to warn of.
-    expect(find.text('الإلغاء'), findsNothing);
-    expect(phone.asked, 1);
-    expect(phone.applied.single.method, LockMethod.notification);
-    await press(tester, 'خلفية');
-    await press(tester, 'حطّها على شاشة القفل');
-    await tester.tap(find.text('موافق'));
+    await tester.tap(notice);
     await tester.pumpAndSettle();
     expect(phone.asked, 1);
-    expect(phone.applied.last.method, LockMethod.wallpaper);
+    expect((phone.lock.notice, phone.lock.on), (true, false));
+    expect(isOn(tester, notice), true);
+    expect(find.byType(LockPreview), findsNothing);
+    expect(phone.applied, isEmpty);
+    // How often it changes is here with either.
+    expect(find.text('كل يوم'), findsOneWidget);
+  });
+
+  testWidgets('both are on together, and each goes off alone', (tester) async {
+    await start(tester);
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+    await turnOn(tester);
+    await press(tester, 'ضعها على شاشة القفل');
+    await tester.tap(find.text('موافق'));
+    await tester.pumpAndSettle();
+    expect((phone.lock.notice, phone.lock.on), (true, true));
+
+    await tester.ensureVisible(notice);
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+    expect((phone.lock.notice, phone.lock.on), (false, true));
+    expect(find.byType(LockPreview), findsOneWidget);
+
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+    await turnOn(tester);
+    expect((phone.lock.notice, phone.lock.on), (true, false));
+    expect(isOn(tester, notice), true);
   });
 
   testWidgets('a refused notification stays off, and says where to allow it', (
@@ -399,23 +435,190 @@ void main() {
   ) async {
     phone.allowsNotifications = false;
     await start(tester);
-    await turnOn(tester);
-    await press(tester, 'إشعار صامت');
-    await press(tester, 'حطّها على شاشة القفل');
-    expect(phone.applied, isEmpty);
-    expect(phone.lock.on, false);
-    expect(find.textContaining('الإشعارات مقفولة'), findsOneWidget);
-    await press(tester, 'إعدادات الإشعارات');
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+    expect(phone.lock.notice, false);
+    expect(isOn(tester, notice), false);
+    expect(find.textContaining('الإشعارات متوقفة'), findsOneWidget);
+    await tester.tap(find.text('إعدادات الإشعارات'));
+    await tester.pumpAndSettle();
     expect(phone.settingsOpened, 1);
   });
 
   testWidgets('forbidden later: it is off, and says why', (tester) async {
+    phone.lock = const LockStatus(noticeForbidden: true);
+    await start(tester);
+    expect(find.textContaining('الإشعارات أُوقفت'), findsOneWidget);
+    await press(tester, 'إعدادات الإشعارات');
+    expect(phone.settingsOpened, 1);
+  });
+
+  LockPreview preview(WidgetTester tester) =>
+      tester.widget<LockPreview>(find.byType(LockPreview));
+
+  /// A picture is decoded outside the test's own time.
+  Future<void> decoded(WidgetTester tester) async {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a picture with no room up or down lets the page scroll', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(on: true);
+    await start(tester);
+    final picture = find.byKey(const Key('lock-picture'));
+    await tester.ensureVisible(picture);
+    await decoded(tester);
+    final before = tester.getTopLeft(picture);
+    final up = before.dy > 200 ? -100.0 : 100.0;
+
+    await tester.dragFrom(before + const Offset(140, 180), Offset(0, up));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(picture).dy, isNot(before.dy));
+    expect(preview(tester).crop, const LockCrop());
+
+    // Sideways there is room.
+    await tester.timedDragFrom(
+      tester.getTopLeft(picture) + const Offset(140, 180),
+      const Offset(60, 0),
+      const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    expect(preview(tester).crop.x, lessThan(0.5));
+  });
+
+  testWidgets('the picture grows between two fingers, and is dragged', (
+    tester,
+  ) async {
+    phone.lock = const LockStatus(on: true);
+    await start(tester);
+    final picture = find.byKey(const Key('lock-picture'));
+    await tester.ensureVisible(picture);
+    await decoded(tester);
+    expect(preview(tester).crop, const LockCrop());
+
+    // Under the clock and over the ayah's frame.
+    final at = tester.getTopLeft(picture) + const Offset(140, 180);
+    final one = await tester.startGesture(at - const Offset(20, 0));
+    final two = await tester.startGesture(at + const Offset(20, 0));
+    // The first of the moves only says that it began: from 60 apart to 120.
+    await one.moveBy(const Offset(-20, 0));
+    await two.moveBy(const Offset(60, 0));
+    await one.up();
+    await two.up();
+    await tester.pumpAndSettle();
+    final grown = preview(tester).crop;
+    expect(grown.zoom, closeTo(2, 0.05));
+
+    await tester.timedDragFrom(
+      at,
+      const Offset(60, 0),
+      const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    expect(preview(tester).crop.x, lessThan(grown.x));
+    expect(preview(tester).crop.zoom, grown.zoom);
+    expect(phone.applied, isEmpty);
+
+    final last = preview(tester).crop;
+    await press(tester, 'ضعها على شاشة القفل');
+    expect(phone.applied.single.crop, last);
+  });
+
+  testWidgets('another picture begins uncut', (tester) async {
     phone.lock = const LockStatus(
-      changedOutside: true,
-      settings: LockSettings(method: LockMethod.notification),
+      on: true,
+      settings: LockSettings(crop: LockCrop(zoom: 3, x: 0.2)),
     );
     await start(tester);
-    expect(find.textContaining('الإشعارات اتقفلت'), findsOneWidget);
+    expect(preview(tester).crop.zoom, 3);
+    await press(tester, 'صورتك');
+    expect(preview(tester).crop, const LockCrop());
+  });
+
+  group('the crop', () {
+    const screen = Size(1000, 2000);
+
+    // The same numbers as in LockScreenTest.kt.
+    test('covers the screen from its middle, as the wallpaper does', () {
+      Rect place(LockCrop crop, double width, double height) =>
+          crop.place(Size(width, height), screen);
+      expect(
+        place(const LockCrop(), 2000, 1000),
+        const Rect.fromLTWH(-1500, 0, 4000, 2000),
+      );
+      expect(
+        place(const LockCrop(), 1000, 3000),
+        const Rect.fromLTWH(0, -500, 1000, 3000),
+      );
+      expect(
+        place(const LockCrop(zoom: 2, x: -1, y: 9), 1000, 2000),
+        const Rect.fromLTWH(0, -2000, 2000, 4000),
+      );
+    });
+
+    test('what is under the fingers stays there', () {
+      const picture = Size(1000, 2000);
+      const crop = LockCrop(zoom: 2);
+      const from = Offset(300, 900);
+      const to = Offset(350, 950);
+      Offset under(LockCrop crop, Offset at) {
+        final place = crop.place(picture, screen);
+        return (at - place.topLeft) / place.width;
+      }
+
+      final after = crop.moved(picture, screen, from: from, to: to, by: 1.3);
+      expect(after.zoom, closeTo(2.6, 1e-9));
+      expect((under(after, to) - under(crop, from)).distance, closeTo(0, 1e-9));
+    });
+
+    test('it leaves no gap, and does not go on past the edge', () {
+      const picture = Size(1000, 2000);
+      final far = const LockCrop(
+        zoom: 2,
+      ).moved(picture, screen, from: Offset.zero, to: const Offset(9000, 9000));
+      expect((far.x, far.y), (0.25, 0.25));
+      final small = far.moved(
+        picture,
+        screen,
+        from: Offset.zero,
+        to: Offset.zero,
+        by: 0.01,
+      );
+      expect(small, const LockCrop());
+      expect(
+        far
+            .moved(picture, screen, from: Offset.zero, to: Offset.zero, by: 99)
+            .zoom,
+        LockCrop.mostZoom,
+      );
+    });
+  });
+
+  test('every picture is credited, and they are small together', () {
+    final credits = File('assets/lock/CREDITS.txt').readAsStringSync();
+    for (final picture in lockGallery) {
+      expect(credits, contains('(${picture.id}.webp)'));
+    }
+    final files = Directory('assets/lock').listSync().whereType<File>();
+    expect(files, hasLength(lockGallery.length + 1));
+    final size = files.fold(0, (size, file) => size + file.lengthSync());
+    expect(size, lessThan(5000000));
+  });
+
+  test('every picture is there, and the first is the same in Kotlin', () {
+    for (final picture in lockGallery) {
+      expect(File(picture.asset).existsSync(), true, reason: picture.id);
+    }
+    expect(const LockSettings().background, lockGallery.first.id);
+    expect(
+      File('android/app/src/main/kotlin/com/iqraa/quran/widgets/LockScreen.kt')
+          .readAsStringSync(),
+      contains('const val FIRST = "${lockGallery.first.id}"'),
+    );
   });
 
   for (final language in ['ar', 'en']) {

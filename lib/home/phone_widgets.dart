@@ -1,6 +1,9 @@
+import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import '../mushaf/mushaf_index.dart';
+import 'lock_gallery.dart';
 
 /// A button on a home screen widget. It is pressed without the app on the
 /// screen, and may be what started it.
@@ -152,11 +155,6 @@ class WidgetsSettings {
   );
 }
 
-/// The ayah on the lock screen: in its wallpaper, or a silent notification.
-enum LockMethod { wallpaper, notification }
-
-enum LockBackground { photo, green, cream, night }
-
 enum LockTextSize { small, medium, large, largest }
 
 /// Where the ayah stands, in parts of the screen.
@@ -219,27 +217,95 @@ class LockFrame {
   int get hashCode => Object.hash(left, top, width, height);
 }
 
+/// How the picture lies on the screen: it covers all of it, [zoom] times as
+/// large as it must be, and the point at [x] and [y] of the picture, in parts
+/// of it, is in the middle.
+class LockCrop {
+  const LockCrop({this.zoom = 1, this.x = 0.5, this.y = 0.5});
+
+  static const mostZoom = 5.0;
+
+  final double zoom;
+  final double x;
+  final double y;
+
+  /// Where the whole [picture] goes on the [screen]. The wallpaper is drawn the
+  /// same way: `LockCrop` in `LockScreen.kt`.
+  Rect place(Size picture, Size screen) {
+    final scale =
+        max(screen.width / picture.width, screen.height / picture.height) *
+        zoom.clamp(1, mostZoom);
+    double start(double middle, double side, double screen) {
+      final whole = side * scale;
+      final half = min(screen / 2 / whole, 0.5);
+      return screen / 2 - middle.clamp(half, 1 - half) * whole;
+    }
+
+    return Rect.fromLTWH(
+      start(x, picture.width, screen.width),
+      start(y, picture.height, screen.height),
+      picture.width * scale,
+      picture.height * scale,
+    );
+  }
+
+  /// The fingers went [from] one place [to] another, and [by] times as far
+  /// apart. What was under them stays there.
+  LockCrop moved(
+    Size picture,
+    Size screen, {
+    required Offset from,
+    required Offset to,
+    double by = 1,
+  }) {
+    final before = place(picture, screen);
+    final zoomed = (zoom * by).clamp(1.0, mostZoom);
+    final grown = zoomed / zoom.clamp(1, mostZoom);
+    final corner = to - (from - before.topLeft) * grown;
+    final whole = before.size * grown;
+    // Held where it is seen to stop, so the way back is felt at once.
+    double middle(double corner, double whole, double screen) {
+      final half = min(screen / 2 / whole, 0.5);
+      return ((screen / 2 - corner) / whole).clamp(half, 1 - half);
+    }
+
+    return LockCrop(
+      zoom: zoomed,
+      x: middle(corner.dx, whole.width, screen.width),
+      y: middle(corner.dy, whole.height, screen.height),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is LockCrop && other.zoom == zoom && other.x == x && other.y == y;
+
+  @override
+  int get hashCode => Object.hash(zoom, x, y);
+}
+
 class LockSettings {
   const LockSettings({
-    this.method = LockMethod.wallpaper,
-    this.background = LockBackground.green,
+    this.background = 'madinah-sunset',
+    this.crop = const LockCrop(),
     this.frame = const LockFrame(0.1, 0.46, 0.8, 0.2),
     this.size = LockTextSize.medium,
   });
 
-  final LockMethod method;
-  final LockBackground background;
+  /// [lockPhoto], or the id of one of [lockGallery].
+  final String background;
+  final LockCrop crop;
   final LockFrame frame;
   final LockTextSize size;
 
   LockSettings copyWith({
-    LockMethod? method,
-    LockBackground? background,
+    String? background,
+    LockCrop? crop,
     LockFrame? frame,
     LockTextSize? size,
   }) => LockSettings(
-    method: method ?? this.method,
     background: background ?? this.background,
+    crop: crop ?? this.crop,
     frame: frame ?? this.frame,
     size: size ?? this.size,
   );
@@ -247,13 +313,13 @@ class LockSettings {
   @override
   bool operator ==(Object other) =>
       other is LockSettings &&
-      other.method == method &&
       other.background == background &&
+      other.crop == crop &&
       other.frame == frame &&
       other.size == size;
 
   @override
-  int get hashCode => Object.hash(method, background, frame, size);
+  int get hashCode => Object.hash(background, crop, frame, size);
 }
 
 /// What the phone has now.
@@ -267,8 +333,11 @@ class LockStatus {
     this.changedOutside = false,
     this.aspect = 2.2,
     this.canTakeCurrent = true,
+    this.notice = false,
+    this.noticeForbidden = false,
   });
 
+  /// The ayah is on the wallpaper.
   final bool on;
   final LockSettings settings;
   final AyahRef ayah;
@@ -280,9 +349,14 @@ class LockStatus {
   /// by itself.
   final bool fixedOnly;
 
-  /// It went off because the reader chose another wallpaper, or forbade the
-  /// notifications.
+  /// It went off because the reader chose another wallpaper.
   final bool changedOutside;
+
+  /// The ayah is in a silent notification, whatever the wallpaper is.
+  final bool notice;
+
+  /// That went off because the reader forbade the notifications.
+  final bool noticeForbidden;
 
   /// The screen's height for its width.
   final double aspect;
@@ -299,7 +373,7 @@ enum PhotoPick { picked, cancelled, failed, notAllowed, ours }
 /// it goes.
 enum LockResult { done, notAllowed, notOurs, failed }
 
-enum LockStop { photoBack, removed, notOurs, hidden }
+enum LockStop { photoBack, removed, notOurs }
 
 /// The widgets of the phone's home screen, and the ayah on its lock screen.
 /// There are none on iOS.
@@ -339,7 +413,8 @@ abstract interface class PhoneWidgets {
 
   Future<void> removePhoto();
 
-  Future<Uint8List> lockBackground(LockBackground background);
+  /// All of the reader's own photo, as a picture file.
+  Future<Uint8List> lockPhotoFile();
 
   /// The ayah and its place at the size of the frame, clear behind.
   Future<Uint8List> lockText(LockSettings settings, AyahRef ayah);
@@ -353,6 +428,12 @@ abstract interface class PhoneWidgets {
   });
 
   Future<LockStop> stopLock();
+
+  /// Shows the ayah in a silent notification too. False when notifications are
+  /// off.
+  Future<bool> showNotice();
+
+  Future<void> hideNotice();
 
   /// The phone asks the reader, when it must. True when they are allowed.
   Future<bool> askNotifications();

@@ -77,15 +77,15 @@ class LockScreenTest {
     }
 
     private val notice = FakeNotice()
-    private val note = LockSettings(method = LockMethod.NOTIFICATION)
     private val paper = FakePaper()
     private lateinit var store: WidgetStore
     private lateinit var lock: LockScreen
     private val first = AyahText("1:2", "الفاتحة", "Al-Fatihah", "a")
     private val second = AyahText("94:6", "الشرح", "Ash-Sharh", "b")
-    private val green = LockSettings(background = LockBackground.GREEN)
-    private val photo = LockSettings(background = LockBackground.PHOTO)
+    private val ours = LockSettings()
+    private val photo = LockSettings(background = LockSettings.PHOTO)
     private val state get() = store.read().lock
+    private val noticed get() = store.read().notice
 
     @Before
     fun start() {
@@ -107,7 +107,7 @@ class LockScreenTest {
 
     @Test
     fun onePictureWithAnAyahOnItIsNeverTaken() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
         assertNull(lock.shownPhoto())
     }
@@ -126,11 +126,11 @@ class LockScreenTest {
     @Test
     fun oursIsKnownAfterItWentOffAndAfterTheNotification() {
         paper.isProven = false
-        lock.apply(green, first)
+        lock.apply(ours, first)
         lock.stop()
         assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
-        lock.apply(green, first)
-        lock.apply(note, first)
+        lock.apply(ours, first)
+        lock.notify(first)
         assertEquals(CurrentPhoto.OURS, lock.takeCurrent())
         paper.changedOutside()
         assertEquals(CurrentPhoto.PICKED, lock.takeCurrent())
@@ -155,7 +155,7 @@ class LockScreenTest {
 
     @Test
     fun theButtonShowsTheAyahAndTheScheduleTheNext() {
-        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertEquals(LockResult.DONE, lock.apply(ours, first))
         assertTrue(state.on)
         assertEquals("1:2", store.read().ayah)
         lock.turn(second)
@@ -165,7 +165,7 @@ class LockScreenTest {
 
     @Test
     fun aWallpaperChangedOutsideIsNeverWrittenOver() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         paper.changedOutside()
         lock.turn(second)
         assertEquals(1, paper.pictures.size)
@@ -175,7 +175,7 @@ class LockScreenTest {
 
     @Test
     fun openingTheAppNoticesIt() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         paper.changedOutside()
         assertFalse(lock.check())
         assertFalse(state.on)
@@ -212,7 +212,7 @@ class LockScreenTest {
 
     @Test
     fun offWithOurBackgroundClears() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         assertEquals(StopResult.REMOVED, lock.stop())
         assertEquals(1, paper.cleared)
         assertFalse(state.on)
@@ -220,7 +220,7 @@ class LockScreenTest {
 
     @Test
     fun offAfterAnOutsideChangeTouchesNothing() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         paper.changedOutside()
         assertEquals(StopResult.NOT_OURS, lock.stop())
         assertEquals(1, paper.pictures.size)
@@ -231,7 +231,7 @@ class LockScreenTest {
     @Test
     fun anIdThatDoesNotMatchAtOnceMeansFixedOnly() {
         paper.tellsNumber = false
-        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertEquals(LockResult.DONE, lock.apply(ours, first))
         assertTrue(state.fixedOnly)
         // The widget's ayah goes on changing.
         assertEquals(Change.DAILY, store.read().change)
@@ -244,7 +244,7 @@ class LockScreenTest {
 
     @Test
     fun aFailedSetLeavesTheOldState() {
-        lock.apply(green, first)
+        lock.apply(ours, first)
         val before = store.read()
         paper.fails = true
         pick("new")
@@ -258,43 +258,41 @@ class LockScreenTest {
     @Test
     fun aPhoneThatForbidsItSaysSo() {
         paper.isAllowed = false
-        assertEquals(LockResult.NOT_ALLOWED, lock.apply(green, first))
+        assertEquals(LockResult.NOT_ALLOWED, lock.apply(ours, first))
         assertFalse(state.on)
     }
 
     @Test
     fun aWallpaperThatIsNotOursGoesOnlyWhenAgreed() {
-        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
-        lock.apply(green, first)
-        assertEquals(LockResult.DONE, lock.apply(green, second, agreed = false))
+        assertEquals(LockResult.NOT_OURS, lock.apply(ours, first, agreed = false))
+        lock.apply(ours, first)
+        assertEquals(LockResult.DONE, lock.apply(ours, second, agreed = false))
         // The reader changes it while the page is open, and comes back to the button.
         paper.changedOutside()
-        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
+        assertEquals(LockResult.NOT_OURS, lock.apply(ours, first, agreed = false))
         assertEquals(2, paper.pictures.size)
-        lock.apply(note, first)
-        assertEquals(LockResult.NOT_OURS, lock.apply(green, first, agreed = false))
     }
 
     /** Its number may stay the same when its own themes change the picture. */
     @Test
     fun aPhoneThatWasNotTriedIsFixedAndAlwaysAsks() {
         paper.isProven = false
-        assertEquals(LockResult.DONE, lock.apply(green, first))
+        assertEquals(LockResult.DONE, lock.apply(ours, first))
         assertTrue(state.fixedOnly)
         lock.turn(second)
         assertEquals(1, paper.pictures.size)
-        assertEquals(LockResult.NOT_OURS, lock.apply(green, second, agreed = false))
+        assertEquals(LockResult.NOT_OURS, lock.apply(ours, second, agreed = false))
     }
 
     @Test
     fun aSystemThatThrowsBreaksNothing() {
         val ayahs = Ayahs(listOf(first, second))
-        lock.apply(green, first)
+        lock.apply(ours, first)
         store.change { it.copy(ayah = "94:6") }
         paper.breaks = true
         lock.follow(ayahs)
         assertTrue(state.on)
-        assertEquals(LockResult.FAILED, lock.apply(green, second))
+        assertEquals(LockResult.FAILED, lock.apply(ours, second))
         paper.breaks = false
         lock.follow(ayahs)
         assertEquals("94:6", state.ayah)
@@ -312,7 +310,7 @@ class LockScreenTest {
     @Test
     fun itFollowsTheAyahOfNow() {
         val ayahs = Ayahs(listOf(first, second))
-        lock.apply(green, first)
+        lock.apply(ours, first)
         lock.follow(ayahs)
         assertEquals(1, paper.pictures.size)
         store.change { it.copy(ayah = "94:6") }
@@ -338,66 +336,144 @@ class LockScreenTest {
 
     @Test
     fun theNotificationLeavesTheWallpaperAlone() {
-        assertEquals(LockResult.DONE, lock.apply(note, first))
+        assertEquals(LockResult.DONE, lock.notify(first))
         lock.turn(second)
         assertEquals(listOf(first, second), notice.shown)
-        assertTrue(lock.check())
-        assertEquals(StopResult.HIDDEN, lock.stop())
+        assertFalse(state.on)
+        lock.hide()
         assertEquals(1, notice.cleared)
+        assertFalse(noticed.on)
+        lock.turn(first)
+        assertEquals(2, notice.shown.size)
         assertTrue(paper.pictures.isEmpty())
         assertEquals(0, paper.cleared)
+    }
+
+    @Test
+    fun bothAreOnAtOnceAndChangeTogether() {
+        pick("mine")
+        lock.apply(photo, first)
+        lock.notify(first)
+        assertTrue(state.on && noticed.on)
+        lock.turn(second)
+        assertEquals(listOf(first, second), paper.pictures.map { it.ayah })
+        assertEquals(listOf(first, second), notice.shown)
+        // The page's button changes both to the ayah that it shows.
+        lock.apply(photo, first)
+        assertEquals(first, notice.shown.last())
+        assertEquals(0, notice.cleared)
+    }
+
+    @Test
+    fun eachGoesOffAlone() {
+        lock.apply(ours, first)
+        lock.notify(first)
+        lock.hide()
+        assertTrue(lock.check())
+        lock.notify(first)
+        lock.stop()
         assertFalse(state.on)
+        assertTrue(noticed.on)
+        lock.turn(second)
+        assertEquals(second, notice.shown.last())
+        assertEquals(1, paper.pictures.size)
+    }
+
+    /** The phone that does not tell of another wallpaper keeps its ayah, and its notification changes. */
+    @Test
+    fun theNotificationChangesOverAFixedWallpaper() {
+        paper.isProven = false
+        lock.apply(ours, first)
+        lock.notify(first)
+        lock.turn(second)
+        assertEquals(1, paper.pictures.size)
+        assertEquals(second, notice.shown.last())
+    }
+
+    @Test
+    fun aWallpaperThatFailsIsTriedAgainAndTheNotificationIsNotShownAgain() {
+        val ayahs = Ayahs(listOf(first, second))
+        lock.apply(ours, first)
+        lock.notify(first)
+        store.change { it.copy(ayah = "94:6") }
+        paper.fails = true
+        lock.follow(ayahs)
+        paper.fails = false
+        lock.follow(ayahs)
+        assertEquals(listOf(first, second), paper.pictures.map { it.ayah })
+        assertEquals(listOf(first, second), notice.shown)
     }
 
     @Test
     fun aRefusedNotificationIsNotOn() {
         notice.isAllowed = false
-        assertEquals(LockResult.NOT_ALLOWED, lock.apply(note, first))
-        assertFalse(state.on)
+        assertEquals(LockResult.NOT_ALLOWED, lock.notify(first))
+        assertFalse(noticed.on)
         assertTrue(notice.shown.isEmpty())
     }
 
     @Test
-    fun aNotificationForbiddenLaterGoesOff() {
-        lock.apply(note, first)
+    fun aNotificationForbiddenLaterGoesOffAlone() {
+        lock.apply(ours, first)
+        lock.notify(first)
         notice.isAllowed = false
         lock.turn(second)
         assertEquals(listOf(first), notice.shown)
-        assertFalse(state.on)
-        assertTrue(state.changedOutside)
-    }
-
-    @Test
-    fun fromTheWallpaperToTheNotificationGivesThePhotoBack() {
-        pick("mine")
-        lock.apply(photo, first)
-        lock.apply(note, second)
-        assertNull(paper.pictures.last().ayah)
-        assertEquals(listOf(second), notice.shown)
+        assertFalse(noticed.on)
+        assertTrue(noticed.forbidden)
         assertTrue(state.on)
-    }
-
-    @Test
-    fun fromTheNotificationToTheWallpaperTakesItAway() {
-        lock.apply(note, first)
-        lock.apply(green, first)
-        assertEquals(1, notice.cleared)
-        assertTrue(lock.check())
-        assertEquals(LockMethod.WALLPAPER, state.settings.method)
+        assertFalse(state.changedOutside)
+        notice.isAllowed = true
+        lock.notify(first)
+        assertFalse(noticed.forbidden)
     }
 
     /** The system drops notifications when the phone restarts or the app is updated. */
     @Test
     fun afterARestartTheNotificationIsThereAgain() {
         val ayahs = Ayahs(listOf(first, second))
+        lock.apply(ours, first)
         lock.restarted(ayahs)
         assertTrue(notice.shown.isEmpty())
-        lock.apply(note, first)
+        lock.notify(first)
         lock.restarted(ayahs)
         assertEquals(listOf(first, first), notice.shown)
-        lock.apply(green, first)
-        lock.restarted(ayahs)
         assertEquals(1, paper.pictures.size)
+    }
+
+    private fun kept(lock: String) = File(folder.root, "state.json").writeText("""{"lock":$lock}""")
+
+    /** As 1.4.1 wrote it: one of the two, and the background was plain. */
+    @Test
+    fun theNotificationOfTheVersionBeforeStaysOn() {
+        kept("""{"on":true,"settings":{"method":"notification","background":"green"},"paperId":7,"ayah":"1:2"}""")
+        assertEquals(NoticeState(on = true, ayah = "1:2"), noticed)
+        assertFalse(state.on)
+        assertEquals(7, state.paperId)
+        lock.turn(second)
+        assertEquals(listOf(second), notice.shown)
+        assertTrue(paper.pictures.isEmpty())
+        lock.hide()
+        assertFalse(noticed.on)
+    }
+
+    @Test
+    fun theWallpaperOfTheVersionBeforeStaysOn() {
+        kept("""{"on":true,"settings":{"method":"wallpaper","background":"cream","size":"large"},"paperId":3,"ayah":"1:2"}""")
+        assertTrue(lock.check())
+        assertEquals(NoticeState(), noticed)
+        assertEquals(AyahSize.LARGE, state.settings.size)
+        // The plain ones are gone.
+        assertEquals(LockSettings.FIRST, state.settings.background)
+        kept("""{"on":true,"settings":{"method":"wallpaper","background":"photo"},"paperId":3}""")
+        assertEquals(LockSettings.PHOTO, state.settings.background)
+    }
+
+    @Test
+    fun aForbiddenNotificationOfTheVersionBeforeSaysSo() {
+        kept("""{"on":false,"settings":{"method":"notification"},"changedOutside":true}""")
+        assertTrue(noticed.forbidden)
+        assertFalse(state.changedOutside)
     }
 
     @Test
@@ -411,10 +487,29 @@ class LockScreenTest {
 
     @Test
     fun theStateIsKept() {
-        lock.apply(green.copy(frame = LockFrame(0.1f, 0.5f, 0.8f, 0.2f), size = AyahSize.LARGE), first)
+        val crop = LockCrop(zoom = 2.3f, x = 0.31f, y = 0.7f)
+        lock.apply(ours.copy(frame = LockFrame(0.1f, 0.5f, 0.8f, 0.2f), size = AyahSize.LARGE, crop = crop), first)
+        lock.notify(second)
         assertEquals(store.read(), WidgetStore(folder.root).read())
         assertEquals(AyahSize.LARGE, state.settings.size)
         assertEquals(0.8f, state.settings.frame.width)
+        assertEquals(crop, state.settings.crop)
+        assertEquals("94:6", noticed.ayah)
+    }
+
+    @Test
+    fun aPictureCoversTheScreenFromItsMiddle() {
+        // Wide: its height fits, and its sides go.
+        assertEquals(LockCrop.Place(2f, -1500f, 0f), LockCrop().place(2000, 1000, 1000, 2000))
+        assertEquals(LockCrop.Place(1f, 0f, -500f), LockCrop().place(1000, 3000, 1000, 2000))
+    }
+
+    @Test
+    fun itGrowsAroundItsPointAndLeavesNoGap() {
+        assertEquals(LockCrop.Place(2f, -500f, -1000f), LockCrop(zoom = 2f).place(1000, 2000, 1000, 2000))
+        assertEquals(LockCrop.Place(2f, 0f, -2000f), LockCrop(zoom = 2f, x = -1f, y = 9f).place(1000, 2000, 1000, 2000))
+        assertEquals(1f, LockCrop(zoom = 0.2f).place(1000, 2000, 1000, 2000).scale)
+        assertEquals(LockCrop.MOST, LockCrop(zoom = 90f).place(1000, 2000, 1000, 2000).scale)
     }
 
     @Test

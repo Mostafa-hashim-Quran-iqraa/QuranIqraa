@@ -8,15 +8,15 @@ class WidgetTexts(language: String) {
 
     fun name(ar: String, en: String) = if (arabic || en.isEmpty()) ar else en
 
-    val openFirst get() = of("افتح التطبيق الأول", "Open the app first")
-    val continueReading get() = of("كمّل قراءتك", "Continue reading")
+    val openFirst get() = of("افتح التطبيق أولًا", "Open the app first")
+    val continueReading get() = of("تابع القراءة", "Continue reading")
     val search get() = of("بحث", "Search")
     val play get() = of("تشغيل", "Play")
     val pause get() = of("إيقاف مؤقت", "Pause")
     val next get() = of("الآية التالية", "Next ayah")
     val previous get() = of("الآية السابقة", "Previous ayah")
-    val listen get() = of("استمع للآية", "Listen to the ayah")
-    val another get() = of("آية تانية", "Another ayah")
+    val listen get() = of("استمع إلى الآية", "Listen to the ayah")
+    val another get() = of("آية أخرى", "Another ayah")
 
     fun surah(ar: String, en: String) = of("سورة $ar", "Surah ${name(ar, en)}")
 

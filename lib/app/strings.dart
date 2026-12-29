@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../audio/reciters.dart';
+import '../home/lock_gallery.dart';
 import '../home/phone_widgets.dart';
 import '../library/mistake.dart';
 import '../mushaf/mushaf_settings.dart';
@@ -31,15 +32,15 @@ class S {
   String get undo => _('تراجع', 'Undo');
 
   // Getting ready.
-  String get preparing => _('بنجهّز المصحف', 'Preparing the Mushaf');
+  String get preparing => _('جاري تجهيز المصحف', 'Preparing the Mushaf');
   String get preparingHint => _(
-    'مرة واحدة بس، وبعدها المصحف بيفتح من غير إنترنت',
+    'مرة واحدة فقط، ثم يُفتح المصحف دون إنترنت',
     'Only once. After that the Mushaf opens without a connection',
   );
   String get loadFailed =>
       _('تعذّر تحميل المصحف', 'The Mushaf could not be loaded');
   String get checkConnection => _(
-    'اتأكد من الاتصال بالإنترنت وحاول تاني',
+    'تأكد من الاتصال بالإنترنت وحاول مرة أخرى',
     'Check your connection and try again',
   );
 
@@ -52,7 +53,7 @@ class S {
   String get search => _('بحث', 'Search');
   String get searchHint =>
       _('سورة، أو كلمات من آية، أو 2:255', 'A surah, words, or 2:255');
-  String get searchEmpty => _('مفيش نتايج', 'No results');
+  String get searchEmpty => _('لا توجد نتائج', 'No results');
   String get searchStart => _(
     'اكتب اسم سورة، أو كلمات من آية، أو رقم صفحة',
     'Type a surah, words of an ayah, or a page number',
@@ -63,47 +64,47 @@ class S {
   String get voiceSearch => _('البحث بالصوت', 'Search by voice');
   String get voiceStart => _('اقرأ من أي مكان', 'Recite from anywhere');
   String get voiceStartHint => _(
-    'آية أو كام كلمة، والمصحف يفتح على مكانها',
+    'آية أو بضع كلمات، ويُفتح المصحف على موضعها',
     'An ayah or a few words, and the Mushaf opens there',
   );
-  String get voiceOpening => _('ثانية واحدة…', 'One moment…');
-  String get voiceMore => _('كمّل قراءة…', 'Go on reciting…');
+  String get voiceOpening => _('لحظة واحدة…', 'One moment…');
+  String get voiceMore => _('واصل القراءة…', 'Go on reciting…');
   String get voiceMany =>
-      _('الكلام ده في كذا موضع', 'These words are in several places');
+      _('هذه الكلمات في أكثر من موضع', 'These words are in several places');
   String get voiceManyHint =>
-      _('كمّل قراءة، أو اختار الموضع', 'Go on reciting, or choose the place');
-  String get voiceNothing => _('ما قدرناش نحدد المكان', 'Place not found');
+      _('واصل القراءة، أو اختر الموضع', 'Go on reciting, or choose the place');
+  String get voiceNothing => _('تعذّر تحديد الموضع', 'Place not found');
   String get voiceNothingHint => _(
-    'اقرأ كلمات أكتر، وقرّب الموبايل منك',
+    'اقرأ كلمات أكثر، وقرّب الهاتف منك',
     'Recite more words, closer to the phone',
   );
-  String get voiceFinish => _('خلّصت', 'Done');
-  String get voiceAgain => _('اقرأ تاني', 'Recite again');
+  String get voiceFinish => _('انتهيت', 'Done');
+  String get voiceAgain => _('اقرأ مرة أخرى', 'Recite again');
   String get voiceSoon => _(
-    'البحث بالصوت شغّال على مصاحف حفص بس، وباقي الروايات قريبًا',
+    'البحث بالصوت متاح لمصاحف حفص فقط، وباقي الروايات قريبًا',
     'Search by voice works with the Hafs Mushafs. The other riwayat come soon',
   );
   String get voiceDownload =>
-      _('محتاج تحميل لمرة واحدة', 'It needs one download');
+      _('يحتاج إلى التحميل مرة واحدة', 'It needs one download');
   String voiceDownloadHint(int megabytes) => _(
-    '$megabytes ميجا، وبعدها بيشتغل من غير إنترنت. صوتك ما بيخرجش من الموبايل',
+    '$megabytes ميجابايت، ثم يعمل دون إنترنت. لا يخرج صوتك من الهاتف',
     '$megabytes MB. After that it works without a connection. Your voice stays on the phone',
   );
   String get voiceDownloading => _('جاري التحميل', 'Downloading');
   String get voiceDownloadFailed => _(
-    'التحميل ما كملش. اتأكد من الإنترنت، وهيكمّل من مكان ما وقف',
+    'لم يكتمل التحميل. تأكد من الإنترنت، وسيُستكمل من حيث توقف',
     'The download did not finish. Check the connection: it goes on from where it stopped',
   );
   String get voiceNotAllowed =>
-      _('التطبيق محتاج إذن المايك', 'The app needs the microphone');
+      _('يحتاج التطبيق إلى إذن الميكروفون', 'The app needs the microphone');
   String get voiceNotAllowedHint => _(
-    'اسمح بالمايك من إعدادات الموبايل، وارجع تاني',
+    'اسمح باستخدام الميكروفون من إعدادات الهاتف، ثم عُد إلى هنا',
     "Allow it in the phone's settings, then come back",
   );
   String get voiceBusy =>
-      _('المايك مش متاح دلوقتي', 'The microphone is not available');
+      _('الميكروفون غير متاح الآن', 'The microphone is not available');
   String get voiceBusyHint => _(
-    'ممكن مكالمة أو تطبيق تاني بيستخدمه',
+    'ربما تستخدمه مكالمة أو تطبيق آخر',
     'A call or another app may be using it',
   );
   String get voiceNotice =>
@@ -113,21 +114,21 @@ class S {
   // The review by voice.
   String get review => _('مراجعة بالصوت', 'Review by voice');
   String get reviewSoon => _(
-    'المراجعة بالصوت شغّالة على مصاحف حفص بس، وباقي الروايات قريبًا',
+    'المراجعة بالصوت متاحة لمصاحف حفص فقط، وباقي الروايات قريبًا',
     'The review by voice works with the Hafs Mushafs. The other riwayat come soon',
   );
   String get reviewStart =>
       _('اقرأ من أي مكان في الصفحة', 'Recite from anywhere on the page');
-  String get reviewFollowing => _('متابع معاك', 'Following you');
+  String get reviewFollowing => _('نتابع قراءتك', 'Following you');
   String get reviewEnd => _('إنهاء المراجعة', 'End the review');
   String get hideAyahs => _('إخفاء الآيات', 'Hide the ayahs');
   String get showAyahs => _('إظهار الآيات', 'Show the ayahs');
-  String get showWord => _('اظهر كلمة', 'Show a word');
+  String get showWord => _('إظهار كلمة', 'Show a word');
   String get automatic => _('تلقائي', 'Automatic');
   String reviewMistakes(int n) => isArabic
       ? switch (n) {
           1 => 'خطأ واحد',
-          2 => 'خطأين',
+          2 => 'خطآن',
           <= 10 => '$n أخطاء',
           _ => '$n خطأ',
         }
@@ -135,9 +136,9 @@ class S {
       ? '1 mistake'
       : '$n mistakes';
   String reviewDone(int n) => n == 0
-      ? _('ما شاء الله، مفيش أخطاء اتسجّلت', 'No mistakes were marked')
+      ? _('ما شاء الله، لم تُسجَّل أخطاء', 'No mistakes were marked')
       : _(
-          'اتسجّل ${reviewMistakes(n)} في تاب الأخطاء',
+          'سُجّل ${reviewMistakes(n)} في تبويب الأخطاء',
           '${reviewMistakes(n)} marked in the Mistakes tab',
         );
 
@@ -173,22 +174,23 @@ class S {
   // The home screen and the lock screen.
   String get homeAndLock =>
       _('الشاشة الرئيسية وشاشة القفل', 'Home and lock screen');
-  String get widgets => _('الويدجيتس', 'Widgets');
+  String get widgets => _('الأدوات', 'Widgets');
   String get widgetsHint =>
-      _('البلاير، وآية، وكمّل قراءتك', 'Player, ayah and continue reading');
+      _('المشغّل، وآية، ومتابعة القراءة', 'Player, ayah and continue reading');
   String widgetName(WidgetKind kind) => switch (kind) {
-    WidgetKind.player => _('البلاير', 'Player'),
+    WidgetKind.player => _('المشغّل', 'Player'),
     WidgetKind.ayah => _('آية', 'Ayah'),
-    WidgetKind.reading => _('كمّل قراءتك', 'Continue reading'),
+    WidgetKind.reading => _('تابع القراءة', 'Continue reading'),
   };
   String widgetStyle(WidgetStyle style) => switch (style) {
     WidgetStyle.green => _('أخضر', 'Green'),
     WidgetStyle.light => light,
     WidgetStyle.clear => _('شفاف', 'Clear'),
   };
-  String get addWidget => _('أضف للشاشة الرئيسية', 'Add to the home screen');
+  String get addWidget =>
+      _('إضافة إلى الشاشة الرئيسية', 'Add to the home screen');
   String get addWidgetSteps => _(
-    'اضغط مطوّلًا على مكان فاضي في الشاشة الرئيسية، واختار "الويدجيتس"، وبعدها "مصحف إقراء".',
+    'اضغط مطوّلًا على مكان فارغ في الشاشة الرئيسية، واختر "الأدوات" أو "التطبيقات المصغّرة"، ثم "مصحف إقراء".',
     'Press and hold an empty place on the home screen, choose "Widgets", then "Mushaf Iqraa".',
   );
   String get ayahChange => _('تغيير الآية', 'When the ayah changes');
@@ -198,35 +200,41 @@ class S {
     AyahChange.sixHours => _('كل 6 ساعات', 'Every 6 hours'),
   };
   String get ayahChangeHint => _(
-    'الميعاد تقريبي، لأن الموبايل ممكن يأخّره عشان البطارية.',
+    'الموعد تقريبي، فقد يؤخّره الهاتف لتوفير البطارية.',
     'The time is approximate: the phone may put it off to save the battery.',
   );
 
   String get lockAyah => _('آية على شاشة القفل', 'Ayah on the lock screen');
   String get lockAyahHint => _(
-    'على الخلفية، أو في إشعار صامت',
-    'On the wallpaper, or in a silent notification',
+    'على الخلفية، وفي إشعار صامت',
+    'On the wallpaper, and in a silent notification',
   );
-  String lockMethodName(LockMethod method) => switch (method) {
-    LockMethod.wallpaper => _('خلفية', 'Wallpaper'),
-    LockMethod.notification => _('إشعار صامت', 'Silent notification'),
-  };
+  String get lockWallpaper => _('على خلفية القفل', 'On the lock wallpaper');
+  String get lockWallpaperHint =>
+      _('على صورتك، أو صورة من التطبيق', 'Over your photo, or one of ours');
+  String get lockNotice => _('في إشعار صامت', 'In a silent notification');
+  String get lockNoticeHint => _(
+    'دون صوت، وتبقى خلفيتك كما هي',
+    'Without a sound, and your wallpaper stays as it is',
+  );
+  String get noticeUnseen =>
+      _('لا يظهر على شاشة القفل؟', 'Not on your lock screen?');
   String get noticeHint => _(
-    'خلفيتك بتفضل زي ما هي. الآية الطويلة بيظهر أولها، وتبان كاملة لما تفتح الإشعار. ولو مسحته، يرجع مع الآية الجاية.\n\nظهوره على شاشة القفل بيرجع لإعدادات موبايلك. لو عايز الآية ظاهرة على طول، اختار الخلفية.\n\nعلى سامسونج: من إعدادات إشعارات شاشة القفل اختار "البطاقات" (Cards) و"إظهار المحتوى" (Show content). خد بالك إن إظهار المحتوى بيبيّن إشعارات كل التطبيقات، زي الرسايل.\n\nعلى HONOR: الإشعار بيظهر لو وصل والموبايل مقفول، وبيختفي من شاشة القفل بعد ما تفتحه.',
-    'Your wallpaper stays as it is. A long ayah shows its beginning, and all of it when you open the notification. If you dismiss it, it comes back with the next ayah.\n\nWhether it shows on the lock screen is up to your phone\'s settings. To see the ayah all the time, choose the wallpaper.\n\nOn Samsung: in the lock screen notification settings choose Cards and Show content. Mind that Show content reveals the notifications of all apps, such as messages.\n\nOn HONOR: it shows if it came while the phone was locked, until you unlock it.',
+    'يظهر أول الآية الطويلة، وتظهر كاملة عند فتح الإشعار. وإذا حذفته عاد مع الآية التالية.\n\nظهوره على شاشة القفل يتوقف على إعدادات هاتفك. وإذا أردت أن تبقى الآية ظاهرة دائمًا، فعّل الخلفية أيضًا.\n\nعلى سامسونج: من إعدادات إشعارات شاشة القفل اختر "البطاقات" (Cards) و"إظهار المحتوى" (Show content). وانتبه إلى أن إظهار المحتوى يكشف إشعارات كل التطبيقات، مثل الرسائل.\n\nعلى HONOR: يظهر الإشعار إذا وصل والهاتف مقفل، ويختفي من شاشة القفل بعد فتح الهاتف.',
+    'A long ayah shows its beginning, and all of it when you open the notification. If you dismiss it, it comes back with the next ayah.\n\nWhether it shows on the lock screen is up to your phone\'s settings. To see the ayah all the time, turn on the wallpaper too.\n\nOn Samsung: in the lock screen notification settings choose Cards and Show content. Mind that Show content reveals the notifications of all apps, such as messages.\n\nOn HONOR: it shows if it came while the phone was locked, until you unlock it.',
   );
   String get noticeSettings => _('إعدادات الإشعارات', 'Notification settings');
   String get lockBackground => _('الخلفية', 'Background');
-  String lockBackgroundName(LockBackground background) => switch (background) {
-    LockBackground.photo => _('صورتك', 'Your photo'),
-    LockBackground.green => _('أخضر', 'Green'),
-    LockBackground.cream => _('كريمي', 'Cream'),
-    LockBackground.night => _('ليلي', 'Night'),
-  };
+  String get yourPhoto => _('صورتك', 'Your photo');
+  String galleryPicture(GalleryPicture picture) => _(picture.ar, picture.en);
+  String get cropHint => _(
+    'اسحب الصورة لتحريكها، واستخدم إصبعين لتكبيرها أو تصغيرها',
+    'Drag the picture to move it, and pinch to zoom',
+  );
   String get currentPhoto => _('صورة القفل الحالية', 'My lock picture now');
-  String get galleryPhoto => _('اختار من الاستوديو', 'Pick from the gallery');
+  String get galleryPhoto => _('اختيار من المعرض', 'Pick from the gallery');
   String get currentPhotoWhy => _(
-    'عشان نجيب الصورة اللي على شاشة القفل دلوقتي ونحط عليها الآية، أندرويد بيطلب إذن الصور (اختار السماح بالكل)، وممكن يطلب كمان "الوصول إلى كل الملفات".\n\nالتطبيق بيستخدمهم للصورة دي بس، وهي بتفضل على موبايلك. وبعد ما نجيبها تقدر تلغي الإذن من إعدادات الموبايل.',
+    'لأخذ الصورة الموجودة على شاشة القفل ووضع الآية عليها، يطلب أندرويد إذن الصور (اختر السماح بالكل)، وقد يطلب أيضًا "الوصول إلى كل الملفات".\n\nيستخدم التطبيق الإذنين لهذه الصورة فقط، وتبقى على هاتفك. ويمكنك بعد ذلك إلغاء الإذن من إعدادات الهاتف.',
     'To take the picture that is on your lock screen and put the ayah on it, Android asks for the photos permission (choose Allow all), and may ask for "All files access" too.\n\nThe app uses them for this picture only, and it stays on your phone. Once it is taken, you can withdraw them in your phone\'s settings.',
   );
 
@@ -234,29 +242,29 @@ class S {
   String? currentPhotoTaken(PhotoPick pick) => switch (pick) {
     PhotoPick.picked || PhotoPick.cancelled => null,
     PhotoPick.notAllowed => _(
-      'من غير الإذن مش هنقدر نجيبها. تقدر تختار صورة من الاستوديو.',
+      'لا يمكن أخذ الصورة دون الإذن. يمكنك اختيار صورة من المعرض.',
       "It can't be taken without the permission. You can pick one from the gallery.",
     ),
     PhotoPick.ours => _(
-      'الصورة اللي على شاشة القفل عليها آية من التطبيق. اختار صورة من الاستوديو.',
+      'الصورة الموجودة على شاشة القفل عليها آية من التطبيق. اختر صورة من المعرض.',
       'The picture on your lock screen has our ayah on it. Pick one from the gallery.',
     ),
     PhotoPick.failed => _(
-      'مقدرناش نفتح الصورة اللي على شاشة القفل. اختارها من الاستوديو.',
+      'تعذّر فتح الصورة الموجودة على شاشة القفل. اخترها من المعرض.',
       "The picture on your lock screen can't be opened. Pick it from the gallery.",
     ),
   };
   String get removePhoto => _('إزالة صورتي', 'Remove my photo');
   String get photoFailed =>
-      _('مقدرناش نفتح الصورة دي. جرّب غيرها.', "That photo can't be opened.");
+      _('تعذّر فتح هذه الصورة. جرّب غيرها.', "That photo can't be opened.");
   String get ayahPlace => _('مكان الآية', "The ayah's place");
   String get dragHint => _(
     'اسحب الإطار لتحريكه، والأركان لتغيير مساحته',
     'Drag the frame to move it, and its corners to resize it',
   );
   String quickPlace(int at) =>
-      [_('فوق', 'Top'), _('الوسط', 'Middle'), _('تحت', 'Bottom')][at];
-  String get anotherAyah => _('آية تانية', 'Another ayah');
+      [_('أعلى', 'Top'), _('الوسط', 'Middle'), _('أسفل', 'Bottom')][at];
+  String get anotherAyah => _('آية أخرى', 'Another ayah');
   String get lockTextSize => _('حجم النص', 'Text size');
   String lockTextSizeName(LockTextSize size) => switch (size) {
     LockTextSize.small => _('صغير', 'Small'),
@@ -264,76 +272,72 @@ class S {
     LockTextSize.large => _('كبير', 'Large'),
     LockTextSize.largest => _('كبير جدًا', 'Largest'),
   };
-  String get lockApply =>
-      _('حطّها على شاشة القفل', 'Put it on the lock screen');
+  String get lockApply => _('ضعها على شاشة القفل', 'Put it on the lock screen');
   String get agree => _('موافق', 'OK');
   String get lockWarningTitle =>
-      _('خلفية شاشة القفل هتتغيّر', 'Your lock wallpaper will change');
+      _('ستتغيّر خلفية شاشة القفل', 'Your lock wallpaper will change');
   String lockWarning({required bool canTakeCurrent}) => canTakeCurrent
       ? _(
-          'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختار "صورة القفل الحالية" الأول.',
+          'ستتغيّر الصورة الموجودة الآن على شاشة القفل، ولا يستطيع التطبيق إعادتها. إذا أردت الاحتفاظ بها، فاختر "صورة القفل الحالية" أولًا.',
           "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, choose 'My lock picture now' first.",
         )
       : _(
-          'الصورة اللي على شاشة القفل دلوقتي هتتغيّر، ومش هنقدر نرجّعها لوحدنا. لو عايز تفضل بيها، اختارها من الاستوديو.',
+          'ستتغيّر الصورة الموجودة الآن على شاشة القفل، ولا يستطيع التطبيق إعادتها. إذا أردت الاحتفاظ بها، فاخترها من المعرض.',
           "The picture on your lock screen now will be replaced, and we can't bring it back. To keep it, pick it from your gallery.",
         );
-  String lockApplied(LockResult result, LockMethod method) => switch (result) {
+  String lockApplied(LockResult result) => switch (result) {
     LockResult.done => _(
-      'الآية بقت على شاشة القفل',
+      'وُضعت الآية على شاشة القفل',
       'It is on the lock screen',
     ),
-    LockResult.notAllowed when method == LockMethod.notification => _(
-      'الإشعارات مقفولة. افتحها من إعدادات الموبايل وجرّب تاني.',
-      "Notifications are off. Allow them in the phone's settings and try again.",
-    ),
     LockResult.notAllowed => _(
-      'الموبايل مش بيسمح بتغيير خلفية شاشة القفل',
+      'لا يسمح الهاتف بتغيير خلفية شاشة القفل',
       "This phone doesn't allow changing the lock wallpaper",
     ),
     LockResult.notOurs || LockResult.failed => _(
-      'مقدرناش نغيّر الخلفية. جرّب تاني.',
+      'تعذّر تغيير الخلفية. حاول مرة أخرى.',
       "The wallpaper couldn't be changed. Try again.",
     ),
   };
   String lockStopped(LockStop stop) => switch (stop) {
     LockStop.photoBack => _(
-      'رجّعنا صورتك من غير الآية',
+      'عادت صورتك دون الآية',
       'Your photo is back, without the ayah',
     ),
     LockStop.removed => _(
-      'شلنا خلفيتنا، ورجعت خلفية الشاشة الرئيسية',
+      'أُزيلت خلفية التطبيق، وعادت خلفية الشاشة الرئيسية',
       'Our wallpaper is gone, and the home one is back',
     ),
-    LockStop.hidden => _('الإشعار اتشال', 'The notification is gone'),
     LockStop.notOurs => _(
-      'الآية وقفت، ومغيّرناش الخلفية اللي على شاشة القفل',
+      'توقفت الآية، ولم تتغيّر الخلفية الموجودة على شاشة القفل',
       'It is off, and the wallpaper there was left as it is',
     ),
   };
-  String lockWentOff(LockMethod method) => switch (method) {
-    LockMethod.wallpaper => _(
-      'وقفت لأن خلفية القفل اتغيّرت من بره التطبيق، ومش بنكتب فوق صورتك.',
-      'It went off because the lock wallpaper was changed outside the app. Your picture was left alone.',
-    ),
-    LockMethod.notification => _(
-      'وقفت لأن الإشعارات اتقفلت من إعدادات الموبايل.',
-      "It went off because notifications were turned off in the phone's settings.",
-    ),
-  };
+  String get lockWentOff => _(
+    'توقفت لأن خلفية القفل تغيّرت من خارج التطبيق، ولا يكتب التطبيق فوق صورتك.',
+    'It went off because the lock wallpaper was changed outside the app. Your picture was left alone.',
+  );
+  String get noticeWentOff => _(
+    'توقف الإشعار لأن الإشعارات أُوقفت من إعدادات الهاتف.',
+    "The notification went off because notifications were turned off in the phone's settings.",
+  );
+  String get noticeRefused => _(
+    'الإشعارات متوقفة. فعّلها من إعدادات الهاتف وحاول مرة أخرى.',
+    "Notifications are off. Allow them in the phone's settings and try again.",
+  );
   String get lockFixedOnly => _(
-    'الموبايل ده مش بيقول لنا لو غيّرت الخلفية، فالآية بتفضل ثابتة عشان ما نكتبش فوق صورتك.',
-    "This phone doesn't tell us when you change the wallpaper, so the ayah stays the same and your picture is safe.",
+    'لا يُعلمنا هذا الهاتف إذا غيّرت الخلفية، لذلك تبقى الآية على الخلفية ثابتة حتى لا نكتب فوق صورتك.',
+    "This phone doesn't tell us when you change the wallpaper, so the ayah on it stays the same and your picture is safe.",
   );
 
   // Bookmarks.
   String get recentPages => _('آخر الصفحات', 'Recent pages');
   String get pageBookmarks => _('صفحات محفوظة', 'Saved pages');
   String get ayahBookmarks => _('آيات محفوظة', 'Saved ayahs');
-  String get noTag => _('من غير تصنيف', 'No tag');
-  String get noBookmarks => _('لسه مفيش مرجعيات', 'No bookmarks yet');
+  String get noTag => _('دون تصنيف', 'No tag');
+  String get noBookmarks => _('لا توجد مرجعيات بعد', 'No bookmarks yet');
   String get noBookmarksHint => _(
-    'اضغط ضغطة مطوّلة على آية، أو احفظ الصفحة من فوق',
+    'اضغط مطوّلًا على آية، أو احفظ الصفحة من الشريط العلوي',
     'Press an ayah for long, or save the page from the top bar',
   );
   String get sort => _('ترتيب', 'Sort');
@@ -345,10 +349,10 @@ class S {
   String get tagName => _('اسم التصنيف', "The tag's name");
   String get rename => _('إعادة تسمية', 'Rename');
   String get deleteTagHint => _(
-    'المرجعيات اللي عليها التصنيف ده هتفضل موجودة',
+    'ستبقى المرجعيات التي تحمل هذا التصنيف',
     'The bookmarks that have it stay',
   );
-  String get bookmarkRemoved => _('اتحذفت المرجعية', 'Bookmark removed');
+  String get bookmarkRemoved => _('حُذفت المرجعية', 'Bookmark removed');
 
   // An ayah.
   String get bookmark => _('حفظ', 'Save');
@@ -356,7 +360,7 @@ class S {
   String get share => _('مشاركة', 'Share');
   String get copy => _('نسخ', 'Copy');
   String get play => _('تشغيل', 'Play');
-  String get copied => _('اتنسخت الآية', 'Ayah copied');
+  String get copied => _('نُسخت الآية', 'Ayah copied');
   String get savePage => _('حفظ الصفحة', 'Save the page');
   String get unsavePage => _('إلغاء حفظ الصفحة', 'Remove the saved page');
 
@@ -373,13 +377,14 @@ class S {
   String get riwaya => _('الرواية', 'Riwaya');
   String get colors => _('الألوان', 'Colours');
   String get font => _('الخط', 'Text');
-  String get frames => _('البراويز', 'Frames');
+  String get frames => _('الإطارات', 'Frames');
   String get apply => _('تطبيق', 'Apply');
-  String get applied => _('اتطبّقت الإعدادات', 'Settings applied');
+  String get applied => _('طُبّقت الإعدادات', 'Settings applied');
   String get reset => _('الشكل الأصلي', 'Original look');
-  String get unsavedTitle => _('تطبّق التغييرات؟', 'Apply the changes?');
+  String get unsavedTitle =>
+      _('هل تريد تطبيق التغييرات؟', 'Apply the changes?');
   String get unsavedHint => _(
-    'غيّرت شكل المصحف ولسه ما طبّقتوش',
+    'غيّرت شكل المصحف ولم تطبّقه بعد',
     'You changed how the Mushaf looks and have not applied it',
   );
   String get discard => _('تجاهل', 'Discard');
@@ -395,18 +400,18 @@ class S {
       _('تنبيه الأحزاب والأرباع', 'Name the hizb and its quarters');
   String get showBookmarks =>
       _('تظليل الآيات المحفوظة', 'Highlight saved ayahs');
-  String get suraFrame => _('برواز السورة', "The surah's frame");
-  String get pageBorder => _('برواز الصفحة', "The page's border");
+  String get suraFrame => _('إطار السورة', "The surah's frame");
+  String get pageBorder => _('إطار الصفحة', "The page's border");
   String get riwayaSoon => _(
-    'باقي الروايات هتظهر مع التحديث الجاي للمصحف',
+    'ستظهر باقي الروايات مع التحديث القادم للمصحف',
     'The other riwayat come with the next update of the Mushaf',
   );
   String get framesSoon => _(
-    'البراويز هتشتغل مع التحديث الجاي للمصحف',
+    'ستتوفر الإطارات مع التحديث القادم للمصحف',
     'The frames come with the next update of the Mushaf',
   );
   String get tajweedColors => _(
-    'ألوان التجويد ثابتة، ولون الخط بيغيّر باقي الحروف',
+    'ألوان التجويد ثابتة، ولون الخط يغيّر باقي الحروف',
     "The tajweed colours stay; the text's colour changes the other letters",
   );
 
@@ -415,29 +420,29 @@ class S {
   String get mistakeShort => _('خطأ', 'Mistake');
   String get addMistake => _('تسجيل خطأ', 'Mark a mistake');
   String get mistakeTitle => _('الخطأ في الكلمة', "The word's mistake");
-  String get whichRule => _('الخطأ في أنهي حكم؟', 'Which rule was missed?');
-  String get unsureKind => _('مش متأكد من القسم', 'Not sure which');
-  String get mistakeAdded => _('اتسجّل الخطأ', 'Mistake marked');
-  String get toCorrect => _('محتاجة تصحيح', 'To correct');
-  String get corrected => _('اتصحّحت', 'Corrected');
+  String get whichRule => _('في أي حكم كان الخطأ؟', 'Which rule was missed?');
+  String get unsureKind => _('لست متأكدًا من القسم', 'Not sure which');
+  String get mistakeAdded => _('سُجّل الخطأ', 'Mistake marked');
+  String get toCorrect => _('تحتاج إلى تصحيح', 'To correct');
+  String get corrected => _('صُحّحت', 'Corrected');
   String get markCorrected => _('صحّحت الخطأ', 'I corrected it');
-  String get markWrong => _('لسه محتاج تصحيح', 'Not corrected yet');
-  String get reciteAgain => _('سمّعها تاني', 'Recite it again');
+  String get markWrong => _('ما زال يحتاج إلى تصحيح', 'Not corrected yet');
+  String get reciteAgain => _('سمّعها مرة أخرى', 'Recite it again');
   String get reciteAgainHint => _(
-    'الخطأ ده بيتصحّح لما تسمّع الآية صح',
+    'يُصحَّح هذا الخطأ عندما تسمّع الآية صحيحة',
     'It is corrected when you recite the ayah right',
   );
-  String get hearAyah => _('اسمع الآية', 'Hear the ayah');
+  String get hearAyah => _('استمع إلى الآية', 'Hear the ayah');
   String get openInMushaf => _('افتحها في المصحف', 'Open in the Mushaf');
-  String get noMistakes => _('مفيش أخطاء مسجّلة', 'No mistakes marked');
+  String get noMistakes => _('لا توجد أخطاء مسجّلة', 'No mistakes marked');
   String get noMistakesHint => _(
-    'وانت بتقرأ، اضغط ضغطة مطوّلة على الكلمة واختار "خطأ"',
+    'أثناء القراءة، اضغط مطوّلًا على الكلمة واختر "خطأ"',
     'While reading, press a word for long and choose "Mistake"',
   );
   String get allCorrected =>
-      _('ما شاء الله، كل الأخطاء اتصحّحت', 'All mistakes are corrected');
+      _('ما شاء الله، صُحّحت كل الأخطاء', 'All mistakes are corrected');
   String get noneCorrected =>
-      _('لسه مفيش أخطاء اتصحّحت', 'None are corrected yet');
+      _('لم تُصحَّح أي أخطاء بعد', 'None are corrected yet');
   String mistake(Mistake m) => [
     name(m.rule.nameAr, m.rule.nameEn),
     if (m.kind case final kind?) name(kind.nameAr, kind.nameEn),
@@ -463,54 +468,54 @@ class S {
   String get rangeStart => _('بداية النطاق', "The range's start");
   String get rangeEnd => _('نهاية النطاق', "The range's end");
   String get rangeInvalid => _(
-    'نهاية النطاق لازم تكون بعد بدايته',
+    'يجب أن تكون نهاية النطاق بعد بدايته',
     'The range has to end after it starts',
   );
   String get repetition => _('التكرار', 'Repetition');
   String get repeatRange => _('تكرار النطاق', 'Repeat the range');
   String get repeatRangeHint =>
-      _('من غير نطاق محدد بتتكرر السورة', 'Without a range, the surah repeats');
+      _('دون نطاق محدد تتكرر السورة', 'Without a range, the surah repeats');
   String get repeatAyah => _('تكرار كل آية', 'Repeat each ayah');
   String get repeatAyahHint =>
-      _('كل آية تتكرر قبل اللي بعدها', 'Each ayah, before the next');
+      _('تتكرر كل آية قبل الآية التي تليها', 'Each ayah, before the next');
   String get goOn => _('متابعة السور التالية', 'Go on to the next surahs');
   String get fewer => _('أقل', 'Fewer');
-  String get more => _('أكتر', 'More');
+  String get more => _('أكثر', 'More');
   String get offline => _(
-    'مفيش اتصال. شغّل الإنترنت، أو نزّل السورة قبلها',
+    'لا يوجد اتصال. اتصل بالإنترنت، أو حمّل السورة مسبقًا',
     'No connection. Connect, or download the surah first',
   );
   String unavailable(String place) =>
-      _('ملف $place مش متاح عند القارئ ده', 'This reciter has no $place');
+      _('ملف $place غير متاح لهذا القارئ', 'This reciter has no $place');
   String get noAudioForRiwaya => _(
-    'التلاوات متاحة دلوقتي لمصاحف حفص بس',
+    'التلاوات متاحة حاليًا لمصاحف حفص فقط',
     'For now the recitations are for the Hafs Mushafs only',
   );
   String get downloads => _('تحميل السور', 'Download surahs');
   String get download => _('تحميل', 'Download');
   String get downloaded => _('محمّلة', 'Downloaded');
   String get downloadFailed =>
-      _('التحميل ما كملش', 'The download did not finish');
+      _('لم يكتمل التحميل', 'The download did not finish');
   String deleteDownload(String surah) =>
-      _('حذف سورة $surah من الموبايل؟', 'Delete $surah from the phone?');
+      _('هل تريد حذف سورة $surah من الهاتف؟', 'Delete $surah from the phone?');
 
   // The app's settings.
   String get settings => _('الإعدادات', 'Settings');
   String get appearance => _('مظهر التطبيق', "The app's look");
-  String get asPhone => _('حسب الموبايل', 'As the phone');
+  String get asPhone => _('حسب الهاتف', 'As the phone');
   String get language => _('اللغة', 'Language');
   String get reading => _('القراءة', 'Reading');
   String get volumeKeys =>
       _('تقليب الصفحات بأزرار الصوت', 'Turn pages with the volume keys');
   String get keepAwake =>
-      _('الشاشة ما تطفيش وانت بتقرأ', 'Keep the screen on while reading');
+      _('إبقاء الشاشة مضاءة أثناء القراءة', 'Keep the screen on while reading');
   String get backup => _('نسخة احتياطية', 'Backup');
   String get export =>
       _('تصدير المرجعيات والأخطاء', 'Export the bookmarks and mistakes');
   String get import => _('استيراد نسخة', 'Import a backup');
   String imported(int n) => _('العناصر الجديدة: $n', 'New items: $n');
   String get importFailed => _(
-    'الملف ده مش نسخة احتياطية من التطبيق',
+    'هذا الملف ليس نسخة احتياطية من التطبيق',
     'This file is not a backup of the app',
   );
   String get about => _('عن التطبيق', 'About');
@@ -527,7 +532,7 @@ class S {
   );
   String get forAndroid => _('أندرويد', 'Android');
   String get forIphone => _('آيفون', 'iPhone');
-  String get linkFailed => _('اللينك ما فتحش', 'The link did not open');
+  String get linkFailed => _('تعذّر فتح الرابط', 'The link did not open');
 
   // The company, as quraniqraa.com says.
   String get aboutIqraa => _('عن إقراء', 'About Iqraa');
@@ -579,7 +584,7 @@ class S {
     MushafPart.pageHeader => _('الجزء والسورة', 'Page header'),
     MushafPart.selection => _('الآية المحددة', 'Selected ayah'),
     MushafPart.bookmark => _('الآية المحفوظة', 'Saved ayah'),
-    MushafPart.pageBorder => _('برواز الصفحة', 'Page border'),
+    MushafPart.pageBorder => _('إطار الصفحة', 'Page border'),
   };
 
   String kindOf(Reciter reciter) => [

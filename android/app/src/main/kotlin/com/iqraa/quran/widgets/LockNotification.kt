@@ -17,7 +17,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.iqraa.quran.MainActivity
 import com.iqraa.quran.R
 
-/** The ayah in a notification without a sound, for who keeps their wallpaper. */
+/** The ayah in a notification without a sound. The wallpaper stays as it is. */
 class LockNotification(private val context: Context) : LockNotice {
     private val manager = NotificationManagerCompat.from(context)
 

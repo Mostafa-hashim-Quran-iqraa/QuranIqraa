@@ -99,7 +99,7 @@ class HomeWidgetsTest {
     fun beforeTheMushafIsThereItAsksToOpenTheApp() {
         for (kind in WidgetKind.entries) {
             val view = shown(WidgetState(), kind, WidgetStyle.GREEN, Size(320, 140))
-            assertEquals("افتح التطبيق الأول", view.findViewById<TextView>(R.id.widget_title).text.toString())
+            assertEquals("افتح التطبيق أولًا", view.findViewById<TextView>(R.id.widget_title).text.toString())
         }
     }
 

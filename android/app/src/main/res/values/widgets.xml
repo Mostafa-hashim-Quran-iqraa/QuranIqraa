@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The names in the phone's own list of widgets. -->
 <resources>
-    <string name="widget_player">البلاير</string>
-    <string name="widget_player_about">شغّل التلاوة من الشاشة الرئيسية</string>
+    <string name="widget_player">المشغّل</string>
+    <string name="widget_player_about">تشغيل التلاوة من الشاشة الرئيسية</string>
     <string name="widget_ayah">آية</string>
-    <string name="widget_ayah_about">آية بتتغيّر لوحدها</string>
-    <string name="widget_reading">كمّل قراءتك</string>
-    <string name="widget_reading_about">ارجع لآخر صفحة قريتها</string>
+    <string name="widget_ayah_about">آية تتغيّر تلقائيًا</string>
+    <string name="widget_reading">تابع القراءة</string>
+    <string name="widget_reading_about">العودة إلى آخر صفحة قرأتها</string>
 </resources>

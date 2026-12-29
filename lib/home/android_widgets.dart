@@ -86,10 +86,8 @@ class AndroidWidgets implements PhoneWidgets {
     return LockStatus(
       on: json['on'] as bool,
       settings: LockSettings(
-        method: LockMethod.values.byName(settings['method'] as String),
-        background: LockBackground.values.byName(
-          settings['background'] as String,
-        ),
+        background: settings['background'] as String,
+        crop: LockCrop(zoom: part('zoom'), x: part('x'), y: part('y')),
         size: LockTextSize.values.byName(settings['size'] as String),
         frame: LockFrame(
           part('left'),
@@ -104,6 +102,8 @@ class AndroidWidgets implements PhoneWidgets {
       changedOutside: json['changedOutside'] as bool,
       aspect: (json['aspect'] as num).toDouble(),
       canTakeCurrent: json['canTakeCurrent'] as bool,
+      notice: json['notice'] as bool,
+      noticeForbidden: json['noticeForbidden'] as bool,
     );
   }
 
@@ -120,11 +120,8 @@ class AndroidWidgets implements PhoneWidgets {
   Future<void> removePhoto() => _channel.invokeMethod('removePhoto');
 
   @override
-  Future<Uint8List> lockBackground(LockBackground background) async =>
-      (await _channel.invokeMethod<Uint8List>(
-        'lockBackground',
-        background.name,
-      ))!;
+  Future<Uint8List> lockPhotoFile() async =>
+      (await _channel.invokeMethod<Uint8List>('lockPhoto'))!;
 
   @override
   Future<Uint8List> lockText(LockSettings settings, AyahRef ayah) async =>
@@ -158,6 +155,13 @@ class AndroidWidgets implements PhoneWidgets {
   );
 
   @override
+  Future<bool> showNotice() async =>
+      await _channel.invokeMethod<String>('showNotice') == LockResult.done.name;
+
+  @override
+  Future<void> hideNotice() => _channel.invokeMethod('hideNotice');
+
+  @override
   Future<bool> askNotifications() async =>
       (await _channel.invokeMethod<bool>('askNotifications'))!;
 
@@ -167,8 +171,10 @@ class AndroidWidgets implements PhoneWidgets {
 
   static Map<String, String> _lock(LockSettings settings, AyahRef ayah) => {
     'ref': '$ayah',
-    'method': settings.method.name,
-    'background': settings.background.name,
+    'background': settings.background,
+    'zoom': '${settings.crop.zoom}',
+    'x': '${settings.crop.x}',
+    'y': '${settings.crop.y}',
     'size': settings.size.name,
     'left': '${settings.frame.left}',
     'top': '${settings.frame.top}',

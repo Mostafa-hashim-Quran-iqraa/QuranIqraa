@@ -37,6 +37,9 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Quran text for the voice search (tanzil.net, quran-transcript)',
     ], await rootBundle.loadString('assets/voice/TEXT-LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Lock screen pictures (Wikimedia Commons)',
+    ], await rootBundle.loadString('assets/lock/CREDITS.txt'));
   });
   runApp(
     QuranApp(

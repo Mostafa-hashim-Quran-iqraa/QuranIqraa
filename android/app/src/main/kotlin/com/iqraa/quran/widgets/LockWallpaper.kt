@@ -6,10 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
 import android.net.Uri
@@ -20,6 +18,7 @@ import android.util.Size
 import android.view.Display
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.min
 
@@ -107,7 +106,7 @@ class LockDrawing(private val context: Context, language: String) {
 
     /** Null when the photo cannot be read. */
     fun whole(picture: LockPicture, size: Size): Bitmap? {
-        val bitmap = background(picture.settings.background, picture.photo, size) ?: return null
+        val bitmap = background(picture.settings, picture.photo, size) ?: return null
         val ayah = picture.ayah ?: return bitmap
         val frame = picture.settings.frame
         val text = text(picture.settings, ayah, size)
@@ -116,59 +115,40 @@ class LockDrawing(private val context: Context, language: String) {
         return bitmap
     }
 
-    fun background(background: LockBackground, photo: File?, size: Size): Bitmap? {
+    private fun background(settings: LockSettings, photo: File?, size: Size): Bitmap? {
+        val enough = settings.crop.zoom.coerceIn(1f, LockCrop.MOST)
+        val source = read(settings.background, photo, (size.width * enough).toInt(), (size.height * enough).toInt())
+            ?: return null
         val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val width = size.width.toFloat()
-        val height = size.height.toFloat()
-        fun fill(from: Long, to: Long, line: Int) {
-            val paint = Paint(Paint.DITHER_FLAG)
-            paint.shader = LinearGradient(width * 0.4f, 0f, width * 0.6f, height, from.toInt(), to.toInt(), Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, width, height, paint)
-            square(canvas, width, height, line)
+        val place = settings.crop.place(source.width, source.height, size.width, size.height)
+        val matrix = Matrix().apply {
+            setScale(place.scale, place.scale)
+            postTranslate(place.left, place.top)
         }
-        when (background) {
-            LockBackground.GREEN -> fill(0xFF0B6B50, 0xFF052A20, 0x52E5C988)
-            LockBackground.CREAM -> fill(0xFFFBF6E9, 0xFFEBDDBF, 0x3D0B6B50)
-            LockBackground.NIGHT -> fill(0xFF17243B, 0xFF060A14, 0x47E5C988)
-            LockBackground.PHOTO -> {
-                val source = photo?.let { read(it, size) } ?: return null
-                val scale = max(width / source.width, height / source.height)
-                val place = Matrix().apply {
-                    setScale(scale, scale)
-                    postTranslate((width - source.width * scale) / 2, (height - source.height * scale) / 2)
-                }
-                canvas.drawBitmap(source, place, Paint(Paint.FILTER_BITMAP_FLAG))
-                source.recycle()
-            }
-        }
+        Canvas(bitmap).drawBitmap(source, matrix, Paint(Paint.FILTER_BITMAP_FLAG))
+        source.recycle()
         return bitmap
     }
 
-    /** Around the ayah's first place, which is the page's "middle". */
-    private fun square(canvas: Canvas, width: Float, height: Float, color: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = width * 0.0035f
-            this.color = color
-        }
-        val half = width * 0.338f
-        val middle = height * MIDDLE
-        canvas.drawRect(width / 2 - half, middle - half, width / 2 + half, middle + half, paint)
+    /** All of the reader's photo, for the page to lay out: no side is longer than [longest]. */
+    fun photo(photo: File, longest: Int): Bitmap? {
+        val read = read(LockSettings.PHOTO, photo, 0, 0, longest) ?: return null
+        val part = longest.toFloat() / max(read.width, read.height)
+        if (part >= 1) return read
+        return Bitmap.createScaledBitmap(read, max(1, (read.width * part).toInt()), max(1, (read.height * part).toInt()), true)
+            .also { read.recycle() }
     }
 
     /** The ayah and its place in the frame, with nothing behind. */
     fun text(settings: LockSettings, ayah: AyahText, screen: Size): Bitmap {
         val width = (settings.frame.width * screen.width).toInt()
         val height = (settings.frame.height * screen.height).toInt()
-        val cream = settings.background == LockBackground.CREAM
-        val color = if (cream) 0xFF16201C.toInt() else Color.WHITE
         val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = labelFont(context)
             textSize = screen.width * 0.036f
             textAlign = Paint.Align.CENTER
-            this.color = color
-            if (!cream) setShadowLayer(textSize * 0.2f, 0f, textSize * 0.05f, Color.argb(166, 0, 0, 0))
+            color = Color.WHITE
+            setShadowLayer(textSize * 0.2f, 0f, textSize * 0.05f, Color.argb(166, 0, 0, 0))
         }
         val place = texts.ayahPlace(ayah.ar, ayah.en, ayah.ref)
         // A long English name in the narrowest frame.
@@ -177,7 +157,7 @@ class LockDrawing(private val context: Context, language: String) {
         if (length > room) label.textSize *= room / length
         val row = label.textSize * 1.9f
         val painted = AyahPainter(context).paint(
-            ayah.text, width, (height - row).toInt(), settings.size.part * screen.width, color, shadow = !cream,
+            ayah.text, width, (height - row).toInt(), settings.size.part * screen.width, Color.WHITE, shadow = true,
         )
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         Canvas(bitmap).apply {
@@ -189,18 +169,24 @@ class LockDrawing(private val context: Context, language: String) {
         return bitmap
     }
 
-    private fun read(file: File, size: Size): Bitmap? {
+    /** Null too when there is no such picture. It is read no larger than it must be to cover the size. */
+    private fun read(name: String, photo: File?, width: Int, height: Int, longest: Int = 0): Bitmap? {
+        fun open(): InputStream? = try {
+            if (name == LockSettings.PHOTO) photo?.inputStream() else context.assets.open("flutter_assets/assets/lock/$name.webp")
+        } catch (_: IOException) {
+            null
+        }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.path, bounds)
+        open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0) return null
         var sample = 1
-        while (bounds.outWidth / (sample * 2) >= size.width && bounds.outHeight / (sample * 2) >= size.height) sample *= 2
-        return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        while (bounds.outWidth / (sample * 2) >= width && bounds.outHeight / (sample * 2) >= height &&
+            max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= longest
+        ) sample *= 2
+        return open()?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
     }
 
     private companion object {
-        const val MIDDLE = 0.56f
-
         var label: Typeface? = null
 
         fun labelFont(context: Context): Typeface = label

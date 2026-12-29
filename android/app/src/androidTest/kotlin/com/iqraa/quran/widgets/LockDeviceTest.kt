@@ -90,7 +90,7 @@ class LockDeviceTest {
     @Test
     fun theNotificationIsSilentAndSeenOnTheLockScreen() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        assertEquals(LockResult.DONE, lock.apply(LockSettings(method = LockMethod.NOTIFICATION), long))
+        assertEquals(LockResult.DONE, lock.notify(long))
         val shown = (0..20).firstNotNullOfOrNull {
             Thread.sleep(100)
             manager.activeNotifications.firstOrNull { it.notification.channelId == LockNotification.CHANNEL }
@@ -100,7 +100,7 @@ class LockDeviceTest {
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, manager.getNotificationChannel(LockNotification.CHANNEL).importance)
         assertNull(manager.getNotificationChannel(LockNotification.CHANNEL).sound)
         assertFalse(manager.getNotificationChannel(LockNotification.CHANNEL).shouldVibrate())
-        lock.stop()
+        lock.hide()
         Thread.sleep(500)
         assertNull(manager.activeNotifications.firstOrNull { it.notification.channelId == LockNotification.CHANNEL })
     }
@@ -115,9 +115,9 @@ class LockDeviceTest {
         }
         val pictures = listOf(
             LockSettings() to first,
-            LockSettings(background = LockBackground.CREAM) to long,
-            LockSettings(background = LockBackground.NIGHT, size = AyahSize.LARGE) to first,
-            LockSettings(background = LockBackground.PHOTO, size = AyahSize.LARGEST) to first,
+            LockSettings() to long,
+            LockSettings(crop = LockCrop(zoom = 2f, x = 0.3f), size = AyahSize.LARGE) to first,
+            LockSettings(background = LockSettings.PHOTO, size = AyahSize.LARGEST) to first,
         ).map { (settings, ayah) -> LockDrawing(context, "ar").whole(LockPicture(settings, file, ayah), size)!! }
         val sheet = Bitmap.createBitmap(size.width * pictures.size, size.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)

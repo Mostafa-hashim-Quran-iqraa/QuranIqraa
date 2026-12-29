@@ -200,7 +200,7 @@ void main() {
     sdk.onMistake!(word);
     await tester.pumpAndSettle();
     expect(find.text('الميم الساكنة، الإخفاء الشفوي'), findsOneWidget);
-    await tester.tap(find.text('اسمع الآية'));
+    await tester.tap(find.text('استمع إلى الآية'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(audio.clip!.step.ayah, word.ayah);
     expect(audio.next!(audio.clip!), isNull);
@@ -215,8 +215,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('الأخطاء'));
     await tester.pumpAndSettle();
-    expect(find.text('ما شاء الله، كل الأخطاء اتصحّحت'), findsOneWidget);
-    await tester.tap(find.text('اتصحّحت (1)'));
+    expect(find.text('ما شاء الله، صُحّحت كل الأخطاء'), findsOneWidget);
+    await tester.tap(find.text('صُحّحت (1)'));
     await tester.pumpAndSettle();
     expect(find.text('الميم الساكنة، الإخفاء الشفوي'), findsOneWidget);
   });
@@ -250,7 +250,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     audio.fail(RecitationProblem.offline);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('مفيش اتصال'), findsOneWidget);
+    expect(find.textContaining('لا يوجد اتصال'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 1));
   });
 
@@ -366,7 +366,7 @@ void main() {
           await go(find.text(ar ? 'إعدادات المصحف' : 'Mushaf settings'));
           for (final tab
               in ar
-                  ? ['الألوان', 'الخط', 'البراويز']
+                  ? ['الألوان', 'الخط', 'الإطارات']
                   : ['Colours', 'Text', 'Frames']) {
             await go(find.text(tab));
           }
@@ -400,7 +400,7 @@ void main() {
     expect(find.text(S.voiceNoticeAr), findsOneWidget);
     await tester.tap(find.text('فهمت'));
     await tester.pumpAndSettle();
-    expect(find.text('محتاج تحميل لمرة واحدة'), findsOneWidget);
+    expect(find.text('يحتاج إلى التحميل مرة واحدة'), findsOneWidget);
     expect(ear.opened, 0);
   });
 
@@ -427,7 +427,7 @@ void main() {
       ..add(const VoiceListening())
       ..add(VoiceHeard(VoiceMatches([match(2, 1), match(3, 1)])));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('خلّصت'));
+    await tester.tap(find.text('انتهيت'));
     await tester.pump();
     expect(ear.finished, isTrue);
     ear.events.add(const VoiceHeard(VoiceMatches([]), last: true));
@@ -445,8 +445,8 @@ void main() {
     await speak(tester);
     ear.events.add(const VoiceFailed(VoiceProblem.notAllowed));
     await tester.pumpAndSettle();
-    expect(find.text('التطبيق محتاج إذن المايك'), findsOneWidget);
-    await tester.tap(find.text('اقرأ تاني'));
+    expect(find.text('يحتاج التطبيق إلى إذن الميكروفون'), findsOneWidget);
+    await tester.tap(find.text('اقرأ مرة أخرى'));
     await tester.pumpAndSettle();
     expect(ear.opened, 2);
   });
@@ -489,7 +489,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(sdk.mistakes, {'2:1:1', '2:2:1'});
-    expect(find.text('خطأين'), findsOneWidget);
+    expect(find.text('خطآن'), findsOneWidget);
 
     // One is read again, and right.
     ear.events.add(
@@ -505,7 +505,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(ear.open, isFalse);
     expect(sdk.reading, isNull);
-    expect(find.text('اتسجّل خطأ واحد في تاب الأخطاء'), findsOneWidget);
+    expect(find.text('سُجّل خطأ واحد في تبويب الأخطاء'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -536,7 +536,7 @@ void main() {
     expect(find.byTooltip('حذف'), findsNothing);
 
     // Another review, from that ayah.
-    await tester.tap(find.text('سمّعها تاني'));
+    await tester.tap(find.text('سمّعها مرة أخرى'));
     await tester.pumpAndSettle();
     expect(ear.followed.last, const AyahRef(2, 2));
     ear.events.add(const VoiceListening());
@@ -563,7 +563,7 @@ void main() {
     ear.events.add(heard(const AyahRef(2, 1)));
     await tester.pumpAndSettle();
     expect(sdk.hidden, isNot(contains('2:1:1')));
-    await tester.tap(find.text('اظهر كلمة'));
+    await tester.tap(find.text('إظهار كلمة'));
     await tester.pump();
     expect(sdk.hidden, isNot(contains('2:2:1')));
     expect(sdk.hidden, containsAll(['2:3:1', '2:4:1']));
@@ -614,7 +614,10 @@ void main() {
     await tester.pumpAndSettle();
     ear.events.add(const VoiceFailed(VoiceProblem.notAllowed));
     await tester.pumpAndSettle();
-    expect(find.textContaining('التطبيق محتاج إذن المايك'), findsOneWidget);
+    expect(
+      find.textContaining('يحتاج التطبيق إلى إذن الميكروفون'),
+      findsOneWidget,
+    );
     expect(find.byTooltip('مراجعة بالصوت'), findsOneWidget);
   });
 

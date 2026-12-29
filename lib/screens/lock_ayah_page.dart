@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/strings.dart';
 import '../app/theme.dart';
 import '../home/lock_cubit.dart';
+import '../home/lock_gallery.dart';
 import '../home/phone_widgets.dart';
 import '../home/widgets_cubit.dart';
 import '../widgets/controls.dart';
@@ -38,12 +38,9 @@ class _LockAyahPageState extends State<LockAyahPage> {
     final stop = await _cubit.stop();
     if (!mounted) return;
     final s = S.of(context);
-    final method = _cubit.state.settings.method;
     showMessage(
       context,
-      stop == null
-          ? s.lockApplied(LockResult.failed, method)
-          : s.lockStopped(stop),
+      stop == null ? s.lockApplied(LockResult.failed) : s.lockStopped(stop),
     );
   }
 
@@ -75,17 +72,51 @@ class _LockAyahPageState extends State<LockAyahPage> {
     if (message != null) showMessage(context, message);
   }
 
-  Future<void> _background(LockBackground background) async {
-    if (background == LockBackground.photo &&
-        !_cubit.state.backgrounds.containsKey(background)) {
+  Future<void> _photo() async {
+    if (_cubit.state.photo == null) {
       return _cubit.state.status!.canTakeCurrent ? _current() : _pick();
     }
-    _cubit.setBackground(background);
+    _cubit.setBackground(lockPhoto);
+  }
+
+  Future<void> _notice(bool on) async {
+    final done = await _cubit.setNotice(on);
+    if (!mounted) return;
+    if (on && !done) {
+      final s = S.of(context);
+      final open = await confirm(
+        context,
+        title: s.lockNotice,
+        hint: s.noticeRefused,
+        action: s.noticeSettings,
+      );
+      if (open) unawaited(_cubit.openNotificationSettings());
+      return;
+    }
+    unawaited(context.read<WidgetsCubit>().read());
+  }
+
+  Future<void> _unseen() async {
+    final s = S.of(context);
+    final open = await confirm(
+      context,
+      title: s.noticeUnseen,
+      hint: s.noticeHint,
+      action: s.noticeSettings,
+    );
+    if (open) unawaited(_cubit.openNotificationSettings());
+  }
+
+  static ImageProvider? _picture(LockEdit state) {
+    if (state.settings.background != lockPhoto) {
+      return AssetImage(galleryAsset(state.settings.background));
+    }
+    final photo = state.photo;
+    return photo == null ? null : MemoryImage(photo);
   }
 
   Future<void> _apply() async {
     final s = S.of(context);
-    final method = _cubit.state.settings.method;
     var result = await _cubit.apply();
     if (!mounted) return;
     if (result == LockResult.notOurs) {
@@ -101,7 +132,7 @@ class _LockAyahPageState extends State<LockAyahPage> {
       result = await _cubit.apply(agreed: true);
       if (!mounted) return;
     }
-    showMessage(context, s.lockApplied(result, method));
+    showMessage(context, s.lockApplied(result));
     unawaited(context.read<WidgetsCubit>().read());
   }
 
@@ -113,13 +144,10 @@ class _LockAyahPageState extends State<LockAyahPage> {
     final status = state.status;
     final settings = state.settings;
     final change = context.watch<WidgetsCubit>().state.settings?.change;
-    final onWallpaper = settings.method == LockMethod.wallpaper;
-    final fixedOnly = onWallpaper && (status?.fixedOnly ?? false);
+    final notice = status?.notice ?? false;
+    final fixedOnly = state.open && (status?.fixedOnly ?? false);
     final photoOnLock =
-        status != null &&
-        status.on &&
-        status.settings.method == LockMethod.wallpaper &&
-        status.settings.background == LockBackground.photo;
+        status != null && status.on && status.settings.background == lockPhoto;
     return Scaffold(
       appBar: AppBar(title: Text(s.lockAyah)),
       bottomNavigationBar: !state.open
@@ -141,35 +169,43 @@ class _LockAyahPageState extends State<LockAyahPage> {
                   RowsCard(
                     children: [
                       SettingRow.toggle(
-                        icon: Icons.lock_outline_rounded,
-                        title: s.lockAyah,
-                        hint: s.lockAyahHint,
+                        icon: Icons.wallpaper_rounded,
+                        title: s.lockWallpaper,
+                        hint: s.lockWallpaperHint,
                         value: state.open,
                         onChanged: (on) {
                           if (!state.busy) unawaited(_switch(on));
                         },
                       ),
+                      SettingRow.toggle(
+                        icon: Icons.notifications_none_rounded,
+                        title: s.lockNotice,
+                        hint: s.lockNoticeHint,
+                        value: notice,
+                        onChanged: (on) {
+                          if (!state.busy) unawaited(_notice(on));
+                        },
+                      ),
                     ],
                   ),
+                  if (notice)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: _unseen,
+                        child: Text(s.noticeUnseen),
+                      ),
+                    ),
                   if (status.changedOutside && !state.open) ...[
                     const SizedBox(height: 10),
+                    Text(s.lockWentOff, style: rubik(13.5, color: c.textSoft)),
+                  ],
+                  if (status.noticeForbidden && !notice) ...[
+                    const SizedBox(height: 10),
                     Text(
-                      s.lockWentOff(status.settings.method),
+                      s.noticeWentOff,
                       style: rubik(13.5, color: c.textSoft),
                     ),
-                  ],
-                  if (state.open) ...[
-                    const SizedBox(height: 12),
-                    Segments(
-                      values: LockMethod.values,
-                      selected: settings.method,
-                      label: s.lockMethodName,
-                      onSelected: _cubit.setMethod,
-                    ),
-                  ],
-                  if (state.open && !onWallpaper) ...[
-                    const SizedBox(height: 14),
-                    Text(s.noticeHint, style: rubik(13.5, color: c.textSoft)),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
@@ -178,20 +214,31 @@ class _LockAyahPageState extends State<LockAyahPage> {
                       ),
                     ),
                   ],
-                  if (state.open && onWallpaper) ...[
+                  if (state.open) ...[
                     SectionTitle(s.lockBackground),
-                    Row(
-                      children: [
-                        for (final background in LockBackground.values)
-                          Expanded(
-                            child: _Background(
-                              background: background,
-                              picture: state.backgrounds[background],
-                              selected: background == settings.background,
-                              onTap: () => _background(background),
-                            ),
+                    SizedBox(
+                      height: 142,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _Background(
+                            name: s.yourPhoto,
+                            picture: switch (state.photo) {
+                              final photo? => MemoryImage(photo),
+                              null => null,
+                            },
+                            selected: settings.background == lockPhoto,
+                            onTap: _photo,
                           ),
-                      ],
+                          for (final picture in lockGallery)
+                            _Background(
+                              name: s.galleryPicture(picture),
+                              picture: AssetImage(picture.asset),
+                              selected: settings.background == picture.id,
+                              onTap: () => _cubit.setBackground(picture.id),
+                            ),
+                        ],
+                      ),
                     ),
                     Wrap(
                       children: [
@@ -220,9 +267,10 @@ class _LockAyahPageState extends State<LockAyahPage> {
                         child: LockPreview(
                           aspect: status.aspect,
                           frame: settings.frame,
-                          background: state.backgrounds[settings.background],
+                          picture: _picture(state),
+                          crop: settings.crop,
+                          onCrop: _cubit.setCrop,
                           text: state.text,
-                          dark: settings.background == LockBackground.cream,
                           onDrag: _cubit.dragFrame,
                           onDragEnd: _cubit.setFrame,
                         ),
@@ -230,7 +278,7 @@ class _LockAyahPageState extends State<LockAyahPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      s.dragHint,
+                      '${s.cropHint}\n${s.dragHint}',
                       textAlign: TextAlign.center,
                       style: rubik(12.5, color: c.textSoft),
                     ),
@@ -260,15 +308,17 @@ class _LockAyahPageState extends State<LockAyahPage> {
                       onSelected: _cubit.setSize,
                     ),
                   ],
-                  if (state.open && change != null) ...[
+                  if ((state.open || notice) && change != null) ...[
                     SectionTitle(s.ayahChange),
                     IgnorePointer(
-                      ignoring: fixedOnly,
+                      ignoring: fixedOnly && !notice,
                       child: Opacity(
-                        opacity: fixedOnly ? 0.5 : 1,
+                        opacity: fixedOnly && !notice ? 0.5 : 1,
                         child: Segments(
                           values: AyahChange.values,
-                          selected: fixedOnly ? AyahChange.fixed : change,
+                          selected: fixedOnly && !notice
+                              ? AyahChange.fixed
+                              : change,
                           label: s.ayahChangeName,
                           onSelected: context.read<WidgetsCubit>().setChange,
                         ),
@@ -298,14 +348,16 @@ class _LockAyahPageState extends State<LockAyahPage> {
 
 class _Background extends StatelessWidget {
   const _Background({
-    required this.background,
+    required this.name,
     required this.picture,
     required this.selected,
     required this.onTap,
   });
 
-  final LockBackground background;
-  final Uint8List? picture;
+  final String name;
+
+  /// Null before there is one.
+  final ImageProvider? picture;
   final bool selected;
   final VoidCallback onTap;
 
@@ -320,53 +372,59 @@ class _Background extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Column(
-            children: [
-              Container(
-                height: 104,
-                width: double.infinity,
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: selected ? c.primary : c.line,
-                    width: selected ? 2.5 : 1,
+          child: SizedBox(
+            width: 76,
+            child: Column(
+              children: [
+                Container(
+                  height: 106,
+                  width: double.infinity,
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: selected ? c.primary : c.line,
+                      width: selected ? 2.5 : 1,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ColoredBox(
+                      color: c.field,
+                      child: switch (picture) {
+                        final picture? => Image(
+                          image: ResizeImage(
+                            picture,
+                            width: 420,
+                            height: 420,
+                            policy: ResizeImagePolicy.fit,
+                          ),
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                          excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const SizedBox(),
+                        ),
+                        null => Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: c.textSoft,
+                        ),
+                      },
+                    ),
                   ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ColoredBox(
-                    color: c.field,
-                    child: switch (picture) {
-                      final picture? => Image.memory(
-                        picture,
-                        fit: BoxFit.cover,
-                        cacheWidth: 240,
-                        gaplessPlayback: true,
-                        excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) => const SizedBox(),
-                      ),
-                      null => Icon(
-                        background == LockBackground.photo
-                            ? Icons.add_photo_alternate_outlined
-                            : null,
-                        color: c.textSoft,
-                      ),
-                    },
+                const SizedBox(height: 6),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: TextScaler.noScaling,
+                  style: rubik(
+                    12.5,
+                    weight: selected ? 600 : 400,
+                    color: selected ? c.primary : c.textSoft,
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                S.of(context).lockBackgroundName(background),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: rubik(
-                  13,
-                  weight: selected ? 600 : 400,
-                  color: selected ? c.primary : c.textSoft,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

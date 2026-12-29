@@ -41,6 +41,7 @@ data class WidgetState(
     /** Since the list began again, the newest last. */
     val shown: List<String> = emptyList(),
     val lock: LockState = LockState(),
+    val notice: NoticeState = NoticeState(),
 ) {
     fun style(kind: WidgetKind): WidgetStyle = styles[kind] ?: WidgetStyle.GREEN
 
@@ -63,6 +64,7 @@ data class WidgetState(
         .put("widgetAyah", widgetAyah)
         .put("shown", JSONArray(shown))
         .put("lock", lock.toJson())
+        .put("notice", notice.toJson())
 
     companion object {
         /** What cannot be read is as it was in the beginning. */
@@ -84,6 +86,7 @@ data class WidgetState(
                 List(list.length()) { list.optString(it) }
             } ?: emptyList(),
             lock = LockState.read(json.optJSONObject("lock")),
+            notice = NoticeState.read(json.optJSONObject("notice"), json.optJSONObject("lock")),
         )
 
         /** What the app sends, over [before]. In a riwaya numbered otherwise the ayah that was recited stays. */

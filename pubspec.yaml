@@ -47,6 +47,8 @@ flutter:
     - assets/fonts/OFL.txt
     # The Quran's sounds, for the voice search: README.md says how it is made.
     - assets/voice/
+    # Pictures for the lock screen: CREDITS.txt there says whose each is.
+    - assets/lock/
   fonts:
     - family: Rubik
       fonts:

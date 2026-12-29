@@ -57,7 +57,7 @@ class AyahWork(context: Context, parameters: WorkerParameters) : Worker(context,
         private fun plan(context: Context, state: WidgetState, policy: ExistingWorkPolicy) {
             val work = WorkManager.getInstance(context)
             val at = state.nextAt
-            if (at == null || !(HomeWidgets.any(context, WidgetKind.AYAH) || state.lock.on)) {
+            if (at == null || !(HomeWidgets.any(context, WidgetKind.AYAH) || state.lock.on || state.notice.on)) {
                 if (policy == ExistingWorkPolicy.REPLACE) work.cancelUniqueWork(NAME)
                 return
             }

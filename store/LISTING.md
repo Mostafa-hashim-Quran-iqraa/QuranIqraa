@@ -19,12 +19,12 @@
 ### الوصف الكامل
 
 ```text
-مصحف إقراء تطبيق للقراءة والاستماع ومراجعة الحفظ، بواجهة عربية هادئة ومن غير إعلانات ولا تسجيل دخول.
+مصحف إقراء تطبيق للقراءة والاستماع ومراجعة الحفظ، بواجهة عربية هادئة ودون إعلانات ولا تسجيل دخول.
 
 القراءة
 • المصحف كاملًا بست روايات: حفص وشعبة عن عاصم، وورش وقالون عن نافع، والدوري والسوسي عن أبي عمرو
 • مصحف التجويد بالألوان برواية حفص
-• براويز متعددة لأسماء السور وللصفحة
+• إطارات متعددة لأسماء السور وللصفحة
 • ألوان جاهزة للنهار والليل، مع إمكانية تخصيص لون الصفحة والخط
 • التنقل بالسورة أو الجزء أو رقم الصفحة، والعودة إلى آخر موضع قرأته
 
@@ -46,8 +46,8 @@
 • تصدير نسخة احتياطية من المرجعيات والأخطاء واستيرادها
 
 الشاشة الرئيسية وشاشة القفل
-• ويدجيت للتلاوة، وويدجيت لآية تتجدد، وويدجيت للعودة إلى موضع قراءتك، بثلاثة أشكال
-• آية على خلفية شاشة القفل، على صورتك أو على خلفيات إقراء، أو في إشعار صامت
+• أداة للتلاوة، وأداة لآية تتجدد، وأداة للعودة إلى موضع قراءتك، بثلاثة أشكال
+• آية على خلفية شاشة القفل، على صورتك أو على صور للكعبة والمساجد، وفي إشعار صامت
 
 خصوصيتك
 يعمل التعرّف على التلاوة على هاتفك بعد تحميل ملفه مرة واحدة (121 ميجابايت)، ولا يُسجَّل صوتك ولا يُرسَل إلى أي جهة.
@@ -60,7 +60,7 @@
 ### الجديد في هذا الإصدار
 
 ```text
-ويدجيتس للشاشة الرئيسية: التشغيل والآية والقراءة. وآية على شاشة القفل، على الخلفية أو في إشعار صامت. وخط أوضح للآيات في البحث والعلامات.
+الإشعارات لم تعد توقف التلاوة، والمشغّل يبقى في الإشعارات بعد الإيقاف المؤقت. والآية على خلفية القفل وفي الإشعار الصامت معًا. وصور للكعبة والمساجد لشاشة القفل، مع تحريك الصورة وتكبيرها. ولغة التطبيق عربية فصحى.
 ```
 
 ### النص البديل للصور
@@ -122,7 +122,7 @@ Search and order
 
 Home screen and lock screen
 • Widgets for the recitation, for an ayah that changes, and for going back to your page, in three styles
-• An ayah on the lock screen's wallpaper, over your own photo or one of ours, or in a silent notification
+• An ayah on the lock screen's wallpaper, over your own photo or one of the Kaaba and mosques, and in a silent notification
 
 Your privacy
 Recitation is understood on your phone, after one download of 121 MB. Your voice is not recorded and is not sent to anyone.
@@ -135,7 +135,7 @@ The app needs the internet to download the Mushaf's files when it is first opene
 ### What's new
 
 ```text
-Home screen widgets: the player, an ayah, and your reading. An ayah on the lock screen, on the wallpaper or in a silent notification. A clearer font for ayahs in search and bookmarks.
+Notifications no longer stop the recitation, and the paused player stays in your notifications. The ayah can be on the lock wallpaper and in the silent notification together. Pictures of the Kaaba and mosques for the lock screen, and any picture can be moved and zoomed.
 ```
 
 ### Alt text
