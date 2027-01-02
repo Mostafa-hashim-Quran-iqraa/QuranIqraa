@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../library/adhkar.dart';
 import '../mushaf/mushaf_index.dart';
 import 'phone_widgets.dart';
 
@@ -166,6 +167,23 @@ class AndroidWidgets implements PhoneWidgets {
       (await _channel.invokeMethod<bool>('askNotifications'))!;
 
   @override
+  Future<AdhkarReminders> adhkarReminders() async {
+    final answer = await _channel.invokeMethod<String>('adhkar');
+    final json = jsonDecode(answer!) as Map<String, dynamic>;
+    return AdhkarReminders(
+      times: {
+        for (final part in DayPart.values)
+          if (json[part.name] case final int minutes) part: minutes,
+      },
+      allowed: json['allowed'] as bool,
+    );
+  }
+
+  @override
+  Future<void> setAdhkarReminder(DayPart part, int? minutes) => _channel
+      .invokeMethod('setAdhkar', {'part': part.name, 'minutes': minutes});
+
+  @override
   Future<void> openNotificationSettings() =>
       _channel.invokeMethod('notificationSettings');
 
@@ -196,6 +214,7 @@ class AndroidWidgets implements PhoneWidgets {
   /// Another app could have sent it, so nothing of it is taken as it is.
   static WidgetPlace? _place(Object? arguments) => switch (arguments) {
     {'kind': 'search'} => const OpenSearch(),
+    {'kind': 'adhkar'} => const OpenAdhkar(),
     {'kind': 'page', 'page': final int page} when page >= 1 && page <= 604 =>
       OpenPage(page),
     {'kind': 'ayah', 'ref': final ref} => switch (AyahRef.parse(ref)) {

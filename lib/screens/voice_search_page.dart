@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/strings.dart';
 import '../app/theme.dart';
 import '../audio/recitation_cubit.dart';
+import '../library/stories.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_search.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
@@ -14,6 +15,7 @@ import '../voice/voice_ear.dart';
 import '../voice/voice_model_cubit.dart';
 import '../widgets/keep_awake.dart';
 import '../widgets/status_views.dart';
+import '../widgets/story_body.dart';
 import 'search_page.dart';
 
 /// Recite, and it closes with the [SearchHit] of the place: by itself when
@@ -42,21 +44,92 @@ class VoiceSearchPage extends StatelessWidget {
   }
 }
 
-/// The notice and the download, and then what needs them.
-class VoiceSetup extends StatelessWidget {
+/// The notice and the download, and then what needs them. After a download
+/// the reader says when, as they may be in the middle of its story.
+class VoiceSetup extends StatefulWidget {
   const VoiceSetup({required this.builder, super.key});
 
   final Widget Function(VoiceModelFiles files) builder;
 
   @override
+  State<VoiceSetup> createState() => _VoiceSetupState();
+}
+
+class _VoiceSetupState extends State<VoiceSetup> {
+  late bool _waited =
+      context.read<VoiceModelCubit>().state.status is VoiceModelDownloading;
+
+  void _start() {
+    StoryTurn(context.read()).next();
+    setState(() => _waited = false);
+  }
+
+  @override
   Widget build(BuildContext context) =>
-      BlocBuilder<VoiceModelCubit, VoiceModelState>(
+      BlocConsumer<VoiceModelCubit, VoiceModelState>(
+        listenWhen: (_, model) => model.status is! VoiceModelReady,
+        listener: (_, model) =>
+            setState(() => _waited = model.status is VoiceModelDownloading),
         builder: (context, model) => switch (model.status) {
           _ when !model.noticeSeen => const _FirstNotice(),
-          VoiceModelReady(:final files) => builder(files),
-          final status => _Download(status),
+          VoiceModelReady(:final files) when !_waited => widget.builder(files),
+          VoiceModelReady() => _Waiting(progress: 1, onStart: _start),
+          VoiceModelDownloading(:final progress) => _Waiting(
+            progress: progress,
+          ),
+          VoiceModelMissing(:final failed) => _Download(failed: failed),
         },
       );
+}
+
+/// A story, over how far the download is.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.progress, this.onStart});
+
+  final double progress;
+
+  /// Null until the files are here.
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = context.palette;
+    return KeepAwake(
+      on: onStart == null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Expanded(child: StoryCard()),
+            const SizedBox(height: 16),
+            LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              onStart == null
+                  ? '${s.voiceDownloading} · ${(progress * 100).floor()}%'
+                  : s.downloadDone,
+              textAlign: TextAlign.center,
+              style: rubik(15, weight: 500, color: c.text),
+            ),
+            const SizedBox(height: 12),
+            if (onStart case final start?)
+              FilledButton(onPressed: start, child: Text(s.start))
+            else
+              OutlinedButton(
+                onPressed: context.read<VoiceModelCubit>().cancel,
+                child: Text(s.cancel),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Gets the voice model ready for the review, and closes with its files.
@@ -135,9 +208,9 @@ class _FirstNotice extends StatelessWidget {
 }
 
 class _Download extends StatelessWidget {
-  const _Download(this.status);
+  const _Download({required this.failed});
 
-  final VoiceModelStatus status;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
@@ -145,48 +218,27 @@ class _Download extends StatelessWidget {
     final c = context.palette;
     final cubit = context.read<VoiceModelCubit>();
     final megabytes = (cubit.bytes / 1000000).round();
-    final status = this.status;
-    final progress = status is VoiceModelDownloading ? status.progress : null;
-    final failed = status is VoiceModelMissing && status.failed;
-    return KeepAwake(
-      on: progress != null,
-      child: _Panel(
-        icon: Icons.download_rounded,
-        action: progress != null
-            ? OutlinedButton(onPressed: cubit.cancel, child: Text(s.cancel))
-            : FilledButton(
-                onPressed: cubit.download,
-                child: Text(failed ? s.retry : s.download),
-              ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              progress == null ? s.voiceDownload : s.voiceDownloading,
-              textAlign: TextAlign.center,
-              style: rubik(18, weight: 600, color: c.text),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              failed ? s.voiceDownloadFailed : s.voiceDownloadHint(megabytes),
-              textAlign: TextAlign.center,
-              style: rubik(14, color: failed ? c.danger : c.textSoft),
-            ),
-            if (progress != null) ...[
-              const SizedBox(height: 24),
-              LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${(progress * 100).floor()}%',
-                style: rubik(14, weight: 500, color: c.textSoft),
-              ),
-            ],
-          ],
-        ),
+    return _Panel(
+      icon: Icons.download_rounded,
+      action: FilledButton(
+        onPressed: cubit.download,
+        child: Text(failed ? s.retry : s.download),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            s.voiceDownload,
+            textAlign: TextAlign.center,
+            style: rubik(18, weight: 600, color: c.text),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            failed ? s.voiceDownloadFailed : s.voiceDownloadHint(megabytes),
+            textAlign: TextAlign.center,
+            style: rubik(14, color: failed ? c.danger : c.textSoft),
+          ),
+        ],
       ),
     );
   }

@@ -1,0 +1,2588 @@
+[
+ {
+  "id": "noon",
+  "ar": "النون الساكنة والتنوين",
+  "en": "Noon sakinah and tanween",
+  "rules": [
+   {
+    "id": "izhar",
+    "ar": "الإظهار الحلقي",
+    "en": "Izhar halqi",
+    "letters": "ء ه ع ح غ خ",
+    "textAr": [
+     "إذا جاء بعد النون الساكنة أو التنوين حرف من حروف الحلق الستة، تُنطق النون واضحة من مخرجها دون غنة زائدة.",
+     "سبب الإظهار بُعد مخرج النون، وهو طرف اللسان، عن مخرج حروف الحلق. ويكون في كلمة واحدة أو في كلمتين."
+    ],
+    "textEn": [
+     "When one of the six throat letters follows a noon sakinah or tanween, the noon is said clearly from its own place, without added ghunnah.",
+     "The reason is the distance between the tip of the tongue and the throat. It happens within one word or between two."
+    ],
+    "examples": [
+     {
+      "ayah": "112:4",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "وَلَمۡ يَكُن لَّهُۥ",
+      "words": "كُفُوًا أَحَدُۢ",
+      "after": "",
+      "ar": "تنوين بعده همزة",
+      "en": "Tanween before a hamzah"
+     },
+     {
+      "ayah": "97:5",
+      "surahAr": "القدر",
+      "surahEn": "Al-Qadr",
+      "before": "",
+      "words": "سَلَٰمٌ هِيَ",
+      "after": "حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ",
+      "ar": "تنوين بعده هاء",
+      "en": "Tanween before ha"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ",
+      "words": "أَنۡعَمۡتَ",
+      "after": "عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ",
+      "ar": "نون ساكنة بعدها عين",
+      "en": "Noon before ayn"
+     },
+     {
+      "ayah": "108:2",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "فَصَلِّ لِرَبِّكَ",
+      "words": "وَٱنۡحَرۡ",
+      "after": "",
+      "ar": "نون ساكنة بعدها حاء",
+      "en": "Noon before hha"
+     },
+     {
+      "ayah": "95:6",
+      "surahAr": "التين",
+      "surahEn": "At-Tin",
+      "before": "إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّـٰلِحَٰتِ فَلَهُمۡ",
+      "words": "أَجۡرٌ غَيۡرُ",
+      "after": "مَمۡنُونٖ",
+      "ar": "تنوين بعده غين",
+      "en": "Tanween before ghayn"
+     },
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعٖ وَءَامَنَهُم",
+      "words": "مِّنۡ خَوۡفِۭ",
+      "after": "",
+      "ar": "نون ساكنة بعدها خاء",
+      "en": "Noon before kha"
+     }
+    ]
+   },
+   {
+    "id": "idgham_ghunnah",
+    "ar": "الإدغام بغنة",
+    "en": "Idgham with ghunnah",
+    "letters": "ي ن م و",
+    "textAr": [
+     "إذا جاء بعد النون الساكنة أو التنوين حرف من حروف كلمة «ينمو» في أول الكلمة التالية، تدخل النون في ذلك الحرف فيصيران حرفًا واحدًا مشددًا، مع غنة بمقدار حركتين.",
+     "لا يكون الإدغام إلا في كلمتين. فإن اجتمعا في كلمة واحدة وجب الإظهار، وذلك في أربع كلمات: الدنيا، وبنيان، وقنوان، وصنوان. ويُستثنى لحفص ﴿يس والقرآن﴾ و﴿ن والقلم﴾، فتُظهر النون فيهما عند الوصل."
+    ],
+    "textEn": [
+     "When ya, noon, meem or waw begins the word after a noon sakinah or tanween, the noon merges into it. They become one doubled letter with a ghunnah of two counts.",
+     "It only happens between two words. Inside one word the noon stays clear, in four words: dunya, bunyan, qinwan and sinwan. Hafs also keeps the noon clear when joining \"Ya-Sin wal-Qur'an\" and \"Nun wal-qalam\"."
+    ],
+    "examples": [
+     {
+      "ayah": "99:7",
+      "surahAr": "الزلزلة",
+      "surahEn": "Az-Zalzala",
+      "before": "",
+      "words": "فَمَن يَعۡمَلۡ",
+      "after": "مِثۡقَالَ ذَرَّةٍ خَيۡرٗا يَرَهُۥ",
+      "ar": "النون في الياء",
+      "en": "Noon into ya"
+     },
+     {
+      "ayah": "88:8",
+      "surahAr": "الغاشية",
+      "surahEn": "Al-Ghaashiya",
+      "before": "وُجُوهٞ",
+      "words": "يَوۡمَئِذٖ نَّاعِمَةٞ",
+      "after": "",
+      "ar": "التنوين في النون",
+      "en": "Tanween into noon"
+     },
+     {
+      "ayah": "111:5",
+      "surahAr": "المسد",
+      "surahEn": "Al-Masad",
+      "before": "فِي جِيدِهَا",
+      "words": "حَبۡلٞ مِّن",
+      "after": "مَّسَدِۭ",
+      "ar": "التنوين في الميم",
+      "en": "Tanween into meem"
+     },
+     {
+      "ayah": "90:3",
+      "surahAr": "البلد",
+      "surahEn": "Al-Balad",
+      "before": "",
+      "words": "وَوَالِدٖ وَمَا",
+      "after": "وَلَدَ",
+      "ar": "التنوين في الواو",
+      "en": "Tanween into waw"
+     }
+    ]
+   },
+   {
+    "id": "idgham",
+    "ar": "الإدغام بغير غنة",
+    "en": "Idgham without ghunnah",
+    "letters": "ل ر",
+    "textAr": [
+     "إذا جاء بعد النون الساكنة أو التنوين لام أو راء في أول الكلمة التالية، تدخل النون في الحرف كاملة، فيُنطق مشددًا دون غنة.",
+     "يُستثنى موضع ﴿من راق﴾ في سورة القيامة، ففيه سكت لحفص يمنع الإدغام."
+    ],
+    "textEn": [
+     "When lam or ra begins the word after a noon sakinah or tanween, the noon disappears into it completely. The letter is doubled and there is no ghunnah.",
+     "The exception is \"man raq\" in Al-Qiyamah, where Hafs has a short silent pause that prevents the merging."
+    ],
+    "examples": [
+     {
+      "ayah": "112:4",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "وَلَمۡ",
+      "words": "يَكُن لَّهُۥ",
+      "after": "كُفُوًا أَحَدُۢ",
+      "ar": "النون في اللام",
+      "en": "Noon into lam"
+     },
+     {
+      "ayah": "104:1",
+      "surahAr": "الهمزة",
+      "surahEn": "Al-Humaza",
+      "before": "وَيۡلٞ لِّكُلِّ",
+      "words": "هُمَزَةٖ لُّمَزَةٍ",
+      "after": "",
+      "ar": "التنوين في اللام",
+      "en": "Tanween into lam"
+     },
+     {
+      "ayah": "101:7",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "فَهُوَ فِي",
+      "words": "عِيشَةٖ رَّاضِيَةٖ",
+      "after": "",
+      "ar": "التنوين في الراء",
+      "en": "Tanween into ra"
+     }
+    ]
+   },
+   {
+    "id": "iqlab",
+    "ar": "الإقلاب",
+    "en": "Iqlab",
+    "letters": "ب",
+    "textAr": [
+     "إذا جاءت الباء بعد النون الساكنة أو التنوين، تُقلب النون ميمًا مخفاة عند الباء، مع غنة بمقدار حركتين.",
+     "علامته في المصحف ميم صغيرة فوق النون أو مكان الحركة الثانية من التنوين. ويكون في كلمة أو في كلمتين."
+    ],
+    "textEn": [
+     "When ba follows a noon sakinah or tanween, the noon turns into a hidden meem before the ba, with a ghunnah of two counts.",
+     "The Mushaf marks it with a small meem above the noon, or in place of the tanween's second vowel. It happens in one word or between two."
+    ],
+    "examples": [
+     {
+      "ayah": "104:4",
+      "surahAr": "الهمزة",
+      "surahEn": "Al-Humaza",
+      "before": "كَلَّاۖ",
+      "words": "لَيُنۢبَذَنَّ",
+      "after": "فِي ٱلۡحُطَمَةِ",
+      "ar": "نون بعدها باء في كلمة",
+      "en": "Noon before ba in one word"
+     },
+     {
+      "ayah": "96:15",
+      "surahAr": "العلق",
+      "surahEn": "Al-Alaq",
+      "before": "كَلَّا لَئِن لَّمۡ يَنتَهِ",
+      "words": "لَنَسۡفَعَۢا بِٱلنَّاصِيَةِ",
+      "after": "",
+      "ar": "نون توكيد خفيفة تُكتب كالتنوين، بعدها باء",
+      "en": "A light noon of emphasis, written like tanween, before ba"
+     },
+     {
+      "ayah": "80:16",
+      "surahAr": "عبس",
+      "surahEn": "Abasa",
+      "before": "",
+      "words": "كِرَامِۭ بَرَرَةٖ",
+      "after": "",
+      "ar": "تنوين بعده باء",
+      "en": "Tanween before ba"
+     }
+    ]
+   },
+   {
+    "id": "ikhfa",
+    "ar": "الإخفاء الحقيقي",
+    "en": "Ikhfa haqiqi",
+    "letters": "ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ",
+    "textAr": [
+     "إذا جاء بعد النون الساكنة أو التنوين حرف من الحروف الخمسة عشر الباقية، تُنطق النون بين الإظهار والإدغام دون تشديد، مع غنة بمقدار حركتين.",
+     "لا يلتصق طرف اللسان بمخرج النون، بل يتهيأ الفم لمخرج الحرف التالي. وتتبع الغنة ما بعدها، فتُفخَّم قبل حروف الاستعلاء وتُرقَّق قبل غيرها."
+    ],
+    "textEn": [
+     "Before any of the other fifteen letters the noon is said between clear and merged, without doubling, with a ghunnah of two counts.",
+     "The tip of the tongue does not press on the noon's place, and the mouth gets ready for the next letter. The ghunnah is heavy before heavy letters and light before light ones."
+    ],
+    "examples": [
+     {
+      "ayah": "94:7",
+      "surahAr": "الشرح",
+      "surahEn": "Ash-Sharh",
+      "before": "فَإِذَا فَرَغۡتَ",
+      "words": "فَٱنصَبۡ",
+      "after": "",
+      "ar": "قبل الصاد، والغنة مفخمة",
+      "en": "Before sad, with a heavy ghunnah"
+     },
+     {
+      "ayah": "101:6",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "فَأَمَّا",
+      "words": "مَن ثَقُلَتۡ",
+      "after": "مَوَٰزِينُهُۥ",
+      "ar": "قبل الثاء",
+      "en": "Before tha"
+     },
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ أَطۡعَمَهُم",
+      "words": "مِّن جُوعٖ",
+      "after": "وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
+      "ar": "قبل الجيم",
+      "en": "Before jeem"
+     },
+     {
+      "ayah": "113:2",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "",
+      "words": "مِن شَرِّ",
+      "after": "مَا خَلَقَ",
+      "ar": "قبل الشين",
+      "en": "Before sheen"
+     },
+     {
+      "ayah": "105:4",
+      "surahAr": "الفيل",
+      "surahEn": "Al-Fil",
+      "before": "تَرۡمِيهِم بِحِجَارَةٖ",
+      "words": "مِّن سِجِّيلٖ",
+      "after": "",
+      "ar": "قبل السين",
+      "en": "Before seen"
+     },
+     {
+      "ayah": "78:34",
+      "surahAr": "النبأ",
+      "surahEn": "An-Naba",
+      "before": "",
+      "words": "وَكَأۡسٗا دِهَاقٗا",
+      "after": "",
+      "ar": "تنوين قبل الدال",
+      "en": "Tanween before dal"
+     },
+     {
+      "ayah": "82:1",
+      "surahAr": "الانفطار",
+      "surahEn": "Al-Infitaar",
+      "before": "إِذَا ٱلسَّمَآءُ",
+      "words": "ٱنفَطَرَتۡ",
+      "after": "",
+      "ar": "قبل الفاء",
+      "en": "Before fa"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "meem",
+  "ar": "الميم الساكنة",
+  "en": "Meem sakinah",
+  "rules": [
+   {
+    "id": "ikhfa",
+    "ar": "الإخفاء الشفوي",
+    "en": "Ikhfa shafawi",
+    "letters": "ب",
+    "textAr": [
+     "إذا جاءت الباء بعد الميم الساكنة، تُخفى الميم عندها مع غنة بمقدار حركتين.",
+     "تنطبق الشفتان برفق دون ضغط عليهما. وسُمي شفويًا لأن الميم تخرج من الشفتين."
+    ],
+    "textEn": [
+     "When ba follows a meem sakinah, the meem is hidden before it with a ghunnah of two counts.",
+     "The lips close gently, without pressing. It is called \"of the lips\" because meem comes from them."
+    ],
+    "examples": [
+     {
+      "ayah": "105:4",
+      "surahAr": "الفيل",
+      "surahEn": "Al-Fil",
+      "before": "",
+      "words": "تَرۡمِيهِم بِحِجَارَةٖ",
+      "after": "مِّن سِجِّيلٖ",
+      "ar": "ميم ساكنة بعدها باء",
+      "en": "Meem before ba"
+     },
+     {
+      "ayah": "88:22",
+      "surahAr": "الغاشية",
+      "surahEn": "Al-Ghaashiya",
+      "before": "لَّسۡتَ",
+      "words": "عَلَيۡهِم بِمُصَيۡطِرٍ",
+      "after": "",
+      "ar": "ميم ساكنة بعدها باء",
+      "en": "Meem before ba"
+     },
+     {
+      "ayah": "100:11",
+      "surahAr": "العاديات",
+      "surahEn": "Al-Aadiyaat",
+      "before": "إِنَّ",
+      "words": "رَبَّهُم بِهِمۡ",
+      "after": "يَوۡمَئِذٖ لَّخَبِيرُۢ",
+      "ar": "ميم ساكنة بعدها باء",
+      "en": "Meem before ba"
+     }
+    ]
+   },
+   {
+    "id": "idgham",
+    "ar": "إدغام المثلين الصغير",
+    "en": "Idgham mithlayn",
+    "letters": "م",
+    "textAr": [
+     "إذا جاءت ميم متحركة بعد الميم الساكنة، تُدغمان في ميم واحدة مشددة، مع غنة بمقدار حركتين."
+    ],
+    "textEn": [
+     "When a voweled meem follows a meem sakinah, the two become one doubled meem with a ghunnah of two counts."
+    ],
+    "examples": [
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ",
+      "words": "أَطۡعَمَهُم مِّن",
+      "after": "جُوعٖ وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
+      "ar": "ميم في ميم",
+      "en": "Meem into meem"
+     },
+     {
+      "ayah": "104:8",
+      "surahAr": "الهمزة",
+      "surahEn": "Al-Humaza",
+      "before": "إِنَّهَا",
+      "words": "عَلَيۡهِم مُّؤۡصَدَةٞ",
+      "after": "",
+      "ar": "ميم في ميم",
+      "en": "Meem into meem"
+     },
+     {
+      "ayah": "83:4",
+      "surahAr": "المطففين",
+      "surahEn": "Al-Mutaffifin",
+      "before": "أَلَا يَظُنُّ أُوْلَـٰٓئِكَ",
+      "words": "أَنَّهُم مَّبۡعُوثُونَ",
+      "after": "",
+      "ar": "ميم في ميم",
+      "en": "Meem into meem"
+     }
+    ]
+   },
+   {
+    "id": "izhar",
+    "ar": "الإظهار الشفوي",
+    "en": "Izhar shafawi",
+    "letters": "كل الحروف إلا الباء والميم",
+    "textAr": [
+     "إذا جاء بعد الميم الساكنة أي حرف غير الباء والميم، تُنطق الميم واضحة دون غنة زائدة.",
+     "يُعتنى بإظهارها خاصة قبل الواو والفاء، لقرب مخرجهما من مخرج الميم، حتى لا تُخفى."
+    ],
+    "textEn": [
+     "Before every letter other than ba and meem, the meem is said clearly without added ghunnah.",
+     "Take most care before waw and fa. They come from near the meem's place, so it is easily hidden by mistake."
+    ],
+    "examples": [
+     {
+      "ayah": "105:1",
+      "surahAr": "الفيل",
+      "surahEn": "Al-Fil",
+      "before": "",
+      "words": "أَلَمۡ تَرَ",
+      "after": "كَيۡفَ فَعَلَ رَبُّكَ بِأَصۡحَٰبِ ٱلۡفِيلِ",
+      "ar": "ميم قبل التاء",
+      "en": "Meem before ta"
+     },
+     {
+      "ayah": "112:3",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "",
+      "words": "لَمۡ يَلِدۡ",
+      "after": "وَلَمۡ يُولَدۡ",
+      "ar": "ميم قبل الياء",
+      "en": "Meem before ya"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ",
+      "words": "عَلَيۡهِمۡ وَلَا",
+      "after": "ٱلضَّآلِّينَ",
+      "ar": "ميم قبل الواو",
+      "en": "Meem before waw"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ghunnah",
+  "ar": "النون والميم المشددتان",
+  "en": "Noon and meem mushaddad",
+  "rules": [
+   {
+    "id": "ghunnah",
+    "ar": "غنة النون والميم المشددتين",
+    "en": "Ghunnah of noon and meem mushaddad",
+    "letters": "نّ مّ",
+    "textAr": [
+     "الغنة صوت يخرج من الخيشوم. وإذا كانت النون أو الميم مشددة وجبت فيها غنة كاملة بمقدار حركتين، في الوصل والوقف.",
+     "إن أُغلق الأنف أثناء النطق انقطع الصوت، وهذه طريقة يسيرة للتأكد من أن الغنة تخرج من موضعها."
+    ],
+    "textEn": [
+     "Ghunnah is a sound that comes from the nose. A noon or meem with a shaddah always has a full ghunnah of two counts, going on or stopping.",
+     "If you close your nose the sound stops. That is an easy way to check that it comes from the right place."
+    ],
+    "examples": [
+     {
+      "ayah": "114:1",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "قُلۡ أَعُوذُ بِرَبِّ",
+      "words": "ٱلنَّاسِ",
+      "after": "",
+      "ar": "نون مشددة",
+      "en": "Doubled noon"
+     },
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "",
+      "words": "إِنَّآ",
+      "after": "أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ",
+      "ar": "نون مشددة",
+      "en": "Doubled noon"
+     },
+     {
+      "ayah": "78:1",
+      "surahAr": "النبأ",
+      "surahEn": "An-Naba",
+      "before": "",
+      "words": "عَمَّ",
+      "after": "يَتَسَآءَلُونَ",
+      "ar": "ميم مشددة",
+      "en": "Doubled meem"
+     },
+     {
+      "ayah": "93:11",
+      "surahAr": "الضحى",
+      "surahEn": "Ad-Dhuhaa",
+      "before": "",
+      "words": "وَأَمَّا",
+      "after": "بِنِعۡمَةِ رَبِّكَ فَحَدِّثۡ",
+      "ar": "ميم مشددة",
+      "en": "Doubled meem"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "madd",
+  "ar": "المدود",
+  "en": "Madd",
+  "rules": [
+   {
+    "id": "tabii",
+    "ar": "المد الطبيعي",
+    "en": "Madd tabii",
+    "letters": "ا و ي",
+    "textAr": [
+     "حروف المد ثلاثة: الألف وقبلها فتحة، والواو الساكنة وقبلها ضمة، والياء الساكنة وقبلها كسرة.",
+     "إذا لم يأتِ بعد حرف المد همزة ولا سكون، يُمد حركتين. والحركة زمن النطق بحرف متحرك، وتُضبط بالسماع من القارئ المتقن."
+    ],
+    "textEn": [
+     "There are three letters of madd: alif after a fathah, waw sakinah after a dammah, and ya sakinah after a kasrah.",
+     "With no hamzah or sukoon after it, the letter is held for two counts. A count is the time of saying one voweled letter, and it is learnt by listening to a skilled reciter."
+    ],
+    "examples": [
+     {
+      "ayah": "101:1",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "",
+      "words": "ٱلۡقَارِعَةُ",
+      "after": "",
+      "ar": "مد بالألف",
+      "en": "Madd with alif"
+     },
+     {
+      "ayah": "89:24",
+      "surahAr": "الفجر",
+      "surahEn": "Al-Fajr",
+      "before": "",
+      "words": "يَقُولُ",
+      "after": "يَٰلَيۡتَنِي قَدَّمۡتُ لِحَيَاتِي",
+      "ar": "مد بالواو",
+      "en": "Madd with waw"
+     },
+     {
+      "ayah": "88:12",
+      "surahAr": "الغاشية",
+      "surahEn": "Al-Ghaashiya",
+      "before": "",
+      "words": "فِيهَا",
+      "after": "عَيۡنٞ جَارِيَةٞ",
+      "ar": "مد بالياء ثم بالألف",
+      "en": "Madd with ya, then alif"
+     }
+    ]
+   },
+   {
+    "id": "muttasil",
+    "ar": "المد المتصل",
+    "en": "Madd muttasil",
+    "letters": "حرف مد ثم همزة في كلمة واحدة",
+    "textAr": [
+     "إذا جاءت الهمزة بعد حرف المد في الكلمة نفسها، وجب مده أربع حركات أو خمسًا.",
+     "إذا كانت الهمزة آخر الكلمة ووُقف عليها، جاز مده ست حركات أيضًا."
+    ],
+    "textEn": [
+     "When a hamzah follows the letter of madd in the same word, it must be held for four or five counts.",
+     "When the hamzah ends the word and the reader stops on it, six counts are allowed too."
+    ],
+    "examples": [
+     {
+      "ayah": "110:1",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "إِذَا",
+      "words": "جَآءَ",
+      "after": "نَصۡرُ ٱللَّهِ وَٱلۡفَتۡحُ",
+      "ar": "همزة بعد الألف",
+      "en": "Hamzah after alif"
+     },
+     {
+      "ayah": "86:1",
+      "surahAr": "الطارق",
+      "surahEn": "At-Taariq",
+      "before": "",
+      "words": "وَٱلسَّمَآءِ",
+      "after": "وَٱلطَّارِقِ",
+      "ar": "همزة بعد الألف",
+      "en": "Hamzah after alif"
+     },
+     {
+      "ayah": "89:23",
+      "surahAr": "الفجر",
+      "surahEn": "Al-Fajr",
+      "before": "",
+      "words": "وَجِاْيٓءَ",
+      "after": "يَوۡمَئِذِۭ بِجَهَنَّمَۚ يَوۡمَئِذٖ يَتَذَكَّرُ ٱلۡإِنسَٰنُ وَأَنَّىٰ لَهُ ٱلذِّكۡرَىٰ",
+      "ar": "همزة بعد الياء",
+      "en": "Hamzah after ya"
+     }
+    ]
+   },
+   {
+    "id": "munfasil",
+    "ar": "المد المنفصل",
+    "en": "Madd munfasil",
+    "letters": "حرف مد ثم همزة في أول الكلمة التالية",
+    "textAr": [
+     "إذا كان حرف المد آخر الكلمة، والهمزة أول الكلمة التالية، يُمد أربع حركات أو خمسًا لحفص من طريق الشاطبية.",
+     "إذا وُقف على الكلمة الأولى عاد المد طبيعيًا. ويُلتزم بمقدار واحد في القراءة كلها. ومنه ﴿يا أيها﴾ و﴿ها أنتم﴾ وإن كُتبا متصلين."
+    ],
+    "textEn": [
+     "When the letter of madd ends a word and a hamzah begins the next, it is held for four or five counts, for Hafs by the way of Ash-Shatibiyyah.",
+     "Stopping on the first word brings it back to two counts. Keep to one length all through the recitation. \"Ya ayyuha\" and \"ha antum\" belong here too, although each is written as one word."
+    ],
+    "examples": [
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "",
+      "words": "إِنَّآ أَعۡطَيۡنَٰكَ",
+      "after": "ٱلۡكَوۡثَرَ",
+      "ar": "الألف ثم همزة",
+      "en": "Alif, then hamzah"
+     },
+     {
+      "ayah": "109:2",
+      "surahAr": "الكافرون",
+      "surahEn": "Al-Kaafiroon",
+      "before": "",
+      "words": "لَآ أَعۡبُدُ",
+      "after": "مَا تَعۡبُدُونَ",
+      "ar": "الألف ثم همزة",
+      "en": "Alif, then hamzah"
+     },
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "",
+      "words": "ٱلَّذِيٓ أَطۡعَمَهُم",
+      "after": "مِّن جُوعٖ وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
+      "ar": "الياء ثم همزة",
+      "en": "Ya, then hamzah"
+     },
+     {
+      "ayah": "68:26",
+      "surahAr": "القلم",
+      "surahEn": "Al-Qalam",
+      "before": "فَلَمَّا رَأَوۡهَا",
+      "words": "قَالُوٓاْ إِنَّا",
+      "after": "لَضَآلُّونَ",
+      "ar": "الواو ثم همزة",
+      "en": "Waw, then hamzah"
+     }
+    ]
+   },
+   {
+    "id": "lazim",
+    "ar": "المد اللازم",
+    "en": "Madd lazim",
+    "letters": "حرف مد ثم سكون أصلي",
+    "textAr": [
+     "إذا جاء بعد حرف المد سكون ثابت في الوصل والوقف، لزم مده ست حركات.",
+     "يكون في كلمة وبعده حرف مشدد مثل ﴿الضالين﴾، أو حرف ساكن غير مشدد وهو ﴿آلآن﴾ في موضعي سورة يونس. ويكون في الحروف المقطعة أوائل السور مثل لام وميم في ﴿الم﴾. وفي «عين» أول مريم والشورى وجهان: ست وهو المقدم، وأربع. وفي ميم ﴿الم﴾ أول آل عمران عند وصلها بلفظ الجلالة وجهان: ست وحركتان."
+    ],
+    "textEn": [
+     "When a sukoon that is always there follows the letter of madd, it must be held for six counts.",
+     "It happens in a word before a doubled letter, as in \"ad-dallin\", or before a plain sukoon, which is only \"al-ana\" twice in Yunus. It is also in the letters that open some surahs, such as lam and meem in \"Alif Lam Meem\". Ayn at the start of Maryam and Ash-Shura may be six, which comes first, or four. The meem that opens Al Imran, when joined to the name Allah, may be six or two."
+    ],
+    "examples": [
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا",
+      "words": "ٱلضَّآلِّينَ",
+      "after": "",
+      "ar": "كلمي مثقل: بعده لام مشددة",
+      "en": "In a word, before a doubled lam"
+     },
+     {
+      "ayah": "69:1",
+      "surahAr": "الحاقة",
+      "surahEn": "Al-Haaqqa",
+      "before": "",
+      "words": "ٱلۡحَآقَّةُ",
+      "after": "",
+      "ar": "كلمي مثقل: بعده قاف مشددة",
+      "en": "In a word, before a doubled qaf"
+     },
+     {
+      "ayah": "10:91",
+      "surahAr": "يونس",
+      "surahEn": "Yunus",
+      "before": "",
+      "words": "ءَآلۡـَٰٔنَ",
+      "after": "وَقَدۡ عَصَيۡتَ قَبۡلُ وَكُنتَ مِنَ ٱلۡمُفۡسِدِينَ",
+      "ar": "كلمي مخفف: بعده لام ساكنة",
+      "en": "In a word, before a lam with sukoon"
+     },
+     {
+      "ayah": "2:1",
+      "surahAr": "البقرة",
+      "surahEn": "Al-Baqara",
+      "before": "",
+      "words": "الٓمٓ",
+      "after": "",
+      "ar": "حرفي: لام ثم ميم",
+      "en": "In the opening letters"
+     }
+    ]
+   },
+   {
+    "id": "arid",
+    "ar": "المد العارض للسكون",
+    "en": "Madd arid lis-sukoon",
+    "letters": "حرف مد قبل آخر حرف عند الوقف",
+    "textAr": [
+     "إذا وُقف على كلمة قبل آخرها حرف مد، سكن الحرف الأخير بسبب الوقف، وجاز في المد حركتان أو أربع أو ست.",
+     "إذا وُصلت الكلمة بما بعدها بقي المد طبيعيًا. ويُستثنى ما آخره همزة مثل ﴿السماء﴾ فلا يُقصر إلى حركتين، وما آخره مشدد مثل ﴿الدواب﴾ فيُمد ستًا."
+    ],
+    "textEn": [
+     "Stopping on a word with a letter of madd before its last letter gives that last letter a sukoon. The madd may then be two, four or six counts.",
+     "When the reader goes on without stopping it stays at two counts. The exceptions are a word that ends with a hamzah, as \"as-sama'\", which is never shortened to two, and one that ends with a doubled letter, as \"ad-dawabb\", which stays at six."
+    ],
+    "examples": [
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱلۡحَمۡدُ لِلَّهِ رَبِّ",
+      "words": "ٱلۡعَٰلَمِينَ",
+      "after": "",
+      "ar": "الياء قبل النون الموقوف عليها",
+      "en": "Ya before the noon at the stop"
+     },
+     {
+      "ayah": "1:5",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ",
+      "words": "نَسۡتَعِينُ",
+      "after": "",
+      "ar": "الياء قبل النون الموقوف عليها",
+      "en": "Ya before the noon at the stop"
+     },
+     {
+      "ayah": "109:1",
+      "surahAr": "الكافرون",
+      "surahEn": "Al-Kaafiroon",
+      "before": "قُلۡ يَـٰٓأَيُّهَا",
+      "words": "ٱلۡكَٰفِرُونَ",
+      "after": "",
+      "ar": "الواو قبل النون الموقوف عليها",
+      "en": "Waw before the noon at the stop"
+     }
+    ]
+   },
+   {
+    "id": "leen",
+    "ar": "مد اللين",
+    "en": "Madd leen",
+    "letters": "و ي ساكنتان بعد فتحة، عند الوقف",
+    "textAr": [
+     "الواو والياء الساكنتان وقبلهما فتحة حرفا لين. فإذا وُقف على الحرف الذي بعدهما جاز المد حركتين أو أربعًا أو ستًا.",
+     "إذا وُصلت الكلمة بما بعدها نُطق حرف اللين دون هذا المد."
+    ],
+    "textEn": [
+     "Waw and ya with sukoon after a fathah are the soft letters. When the reader stops on the letter after them, they may be held for two, four or six counts.",
+     "When the reader goes on, the soft letter is said without this length."
+    ],
+    "examples": [
+     {
+      "ayah": "106:1",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "لِإِيلَٰفِ",
+      "words": "قُرَيۡشٍ",
+      "after": "",
+      "ar": "الياء بعد فتحة",
+      "en": "Ya after a fathah"
+     },
+     {
+      "ayah": "106:3",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "فَلۡيَعۡبُدُواْ رَبَّ هَٰذَا",
+      "words": "ٱلۡبَيۡتِ",
+      "after": "",
+      "ar": "الياء بعد فتحة",
+      "en": "Ya after a fathah"
+     },
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعٖ وَءَامَنَهُم مِّنۡ",
+      "words": "خَوۡفِۭ",
+      "after": "",
+      "ar": "الواو بعد فتحة",
+      "en": "Waw after a fathah"
+     }
+    ]
+   },
+   {
+    "id": "badal",
+    "ar": "مد البدل",
+    "en": "Madd badal",
+    "letters": "همزة ثم حرف مد",
+    "textAr": [
+     "إذا جاءت الهمزة قبل حرف المد في الكلمة، يُمد حركتين كالمد الطبيعي، ما لم يأتِ بعده همزة أو سكون.",
+     "سُمي بدلًا لأن حرف المد فيه بدل من همزة ساكنة في الأصل، فأصل «آمن»: أأمن."
+    ],
+    "textEn": [
+     "When the hamzah comes before the letter of madd, it is held for two counts, as the natural madd, unless a hamzah or sukoon follows it.",
+     "It is called \"replacement\" because the letter stands for a hamzah that had a sukoon. \"Aamana\" was first \"a'mana\"."
+    ],
+    "examples": [
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعٖ",
+      "words": "وَءَامَنَهُم",
+      "after": "مِّنۡ خَوۡفِۭ",
+      "ar": "همزة ثم ألف",
+      "en": "Hamzah, then alif"
+     },
+     {
+      "ayah": "98:4",
+      "surahAr": "البينة",
+      "surahEn": "Al-Bayyina",
+      "before": "وَمَا تَفَرَّقَ ٱلَّذِينَ",
+      "words": "أُوتُواْ",
+      "after": "ٱلۡكِتَٰبَ إِلَّا مِنۢ بَعۡدِ مَا جَآءَتۡهُمُ ٱلۡبَيِّنَةُ",
+      "ar": "همزة ثم واو",
+      "en": "Hamzah, then waw"
+     },
+     {
+      "ayah": "106:1",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "",
+      "words": "لِإِيلَٰفِ",
+      "after": "قُرَيۡشٍ",
+      "ar": "همزة ثم ياء",
+      "en": "Hamzah, then ya"
+     }
+    ]
+   },
+   {
+    "id": "iwad",
+    "ar": "مد العوض",
+    "en": "Madd iwad",
+    "letters": "تنوين الفتح عند الوقف",
+    "textAr": [
+     "إذا وُقف على كلمة آخرها تنوين فتح، يُبدل التنوين ألفًا تُمد حركتين.",
+     "يُستثنى ما آخره تاء مربوطة، فيُوقف عليه بالهاء دون مد."
+    ],
+    "textEn": [
+     "When the reader stops on a word that ends with a tanween of fathah, the tanween becomes an alif held for two counts.",
+     "A word that ends with a ta marbutah is the exception. It ends with the sound of ha, without this madd."
+    ],
+    "examples": [
+     {
+      "ayah": "78:6",
+      "surahAr": "النبأ",
+      "surahEn": "An-Naba",
+      "before": "أَلَمۡ نَجۡعَلِ ٱلۡأَرۡضَ",
+      "words": "مِهَٰدٗا",
+      "after": "",
+      "ar": "ألف بدل التنوين",
+      "en": "Alif in place of the tanween"
+     },
+     {
+      "ayah": "110:2",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ",
+      "words": "أَفۡوَاجٗا",
+      "after": "",
+      "ar": "ألف بدل التنوين",
+      "en": "Alif in place of the tanween"
+     },
+     {
+      "ayah": "110:3",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَٱسۡتَغۡفِرۡهُۚ إِنَّهُۥ كَانَ",
+      "words": "تَوَّابَۢا",
+      "after": "",
+      "ar": "ألف بدل التنوين",
+      "en": "Alif in place of the tanween"
+     }
+    ]
+   },
+   {
+    "id": "silah_sughra",
+    "ar": "مد الصلة الصغرى",
+    "en": "Madd silah sughra",
+    "letters": "هاء الضمير بين متحركين",
+    "textAr": [
+     "هاء الضمير للمفرد المذكر إذا وقعت بين حرفين متحركين، تُوصل ضمتها بواو وكسرتها بياء، وتُمد حركتين في الوصل.",
+     "علامتها واو صغيرة أو ياء صغيرة بعد الهاء. وإذا وُقف عليها سكنت ولا مد فيها. ويُستثنى لحفص ﴿يرضه لكم﴾ فتُضم الهاء دون مد، و﴿أرجه﴾ فتُسكَّن. ويمد حفص ﴿فيه مهانا﴾ في سورة الفرقان مع سكون ما قبل الهاء."
+    ],
+    "textEn": [
+     "The ha that means \"his\" or \"him\", between two voweled letters, is lengthened when going on. Its dammah becomes a waw and its kasrah a ya, for two counts.",
+     "The Mushaf marks it with a small waw or ya after the ha. At a stop it takes a sukoon and has no madd. Hafs has exceptions: \"yardahu lakum\" has the dammah without lengthening, and \"arjih\" has a ha with sukoon. He lengthens \"fihi muhana\" in Al-Furqan, although a sukoon comes before the ha."
+    ],
+    "examples": [
+     {
+      "ayah": "112:4",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "وَلَمۡ يَكُن",
+      "words": "لَّهُۥ كُفُوًا",
+      "after": "أَحَدُۢ",
+      "ar": "تُوصل بواو",
+      "en": "Lengthened with waw"
+     },
+     {
+      "ayah": "100:6",
+      "surahAr": "العاديات",
+      "surahEn": "Al-Aadiyaat",
+      "before": "إِنَّ ٱلۡإِنسَٰنَ",
+      "words": "لِرَبِّهِۦ لَكَنُودٞ",
+      "after": "",
+      "ar": "تُوصل بياء",
+      "en": "Lengthened with ya"
+     },
+     {
+      "ayah": "84:15",
+      "surahAr": "الانشقاق",
+      "surahEn": "Al-Inshiqaaq",
+      "before": "بَلَىٰٓۚ إِنَّ رَبَّهُۥ كَانَ",
+      "words": "بِهِۦ بَصِيرٗا",
+      "after": "",
+      "ar": "تُوصل بياء",
+      "en": "Lengthened with ya"
+     }
+    ]
+   },
+   {
+    "id": "silah_kubra",
+    "ar": "مد الصلة الكبرى",
+    "en": "Madd silah kubra",
+    "letters": "هاء الضمير وبعدها همزة",
+    "textAr": [
+     "إذا جاءت همزة القطع بعد هاء الضمير المتحرك ما قبلها، تُمد صلتها أربع حركات أو خمسًا كالمد المنفصل.",
+     "علامتها مدة فوق الواو الصغيرة أو الياء الصغيرة. وإذا وُقف على الهاء سكنت. ويُستثنى ﴿فألقه إليهم﴾ في سورة النمل، فالهاء فيها ساكنة لحفص."
+    ],
+    "textEn": [
+     "When a hamzah begins the word after that ha, its length is four or five counts, as in madd munfasil.",
+     "The Mushaf puts the madd sign on the small waw or ya. At a stop the ha takes a sukoon. The exception is \"fa-alqih ilayhim\" in An-Naml, where Hafs reads the ha with a sukoon."
+    ],
+    "examples": [
+     {
+      "ayah": "104:3",
+      "surahAr": "الهمزة",
+      "surahEn": "Al-Humaza",
+      "before": "يَحۡسَبُ أَنَّ",
+      "words": "مَالَهُۥٓ أَخۡلَدَهُۥ",
+      "after": "",
+      "ar": "واو صغيرة ثم همزة",
+      "en": "Small waw, then hamzah"
+     },
+     {
+      "ayah": "90:7",
+      "surahAr": "البلد",
+      "surahEn": "Al-Balad",
+      "before": "أَيَحۡسَبُ أَن لَّمۡ",
+      "words": "يَرَهُۥٓ أَحَدٌ",
+      "after": "",
+      "ar": "واو صغيرة ثم همزة",
+      "en": "Small waw, then hamzah"
+     },
+     {
+      "ayah": "72:20",
+      "surahAr": "الجن",
+      "surahEn": "Al-Jinn",
+      "before": "قُلۡ إِنَّمَآ أَدۡعُواْ رَبِّي وَلَآ أُشۡرِكُ",
+      "words": "بِهِۦٓ أَحَدٗا",
+      "after": "",
+      "ar": "ياء صغيرة ثم همزة",
+      "en": "Small ya, then hamzah"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qalqalah",
+  "ar": "القلقلة",
+  "en": "Qalqalah",
+  "rules": [
+   {
+    "id": "sughra",
+    "ar": "القلقلة الصغرى",
+    "en": "Qalqalah sughra",
+    "letters": "ق ط ب ج د",
+    "textAr": [
+     "القلقلة اضطراب الصوت عند النطق بالحرف الساكن من حروف «قطب جد» حتى تُسمع له نبرة قوية.",
+     "تكون صغرى إذا كان الحرف الساكن وسط الكلمة، أو آخرها مع وصلها بما بعدها. ولا تُحوَّل القلقلة إلى حركة كاملة."
+    ],
+    "textEn": [
+     "Qalqalah is an echo on a letter with sukoon from the five letters of \"qutb jad\", so that it is heard strongly.",
+     "It is the lesser one when the letter is inside a word, or ends a word that is joined to the next. It must not turn into a full vowel."
+    ],
+    "examples": [
+     {
+      "ayah": "96:19",
+      "surahAr": "العلق",
+      "surahEn": "Al-Alaq",
+      "before": "كَلَّا لَا تُطِعۡهُ وَٱسۡجُدۡۤ",
+      "words": "وَٱقۡتَرِب",
+      "after": "",
+      "ar": "قاف ساكنة",
+      "en": "Qaf with sukoon"
+     },
+     {
+      "ayah": "106:4",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "ٱلَّذِيٓ",
+      "words": "أَطۡعَمَهُم",
+      "after": "مِّن جُوعٖ وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
+      "ar": "طاء ساكنة",
+      "en": "Ta with sukoon"
+     },
+     {
+      "ayah": "79:9",
+      "surahAr": "النازعات",
+      "surahEn": "An-Naazi'aat",
+      "before": "",
+      "words": "أَبۡصَٰرُهَا",
+      "after": "خَٰشِعَةٞ",
+      "ar": "باء ساكنة",
+      "en": "Ba with sukoon"
+     },
+     {
+      "ayah": "105:2",
+      "surahAr": "الفيل",
+      "surahEn": "Al-Fil",
+      "before": "أَلَمۡ",
+      "words": "يَجۡعَلۡ",
+      "after": "كَيۡدَهُمۡ فِي تَضۡلِيلٖ",
+      "ar": "جيم ساكنة",
+      "en": "Jeem with sukoon"
+     },
+     {
+      "ayah": "110:2",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "وَرَأَيۡتَ ٱلنَّاسَ",
+      "words": "يَدۡخُلُونَ",
+      "after": "فِي دِينِ ٱللَّهِ أَفۡوَاجٗا",
+      "ar": "دال ساكنة",
+      "en": "Dal with sukoon"
+     }
+    ]
+   },
+   {
+    "id": "kubra",
+    "ar": "القلقلة الكبرى",
+    "en": "Qalqalah kubra",
+    "letters": "ق ط ب ج د",
+    "textAr": [
+     "تكون القلقلة كبرى إذا كان حرف القلقلة آخر الكلمة ووُقف عليه. وهي أظهر من الصغرى.",
+     "إذا كان الحرف مشددًا وُقف عليه مشددًا ثم قُلقل، وهي أقوى مراتبها."
+    ],
+    "textEn": [
+     "It is the greater one when the reader stops on a word that ends with one of the letters. It is clearer than the lesser.",
+     "A doubled letter is held doubled at the stop, then echoed. That is the strongest."
+    ],
+    "examples": [
+     {
+      "ayah": "113:1",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "قُلۡ أَعُوذُ بِرَبِّ",
+      "words": "ٱلۡفَلَقِ",
+      "after": "",
+      "ar": "الوقف على القاف",
+      "en": "Stopping on qaf"
+     },
+     {
+      "ayah": "85:20",
+      "surahAr": "البروج",
+      "surahEn": "Al-Burooj",
+      "before": "وَٱللَّهُ مِن وَرَآئِهِم",
+      "words": "مُّحِيطُۢ",
+      "after": "",
+      "ar": "الوقف على الطاء",
+      "en": "Stopping on ta"
+     },
+     {
+      "ayah": "85:1",
+      "surahAr": "البروج",
+      "surahEn": "Al-Burooj",
+      "before": "وَٱلسَّمَآءِ ذَاتِ",
+      "words": "ٱلۡبُرُوجِ",
+      "after": "",
+      "ar": "الوقف على الجيم",
+      "en": "Stopping on jeem"
+     },
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "قُلۡ هُوَ ٱللَّهُ",
+      "words": "أَحَدٌ",
+      "after": "",
+      "ar": "الوقف على الدال",
+      "en": "Stopping on dal"
+     },
+     {
+      "ayah": "111:1",
+      "surahAr": "المسد",
+      "surahEn": "Al-Masad",
+      "before": "تَبَّتۡ يَدَآ أَبِي لَهَبٖ",
+      "words": "وَتَبَّ",
+      "after": "",
+      "ar": "الوقف على باء مشددة",
+      "en": "Stopping on a doubled ba"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tafkheem",
+  "ar": "التفخيم والترقيق",
+  "en": "Tafkheem and tarqeeq",
+  "rules": [
+   {
+    "id": "istila",
+    "ar": "تفخيم حروف الاستعلاء",
+    "en": "Heavy istila letters",
+    "letters": "خ ص ض غ ط ق ظ",
+    "textAr": [
+     "حروف «خص ضغط قظ» مفخمة دائمًا، لأن أقصى اللسان يرتفع عند النطق بها فيمتلئ الفم بصداها.",
+     "أقواها ما كان مفتوحًا بعده ألف، ثم المفتوح، ثم المضموم، ثم الساكن، ثم المكسور. وأقوى الحروف تفخيمًا حروف الإطباق الأربعة."
+    ],
+    "textEn": [
+     "These seven letters are always heavy. The back of the tongue rises with them and the mouth fills with their sound.",
+     "They are heaviest with a fathah and alif after them, then with a fathah, a dammah, a sukoon, and last a kasrah. The four letters of itbaq are the heaviest of all."
+    ],
+    "examples": [
+     {
+      "ayah": "1:6",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱهۡدِنَا",
+      "words": "ٱلصِّرَٰطَ",
+      "after": "ٱلۡمُسۡتَقِيمَ",
+      "ar": "الصاد والطاء",
+      "en": "Sad and ta"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا",
+      "words": "ٱلضَّآلِّينَ",
+      "after": "",
+      "ar": "الضاد وبعدها ألف",
+      "en": "Dad followed by alif"
+     },
+     {
+      "ayah": "114:4",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "مِن شَرِّ ٱلۡوَسۡوَاسِ",
+      "words": "ٱلۡخَنَّاسِ",
+      "after": "",
+      "ar": "الخاء",
+      "en": "Kha"
+     },
+     {
+      "ayah": "113:3",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "وَمِن شَرِّ",
+      "words": "غَاسِقٍ",
+      "after": "إِذَا وَقَبَ",
+      "ar": "الغين والقاف",
+      "en": "Ghayn and qaf"
+     }
+    ]
+   },
+   {
+    "id": "istifal",
+    "ar": "ترقيق حروف الاستفال",
+    "en": "Light istifal letters",
+    "letters": "بقية الحروف",
+    "textAr": [
+     "الحروف غير حروف الاستعلاء مرققة، فينخفض اللسان عند النطق بها. ويُستثنى منها الراء ولام لفظ الجلالة، فلهما أحوال.",
+     "الألف تتبع ما قبلها: تُفخَّم بعد المفخم وتُرقَّق بعد المرقق."
+    ],
+    "textEn": [
+     "The other letters are light: the tongue stays low. Ra and the lam of the name Allah are apart, and have their own cases.",
+     "Alif follows the letter before it. It is heavy after a heavy letter and light after a light one."
+    ],
+    "examples": [
+     {
+      "ayah": "1:4",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "مَٰلِكِ",
+      "after": "يَوۡمِ ٱلدِّينِ",
+      "ar": "الميم والألف بعدها",
+      "en": "Meem and the alif after it"
+     },
+     {
+      "ayah": "106:3",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "",
+      "words": "فَلۡيَعۡبُدُواْ",
+      "after": "رَبَّ هَٰذَا ٱلۡبَيۡتِ",
+      "ar": "الفاء واللام والعين والباء",
+      "en": "Fa, lam, ayn and ba"
+     },
+     {
+      "ayah": "95:1",
+      "surahAr": "التين",
+      "surahEn": "At-Tin",
+      "before": "",
+      "words": "وَٱلتِّينِ",
+      "after": "وَٱلزَّيۡتُونِ",
+      "ar": "التاء",
+      "en": "Ta"
+     }
+    ]
+   },
+   {
+    "id": "ra_heavy",
+    "ar": "تفخيم الراء",
+    "en": "Heavy ra",
+    "letters": "ر",
+    "textAr": [
+     "تُفخَّم الراء إذا كانت مفتوحة أو مضمومة، أو ساكنة بعد فتح أو ضم.",
+     "تُفخَّم كذلك إذا كانت ساكنة بعد كسر وبعدها في الكلمة نفسها حرف استعلاء غير مكسور، مثل ﴿مرصادا﴾، أو بعد كسرة عارضة مثل ﴿ارجعي﴾ عند البدء بها. وكذلك إذا كانت الكسرة في كلمة قبلها مثل ﴿الذي ارتضى﴾، أو وُقف عليها وقبلها ساكن غير الياء قبله فتح أو ضم مثل ﴿والفجر﴾."
+    ],
+    "textEn": [
+     "Ra is heavy with a fathah or dammah, or with a sukoon after a fathah or dammah.",
+     "It is also heavy with a sukoon after a kasrah when an istila letter without a kasrah follows in the same word, as in \"mirsada\". So it is after a kasrah that is not original, as when starting with \"irji'i\". So it is when the kasrah is in the word before, as in \"alladhi irtada\", and at a stop after a sukoon, other than ya, that follows a fathah or dammah, as in \"wal-fajr\"."
+    ],
+    "examples": [
+     {
+      "ayah": "110:2",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "",
+      "words": "وَرَأَيۡتَ",
+      "after": "ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ أَفۡوَاجٗا",
+      "ar": "راء مفتوحة",
+      "en": "Ra with fathah"
+     },
+     {
+      "ayah": "97:4",
+      "surahAr": "القدر",
+      "surahEn": "Al-Qadr",
+      "before": "تَنَزَّلُ ٱلۡمَلَـٰٓئِكَةُ",
+      "words": "وَٱلرُّوحُ",
+      "after": "فِيهَا بِإِذۡنِ رَبِّهِم مِّن كُلِّ أَمۡرٖ",
+      "ar": "راء مضمومة",
+      "en": "Ra with dammah"
+     },
+     {
+      "ayah": "85:21",
+      "surahAr": "البروج",
+      "surahEn": "Al-Burooj",
+      "before": "بَلۡ هُوَ",
+      "words": "قُرۡءَانٞ",
+      "after": "مَّجِيدٞ",
+      "ar": "راء ساكنة بعد ضم",
+      "en": "Ra with sukoon after dammah"
+     },
+     {
+      "ayah": "78:21",
+      "surahAr": "النبأ",
+      "surahEn": "An-Naba",
+      "before": "إِنَّ جَهَنَّمَ كَانَتۡ",
+      "words": "مِرۡصَادٗا",
+      "after": "",
+      "ar": "راء ساكنة بعد كسر وبعدها صاد",
+      "en": "Ra with sukoon before sad"
+     }
+    ]
+   },
+   {
+    "id": "ra_light",
+    "ar": "ترقيق الراء",
+    "en": "Light ra",
+    "letters": "ر",
+    "textAr": [
+     "تُرقَّق الراء إذا كانت مكسورة، أو ساكنة بعد كسر أصلي في كلمتها وليس بعدها حرف استعلاء في الكلمة نفسها.",
+     "تُرقَّق عند الوقف إذا كان قبلها ياء ساكنة، مثل ﴿لخبير﴾. وتُرقَّق عند الوقف كذلك إذا كان قبلها ساكن غير مستعلٍ قبله كسر مثل ﴿السحر﴾. وفي ﴿فرق﴾ في سورة الشعراء وجهان والترقيق أشهر، وفي الوقف على ﴿مصر﴾ و﴿القطر﴾ وجهان، والمختار التفخيم في ﴿مصر﴾ والترقيق في ﴿القطر﴾."
+    ],
+    "textEn": [
+     "Ra is light with a kasrah, or with a sukoon after an original kasrah in the same word when no istila letter follows in the same word.",
+     "At a stop it is light after a ya with sukoon, as in \"la-khabir\". At a stop it is also light after a sukoon, not on an istila letter, that follows a kasrah, as in \"as-sihr\". \"Firq\" in Ash-Shu'ara has two ways, and light is better known. Stopping on \"Misr\" and \"al-qitr\" also has two ways: heavy is preferred in \"Misr\" and light in \"al-qitr\"."
+    ],
+    "examples": [
+     {
+      "ayah": "106:2",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "إِۦلَٰفِهِمۡ",
+      "words": "رِحۡلَةَ",
+      "after": "ٱلشِّتَآءِ وَٱلصَّيۡفِ",
+      "ar": "راء مكسورة",
+      "en": "Ra with kasrah"
+     },
+     {
+      "ayah": "89:10",
+      "surahAr": "الفجر",
+      "surahEn": "Al-Fajr",
+      "before": "",
+      "words": "وَفِرۡعَوۡنَ",
+      "after": "ذِي ٱلۡأَوۡتَادِ",
+      "ar": "راء ساكنة بعد كسر",
+      "en": "Ra with sukoon after kasrah"
+     },
+     {
+      "ayah": "100:11",
+      "surahAr": "العاديات",
+      "surahEn": "Al-Aadiyaat",
+      "before": "إِنَّ رَبَّهُم بِهِمۡ يَوۡمَئِذٖ",
+      "words": "لَّخَبِيرُۢ",
+      "after": "",
+      "ar": "راء موقوف عليها بعد ياء",
+      "en": "Ra at a stop after ya"
+     }
+    ]
+   },
+   {
+    "id": "allah_heavy",
+    "ar": "تفخيم لام لفظ الجلالة",
+    "en": "Heavy lam of \"Allah\"",
+    "letters": "الله بعد فتح أو ضم",
+    "textAr": [
+     "تُفخَّم اللام في لفظ الجلالة إذا كان ما قبلها مفتوحًا أو مضمومًا، أو بُدئ به."
+    ],
+    "textEn": [
+     "The lam in the name Allah is heavy after a fathah or a dammah, and when starting with the name."
+    ],
+    "examples": [
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "قُلۡ",
+      "words": "هُوَ ٱللَّهُ",
+      "after": "أَحَدٌ",
+      "ar": "بعد فتح",
+      "en": "After fathah"
+     },
+     {
+      "ayah": "110:1",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "إِذَا جَآءَ",
+      "words": "نَصۡرُ ٱللَّهِ",
+      "after": "وَٱلۡفَتۡحُ",
+      "ar": "بعد ضم",
+      "en": "After dammah"
+     },
+     {
+      "ayah": "112:2",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "",
+      "words": "ٱللَّهُ",
+      "after": "ٱلصَّمَدُ",
+      "ar": "البدء بلفظ الجلالة",
+      "en": "Starting with the name"
+     }
+    ]
+   },
+   {
+    "id": "allah_light",
+    "ar": "ترقيق لام لفظ الجلالة",
+    "en": "Light lam of \"Allah\"",
+    "letters": "الله بعد كسر",
+    "textAr": [
+     "تُرقَّق اللام في لفظ الجلالة إذا كان ما قبلها مكسورًا، سواء كانت الكسرة في كلمة قبله أو في حرف متصل به."
+    ],
+    "textEn": [
+     "The lam in the name Allah is light after a kasrah, whether it is in the word before or in a letter joined to the name."
+    ],
+    "examples": [
+     {
+      "ayah": "1:1",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "بِسۡمِ ٱللَّهِ",
+      "after": "ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+      "ar": "بعد كسرة الميم",
+      "en": "After the kasrah of meem"
+     },
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱلۡحَمۡدُ",
+      "words": "لِلَّهِ",
+      "after": "رَبِّ ٱلۡعَٰلَمِينَ",
+      "ar": "بعد لام مكسورة",
+      "en": "After a lam with kasrah"
+     },
+     {
+      "ayah": "110:2",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي",
+      "words": "دِينِ ٱللَّهِ",
+      "after": "أَفۡوَاجٗا",
+      "ar": "بعد كسرة النون",
+      "en": "After the kasrah of noon"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lam",
+  "ar": "اللام الساكنة",
+  "en": "Lam sakinah",
+  "rules": [
+   {
+    "id": "qamari",
+    "ar": "الإظهار القمري",
+    "en": "Izhar qamari",
+    "letters": "ء ب غ ح ج ك و خ ف ع ق ي م ه",
+    "textAr": [
+     "تُنطق لام «أل» واضحة إذا جاء بعدها حرف من حروف جملة «ابغِ حجك وخف عقيمه».",
+     "علامتها في المصحف سكون فوق اللام."
+    ],
+    "textEn": [
+     "The lam of \"al\" is said clearly before the fourteen moon letters.",
+     "The Mushaf shows a sukoon on the lam."
+    ],
+    "examples": [
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "ٱلۡحَمۡدُ",
+      "after": "لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
+      "ar": "اللام قبل الحاء",
+      "en": "Lam before hha"
+     },
+     {
+      "ayah": "101:1",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "",
+      "words": "ٱلۡقَارِعَةُ",
+      "after": "",
+      "ar": "اللام قبل القاف",
+      "en": "Lam before qaf"
+     },
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "إِنَّآ أَعۡطَيۡنَٰكَ",
+      "words": "ٱلۡكَوۡثَرَ",
+      "after": "",
+      "ar": "اللام قبل الكاف",
+      "en": "Lam before kaf"
+     }
+    ]
+   },
+   {
+    "id": "shamsi",
+    "ar": "الإدغام الشمسي",
+    "en": "Idgham shamsi",
+    "letters": "ط ث ص ر ت ض ذ ن د س ظ ز ش ل",
+    "textAr": [
+     "تُدغم لام «أل» في الحرف الذي بعدها إذا كان من الحروف الأربعة عشر الباقية، فلا تُنطق اللام ويُشدد الحرف.",
+     "علامتها في المصحف خلو اللام من السكون، ووضع الشدة على الحرف الذي بعدها."
+    ],
+    "textEn": [
+     "The lam of \"al\" merges into the other fourteen letters, the sun letters. The lam is not heard and the letter is doubled.",
+     "The Mushaf leaves the lam without a sukoon and puts a shaddah on the letter after it."
+    ],
+    "examples": [
+     {
+      "ayah": "91:1",
+      "surahAr": "الشمس",
+      "surahEn": "Ash-Shams",
+      "before": "",
+      "words": "وَٱلشَّمۡسِ",
+      "after": "وَضُحَىٰهَا",
+      "ar": "اللام في الشين",
+      "en": "Lam into sheen"
+     },
+     {
+      "ayah": "114:1",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "قُلۡ أَعُوذُ بِرَبِّ",
+      "words": "ٱلنَّاسِ",
+      "after": "",
+      "ar": "اللام في النون",
+      "en": "Lam into noon"
+     },
+     {
+      "ayah": "1:6",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱهۡدِنَا",
+      "words": "ٱلصِّرَٰطَ",
+      "after": "ٱلۡمُسۡتَقِيمَ",
+      "ar": "اللام في الصاد",
+      "en": "Lam into sad"
+     }
+    ]
+   },
+   {
+    "id": "verb",
+    "ar": "لام الفعل والحرف",
+    "en": "Lam of verbs and particles",
+    "letters": "ل",
+    "textAr": [
+     "اللام الساكنة في الفعل وفي «هل» و«بل» تُظهر عند جميع الحروف إلا اللام والراء، فتُدغم فيهما.",
+     "لا يكون الإدغام إلا في كلمتين. ويُستثنى ﴿بل ران﴾ لحفص بسبب السكت."
+    ],
+    "textEn": [
+     "The lam with sukoon in verbs, and in \"hal\" and \"bal\", is clear before every letter but lam and ra. It merges into those two.",
+     "The merging is only between two words. \"Bal rana\" is the exception for Hafs, because of the sakt."
+    ],
+    "examples": [
+     {
+      "ayah": "97:1",
+      "surahAr": "القدر",
+      "surahEn": "Al-Qadr",
+      "before": "إِنَّآ",
+      "words": "أَنزَلۡنَٰهُ",
+      "after": "فِي لَيۡلَةِ ٱلۡقَدۡرِ",
+      "ar": "إظهار قبل النون",
+      "en": "Clear before noon"
+     },
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "",
+      "words": "قُلۡ هُوَ",
+      "after": "ٱللَّهُ أَحَدٌ",
+      "ar": "إظهار قبل الهاء",
+      "en": "Clear before ha"
+     },
+     {
+      "ayah": "89:17",
+      "surahAr": "الفجر",
+      "surahEn": "Al-Fajr",
+      "before": "كَلَّاۖ",
+      "words": "بَل لَّا",
+      "after": "تُكۡرِمُونَ ٱلۡيَتِيمَ",
+      "ar": "إدغام في اللام",
+      "en": "Merged into lam"
+     },
+     {
+      "ayah": "23:93",
+      "surahAr": "المؤمنون",
+      "surahEn": "Al-Muminoon",
+      "before": "",
+      "words": "قُل رَّبِّ",
+      "after": "إِمَّا تُرِيَنِّي مَا يُوعَدُونَ",
+      "ar": "إدغام في الراء",
+      "en": "Merged into ra"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "idgham",
+  "ar": "إدغام المتماثلين والمتجانسين والمتقاربين",
+  "en": "Idgham of like and near letters",
+  "rules": [
+   {
+    "id": "mithlayn",
+    "ar": "إدغام المتماثلين",
+    "en": "Mutamathilayn",
+    "letters": "حرفان متطابقان أولهما ساكن",
+    "textAr": [
+     "إذا التقى حرفان متطابقان أولهما ساكن والثاني متحرك، يُدغم الأول في الثاني فيُنطقان حرفًا واحدًا مشددًا.",
+     "يُستثنى حرف المد، مثل الواوين في ﴿آمنوا وعملوا﴾، فيبقى المد ولا إدغام. وفي هاء ﴿ماليه هلك﴾ وجهان: الإظهار مع سكت لطيف وهو المقدم، والإدغام. وفي ﴿لا تأمنا﴾ في سورة يوسف وجهان: اختلاس ضمة النون الأولى، أو الإدغام مع الإشمام، ويُؤخذان بالسماع من معلم."
+    ],
+    "textEn": [
+     "When the same letter meets itself, the first with a sukoon and the second with a vowel, they are said as one doubled letter.",
+     "A letter of madd is the exception, as the two waws in \"amanu wa-amilu\": the madd stays. In \"maliyah halaka\" there are two ways: a clear ha with a slight pause, which comes first, or merging. \"La ta'manna\" in Yusuf has two ways: saying the first noon's dammah only in part, or merging with ishmam. Both are learnt by listening to a teacher."
+    ],
+    "examples": [
+     {
+      "ayah": "27:28",
+      "surahAr": "النمل",
+      "surahEn": "An-Naml",
+      "before": "",
+      "words": "ٱذۡهَب بِّكِتَٰبِي",
+      "after": "هَٰذَا فَأَلۡقِهۡ إِلَيۡهِمۡ ثُمَّ تَوَلَّ عَنۡهُمۡ فَٱنظُرۡ مَاذَا يَرۡجِعُونَ",
+      "ar": "الباء في الباء",
+      "en": "Ba into ba"
+     },
+     {
+      "ayah": "2:16",
+      "surahAr": "البقرة",
+      "surahEn": "Al-Baqara",
+      "before": "أُوْلَـٰٓئِكَ ٱلَّذِينَ ٱشۡتَرَوُاْ ٱلضَّلَٰلَةَ بِٱلۡهُدَىٰ فَمَا",
+      "words": "رَبِحَت تِّجَٰرَتُهُمۡ",
+      "after": "وَمَا كَانُواْ مُهۡتَدِينَ",
+      "ar": "التاء في التاء",
+      "en": "Ta into ta"
+     },
+     {
+      "ayah": "21:87",
+      "surahAr": "الأنبياء",
+      "surahEn": "Al-Anbiyaa",
+      "before": "وَذَا ٱلنُّونِ",
+      "words": "إِذ ذَّهَبَ",
+      "after": "مُغَٰضِبٗا فَظَنَّ أَن لَّن نَّقۡدِرَ عَلَيۡهِ فَنَادَىٰ فِي ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّـٰلِمِينَ",
+      "ar": "الذال في الذال",
+      "en": "Dhal into dhal"
+     }
+    ]
+   },
+   {
+    "id": "mutajanisayn",
+    "ar": "إدغام المتجانسين",
+    "en": "Mutajanisayn",
+    "letters": "ط د ت، ظ ذ ث، ب م",
+    "textAr": [
+     "المتجانسان حرفان اتفقا في المخرج واختلفا في الصفات. فإذا كان أولهما ساكنًا أُدغم في الثاني، في مواضع مخصوصة لحفص.",
+     "منها التاء في الدال والطاء، والدال في التاء، والذال في الظاء، والثاء في الذال في ﴿يلهث ذلك﴾، والباء في الميم في ﴿اركب معنا﴾. أما الطاء في التاء، مثل ﴿بسطت﴾، فيبقى معها إطباق الطاء."
+    ],
+    "textEn": [
+     "These are two letters from the same place that differ in their qualities. When the first has a sukoon it merges into the second, in certain places for Hafs.",
+     "Among them are ta into dal and into the heavy ta, dal into ta, dhal into zha, tha into dhal in \"yalhath dhalik\", and ba into meem in \"irkab ma'ana\". When the heavy ta meets ta, as in \"basatta\", its heaviness stays."
+    ],
+    "examples": [
+     {
+      "ayah": "109:4",
+      "surahAr": "الكافرون",
+      "surahEn": "Al-Kaafiroon",
+      "before": "وَلَآ أَنَا۠ عَابِدٞ مَّا",
+      "words": "عَبَدتُّمۡ",
+      "after": "",
+      "ar": "الدال في التاء",
+      "en": "Dal into ta"
+     },
+     {
+      "ayah": "43:39",
+      "surahAr": "الزخرف",
+      "surahEn": "Az-Zukhruf",
+      "before": "وَلَن يَنفَعَكُمُ ٱلۡيَوۡمَ",
+      "words": "إِذ ظَّلَمۡتُمۡ",
+      "after": "أَنَّكُمۡ فِي ٱلۡعَذَابِ مُشۡتَرِكُونَ",
+      "ar": "الذال في الظاء",
+      "en": "Dhal into zha"
+     },
+     {
+      "ayah": "3:69",
+      "surahAr": "آل عمران",
+      "surahEn": "Aal-i-Imraan",
+      "before": "",
+      "words": "وَدَّت طَّآئِفَةٞ",
+      "after": "مِّنۡ أَهۡلِ ٱلۡكِتَٰبِ لَوۡ يُضِلُّونَكُمۡ وَمَا يُضِلُّونَ إِلَّآ أَنفُسَهُمۡ وَمَا يَشۡعُرُونَ",
+      "ar": "التاء في الطاء",
+      "en": "Ta into the heavy ta"
+     },
+     {
+      "ayah": "11:42",
+      "surahAr": "هود",
+      "surahEn": "Hud",
+      "before": "وَهِيَ تَجۡرِي بِهِمۡ فِي مَوۡجٖ كَٱلۡجِبَالِ وَنَادَىٰ نُوحٌ ٱبۡنَهُۥ وَكَانَ فِي مَعۡزِلٖ يَٰبُنَيَّ",
+      "words": "ٱرۡكَب مَّعَنَا",
+      "after": "وَلَا تَكُن مَّعَ ٱلۡكَٰفِرِينَ",
+      "ar": "الباء في الميم",
+      "en": "Ba into meem"
+     }
+    ]
+   },
+   {
+    "id": "mutaqaribayn",
+    "ar": "إدغام المتقاربين",
+    "en": "Mutaqaribayn",
+    "letters": "ل ر، ق ك",
+    "textAr": [
+     "المتقاربان حرفان تقاربا في المخرج أو الصفات. ويُدغم لحفص اللام في الراء، والقاف في الكاف في ﴿نخلقكم﴾.",
+     "الأشهر في ﴿نخلقكم﴾ الإدغام الكامل، فتُنطق كافًا مشددة ولا يبقى للقاف أثر."
+    ],
+    "textEn": [
+     "These are two letters that are near each other in place or qualities. For Hafs, lam merges into ra, and qaf into kaf in \"nakhluqkum\".",
+     "The better known way in \"nakhluqkum\" is to merge completely: a doubled kaf, with nothing left of the qaf."
+    ],
+    "examples": [
+     {
+      "ayah": "4:158",
+      "surahAr": "النساء",
+      "surahEn": "An-Nisaa",
+      "before": "",
+      "words": "بَل رَّفَعَهُ",
+      "after": "ٱللَّهُ إِلَيۡهِۚ وَكَانَ ٱللَّهُ عَزِيزًا حَكِيمٗا",
+      "ar": "اللام في الراء",
+      "en": "Lam into ra"
+     },
+     {
+      "ayah": "23:93",
+      "surahAr": "المؤمنون",
+      "surahEn": "Al-Muminoon",
+      "before": "",
+      "words": "قُل رَّبِّ",
+      "after": "إِمَّا تُرِيَنِّي مَا يُوعَدُونَ",
+      "ar": "اللام في الراء",
+      "en": "Lam into ra"
+     },
+     {
+      "ayah": "77:20",
+      "surahAr": "المرسلات",
+      "surahEn": "Al-Mursalaat",
+      "before": "أَلَمۡ",
+      "words": "نَخۡلُقكُّم",
+      "after": "مِّن مَّآءٖ مَّهِينٖ",
+      "ar": "القاف في الكاف",
+      "en": "Qaf into kaf"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "makhraj",
+  "ar": "مخارج الحروف",
+  "en": "The letters' articulation",
+  "rules": [
+   {
+    "id": "jawf",
+    "ar": "الجوف",
+    "en": "Al-jawf",
+    "letters": "ا و ي المدية",
+    "textAr": [
+     "الجوف هو الخلاء الممتد في الحلق والفم، ومنه تخرج حروف المد الثلاثة، فلا تعتمد على موضع محدد وتنتهي بانتهاء الهواء."
+    ],
+    "textEn": [
+     "Al-jawf is the empty space of the throat and mouth. The three letters of madd come from it, with no exact point, and end when the breath ends."
+    ],
+    "examples": [
+     {
+      "ayah": "11:49",
+      "surahAr": "هود",
+      "surahEn": "Hud",
+      "before": "تِلۡكَ مِنۡ أَنۢبَآءِ ٱلۡغَيۡبِ",
+      "words": "نُوحِيهَآ",
+      "after": "إِلَيۡكَۖ مَا كُنتَ تَعۡلَمُهَآ أَنتَ وَلَا قَوۡمُكَ مِن قَبۡلِ هَٰذَاۖ فَٱصۡبِرۡۖ إِنَّ ٱلۡعَٰقِبَةَ لِلۡمُتَّقِينَ",
+      "ar": "اجتمعت فيها حروف المد الثلاثة",
+      "en": "It has all three letters of madd"
+     },
+     {
+      "ayah": "101:1",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "",
+      "words": "ٱلۡقَارِعَةُ",
+      "after": "",
+      "ar": "الألف",
+      "en": "Alif"
+     }
+    ]
+   },
+   {
+    "id": "halq",
+    "ar": "الحلق",
+    "en": "The throat",
+    "letters": "ء ه، ع ح، غ خ",
+    "textAr": [
+     "في الحلق ثلاثة مخارج: أقصاه مما يلي الصدر للهمزة والهاء، ووسطه للعين والحاء، وأدناه مما يلي الفم للغين والخاء."
+    ],
+    "textEn": [
+     "The throat has three places: the far end near the chest for hamzah and ha, the middle for ayn and hha, and the near end by the mouth for ghayn and kha."
+    ],
+    "examples": [
+     {
+      "ayah": "1:6",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "ٱهۡدِنَا",
+      "after": "ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
+      "ar": "الهاء من أقصى الحلق",
+      "en": "Ha, from the far end"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ",
+      "words": "أَنۡعَمۡتَ",
+      "after": "عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ",
+      "ar": "العين من وسط الحلق",
+      "en": "Ayn, from the middle"
+     },
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "ٱلۡحَمۡدُ",
+      "after": "لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
+      "ar": "الحاء من وسط الحلق",
+      "en": "Hha, from the middle"
+     },
+     {
+      "ayah": "113:3",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "وَمِن شَرِّ",
+      "words": "غَاسِقٍ",
+      "after": "إِذَا وَقَبَ",
+      "ar": "الغين من أدنى الحلق",
+      "en": "Ghayn, from the near end"
+     },
+     {
+      "ayah": "114:4",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "مِن شَرِّ ٱلۡوَسۡوَاسِ",
+      "words": "ٱلۡخَنَّاسِ",
+      "after": "",
+      "ar": "الخاء من أدنى الحلق",
+      "en": "Kha, from the near end"
+     }
+    ]
+   },
+   {
+    "id": "lisan",
+    "ar": "اللسان",
+    "en": "The tongue",
+    "letters": "ق ك ج ش ي ض ل ن ر ط د ت ص ز س ظ ذ ث",
+    "textAr": [
+     "في اللسان عشرة مخارج لثمانية عشر حرفًا. من أقصاه القاف ثم الكاف، ومن وسطه الجيم والشين والياء غير المدية.",
+     "من حافته الضاد ثم اللام، ومن طرفه بقية الحروف: النون، والراء، والطاء والدال والتاء، والصاد والزاي والسين، والظاء والذال والثاء."
+    ],
+    "textEn": [
+     "The tongue has ten places for eighteen letters. Qaf and then kaf are from its back. Jeem, sheen and the ya that is not a madd are from its middle.",
+     "Dad and then lam are from its side. The others are from its tip: noon, ra, then ta, dal and the light ta, then sad, zay and seen, then zha, dhal and tha."
+    ],
+    "examples": [
+     {
+      "ayah": "113:1",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "",
+      "words": "قُلۡ",
+      "after": "أَعُوذُ بِرَبِّ ٱلۡفَلَقِ",
+      "ar": "القاف من أقصى اللسان",
+      "en": "Qaf, from the back"
+     },
+     {
+      "ayah": "91:1",
+      "surahAr": "الشمس",
+      "surahEn": "Ash-Shams",
+      "before": "",
+      "words": "وَٱلشَّمۡسِ",
+      "after": "وَضُحَىٰهَا",
+      "ar": "الشين من وسط اللسان",
+      "en": "Sheen, from the middle"
+     },
+     {
+      "ayah": "93:1",
+      "surahAr": "الضحى",
+      "surahEn": "Ad-Dhuhaa",
+      "before": "",
+      "words": "وَٱلضُّحَىٰ",
+      "after": "",
+      "ar": "الضاد من حافة اللسان",
+      "en": "Dad, from the side"
+     },
+     {
+      "ayah": "99:1",
+      "surahAr": "الزلزلة",
+      "surahEn": "Az-Zalzala",
+      "before": "إِذَا",
+      "words": "زُلۡزِلَتِ",
+      "after": "ٱلۡأَرۡضُ زِلۡزَالَهَا",
+      "ar": "الزاي من طرف اللسان",
+      "en": "Zay, from the tip"
+     },
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "إِنَّآ أَعۡطَيۡنَٰكَ",
+      "words": "ٱلۡكَوۡثَرَ",
+      "after": "",
+      "ar": "الثاء من طرف اللسان مع أطراف الثنايا العليا",
+      "en": "Tha, from the tip and the upper teeth"
+     }
+    ]
+   },
+   {
+    "id": "shafatan",
+    "ar": "الشفتان",
+    "en": "The lips",
+    "letters": "ف ب م و",
+    "textAr": [
+     "تخرج الفاء من بطن الشفة السفلى مع أطراف الثنايا العليا. وتخرج الباء والميم بانطباق الشفتين، والواو غير المدية بانضمامهما مع فرجة."
+    ],
+    "textEn": [
+     "Fa comes from the inside of the lower lip with the edges of the upper front teeth. Ba and meem come from closing the lips, and the waw that is not a madd from rounding them."
+    ],
+    "examples": [
+     {
+      "ayah": "113:1",
+      "surahAr": "الفلق",
+      "surahEn": "Al-Falaq",
+      "before": "قُلۡ أَعُوذُ بِرَبِّ",
+      "words": "ٱلۡفَلَقِ",
+      "after": "",
+      "ar": "الفاء",
+      "en": "Fa"
+     },
+     {
+      "ayah": "1:1",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "بِسۡمِ",
+      "after": "ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+      "ar": "الباء والميم",
+      "en": "Ba and meem"
+     },
+     {
+      "ayah": "103:1",
+      "surahAr": "العصر",
+      "surahEn": "Al-Asr",
+      "before": "",
+      "words": "وَٱلۡعَصۡرِ",
+      "after": "",
+      "ar": "الواو",
+      "en": "Waw"
+     }
+    ]
+   },
+   {
+    "id": "khayshum",
+    "ar": "الخيشوم",
+    "en": "Al-khayshum",
+    "letters": "الغنة",
+    "textAr": [
+     "الخيشوم أقصى الأنف من الداخل، ومنه تخرج الغنة في النون والميم. أما الحرفان فمخرج النون من طرف اللسان، ومخرج الميم من الشفتين."
+    ],
+    "textEn": [
+     "Al-khayshum is the inside end of the nose. The ghunnah of noon and meem comes from it, while noon itself is from the tip of the tongue and meem from the lips."
+    ],
+    "examples": [
+     {
+      "ayah": "114:1",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "قُلۡ أَعُوذُ بِرَبِّ",
+      "words": "ٱلنَّاسِ",
+      "after": "",
+      "ar": "غنة النون",
+      "en": "Ghunnah of noon"
+     },
+     {
+      "ayah": "78:1",
+      "surahAr": "النبأ",
+      "surahEn": "An-Naba",
+      "before": "",
+      "words": "عَمَّ",
+      "after": "يَتَسَآءَلُونَ",
+      "ar": "غنة الميم",
+      "en": "Ghunnah of meem"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sifat",
+  "ar": "صفات الحروف",
+  "en": "The letters' qualities",
+  "rules": [
+   {
+    "id": "hams",
+    "ar": "الهمس والجهر",
+    "en": "Hams and jahr",
+    "letters": "الهمس: ف ح ث ه ش خ ص س ك ت",
+    "textAr": [
+     "الهمس جريان النَّفَس عند النطق بالحرف، وحروفه عشرة في قولهم «فحثه شخص سكت».",
+     "الجهر ضده، وهو انحباس النَّفَس، وحروفه بقية الحروف. ويظهر الفرق عند سكون الحرف."
+    ],
+    "textEn": [
+     "Hams is breath that flows with the letter. It is in ten letters.",
+     "Jahr is its opposite: the breath is held back, in all the other letters. The difference is clearest with a sukoon."
+    ],
+    "examples": [
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "إِنَّآ أَعۡطَيۡنَٰكَ",
+      "words": "ٱلۡكَوۡثَرَ",
+      "after": "",
+      "ar": "همس الثاء والكاف",
+      "en": "Hams of tha and kaf"
+     },
+     {
+      "ayah": "91:1",
+      "surahAr": "الشمس",
+      "surahEn": "Ash-Shams",
+      "before": "",
+      "words": "وَٱلشَّمۡسِ",
+      "after": "وَضُحَىٰهَا",
+      "ar": "همس الشين والسين",
+      "en": "Hams of sheen and seen"
+     },
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "قُلۡ هُوَ ٱللَّهُ",
+      "words": "أَحَدٌ",
+      "after": "",
+      "ar": "جهر الدال",
+      "en": "Jahr of dal"
+     }
+    ]
+   },
+   {
+    "id": "shiddah",
+    "ar": "الشدة والرخاوة",
+    "en": "Shiddah and rakhawah",
+    "letters": "الشدة: ء ج د ق ط ب ك ت، والتوسط: ل ن ع م ر",
+    "textAr": [
+     "الشدة انحباس الصوت عند النطق بالحرف، وحروفها في «أجد قط بكت». والرخاوة جريان الصوت معه.",
+     "بينهما التوسط، فلا ينحبس الصوت كله ولا يجري كله، وحروفه في «لن عمر»."
+    ],
+    "textEn": [
+     "Shiddah is sound that is held back at the letter, in eight letters. Rakhawah is sound that flows with it.",
+     "Between them is a middle quality, where the sound is neither fully held nor fully flowing, in five letters: lam, noon, ayn, meem and ra."
+    ],
+    "examples": [
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "قُلۡ هُوَ ٱللَّهُ",
+      "words": "أَحَدٌ",
+      "after": "",
+      "ar": "شدة الدال",
+      "en": "Shiddah of dal"
+     },
+     {
+      "ayah": "91:1",
+      "surahAr": "الشمس",
+      "surahEn": "Ash-Shams",
+      "before": "",
+      "words": "وَٱلشَّمۡسِ",
+      "after": "وَضُحَىٰهَا",
+      "ar": "رخاوة السين",
+      "en": "Rakhawah of seen"
+     },
+     {
+      "ayah": "1:5",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "إِيَّاكَ",
+      "words": "نَعۡبُدُ",
+      "after": "وَإِيَّاكَ نَسۡتَعِينُ",
+      "ar": "توسط العين",
+      "en": "The middle quality of ayn"
+     }
+    ]
+   },
+   {
+    "id": "itbaq",
+    "ar": "الإطباق والانفتاح",
+    "en": "Itbaq and infitah",
+    "letters": "الإطباق: ص ض ط ظ",
+    "textAr": [
+     "الإطباق التصاق معظم اللسان بالحنك الأعلى عند النطق بالحرف، فينحصر الصوت بينهما. والانفتاح ضده، وهو في بقية الحروف.",
+     "لولا الإطباق لصارت الطاء دالًا، والصاد سينًا، والظاء ذالًا، فيُحرص عليه."
+    ],
+    "textEn": [
+     "Itbaq is the tongue rising against the roof of the mouth so that the sound is held between them. Infitah is its opposite, in all the other letters.",
+     "Without it the heavy ta would become dal, sad would become seen and zha would become dhal, so take care of it."
+    ],
+    "examples": [
+     {
+      "ayah": "1:6",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱهۡدِنَا",
+      "words": "ٱلصِّرَٰطَ",
+      "after": "ٱلۡمُسۡتَقِيمَ",
+      "ar": "الصاد والطاء",
+      "en": "Sad and ta"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا",
+      "words": "ٱلضَّآلِّينَ",
+      "after": "",
+      "ar": "الضاد",
+      "en": "Dad"
+     },
+     {
+      "ayah": "94:3",
+      "surahAr": "الشرح",
+      "surahEn": "Ash-Sharh",
+      "before": "ٱلَّذِيٓ أَنقَضَ",
+      "words": "ظَهۡرَكَ",
+      "after": "",
+      "ar": "الظاء",
+      "en": "Zha"
+     }
+    ]
+   },
+   {
+    "id": "safeer",
+    "ar": "الصفير",
+    "en": "Safeer",
+    "letters": "ص ز س",
+    "textAr": [
+     "الصفير صوت زائد يخرج من بين الثنايا وطرف اللسان يصاحب هذه الحروف الثلاثة."
+    ],
+    "textEn": [
+     "Safeer is an extra whistling sound between the front teeth and the tip of the tongue. It goes with these three letters."
+    ],
+    "examples": [
+     {
+      "ayah": "94:7",
+      "surahAr": "الشرح",
+      "surahEn": "Ash-Sharh",
+      "before": "فَإِذَا فَرَغۡتَ",
+      "words": "فَٱنصَبۡ",
+      "after": "",
+      "ar": "الصاد",
+      "en": "Sad"
+     },
+     {
+      "ayah": "99:1",
+      "surahAr": "الزلزلة",
+      "surahEn": "Az-Zalzala",
+      "before": "إِذَا",
+      "words": "زُلۡزِلَتِ",
+      "after": "ٱلۡأَرۡضُ زِلۡزَالَهَا",
+      "ar": "الزاي",
+      "en": "Zay"
+     },
+     {
+      "ayah": "114:5",
+      "surahAr": "الناس",
+      "surahEn": "An-Naas",
+      "before": "ٱلَّذِي",
+      "words": "يُوَسۡوِسُ",
+      "after": "فِي صُدُورِ ٱلنَّاسِ",
+      "ar": "السين",
+      "en": "Seen"
+     }
+    ]
+   },
+   {
+    "id": "tafashshi",
+    "ar": "التفشي",
+    "en": "Tafashshi",
+    "letters": "ش",
+    "textAr": [
+     "التفشي انتشار الهواء في الفم عند النطق بالشين حتى يصل إلى الثنايا، ويكون أوضح في الشين المشددة والساكنة."
+    ],
+    "textEn": [
+     "Tafashshi is the spreading of air through the mouth with sheen, until it reaches the front teeth. It is clearest when sheen is doubled or has a sukoon."
+    ],
+    "examples": [
+     {
+      "ayah": "91:1",
+      "surahAr": "الشمس",
+      "surahEn": "Ash-Shams",
+      "before": "",
+      "words": "وَٱلشَّمۡسِ",
+      "after": "وَضُحَىٰهَا",
+      "ar": "شين مشددة",
+      "en": "Doubled sheen"
+     },
+     {
+      "ayah": "106:2",
+      "surahAr": "قريش",
+      "surahEn": "Quraish",
+      "before": "إِۦلَٰفِهِمۡ رِحۡلَةَ",
+      "words": "ٱلشِّتَآءِ",
+      "after": "وَٱلصَّيۡفِ",
+      "ar": "شين مشددة",
+      "en": "Doubled sheen"
+     }
+    ]
+   },
+   {
+    "id": "istitalah",
+    "ar": "الاستطالة",
+    "en": "Istitalah",
+    "letters": "ض",
+    "textAr": [
+     "الاستطالة امتداد مخرج الضاد من أول حافة اللسان إلى آخرها، حتى يقترب من مخرج اللام. وهي صفة للضاد وحدها.",
+     "احذر أن تُنطق الضاد دالًا مفخمة أو ظاءً."
+    ],
+    "textEn": [
+     "Istitalah is the stretch of dad along the side of the tongue from its beginning to its end, until it comes near the place of lam. Only dad has it.",
+     "Take care not to say dad as a heavy dal or as zha."
+    ],
+    "examples": [
+     {
+      "ayah": "93:1",
+      "surahAr": "الضحى",
+      "surahEn": "Ad-Dhuhaa",
+      "before": "",
+      "words": "وَٱلضُّحَىٰ",
+      "after": "",
+      "ar": "الضاد",
+      "en": "Dad"
+     },
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا",
+      "words": "ٱلضَّآلِّينَ",
+      "after": "",
+      "ar": "الضاد",
+      "en": "Dad"
+     }
+    ]
+   },
+   {
+    "id": "takreer",
+    "ar": "تكرير الراء",
+    "en": "Takreer of ra",
+    "letters": "ر",
+    "textAr": [
+     "التكرير قابلية طرف اللسان للارتعاد عند النطق بالراء. وتُذكر هذه الصفة لتُتجنب المبالغة فيها.",
+     "يُلصق طرف اللسان باللثة لصقًا محكمًا مرة واحدة حتى لا تتكرر الراء، وخاصة إذا كانت مشددة. ولا يُبالغ في ذلك حتى ينحبس الصوت فتشبه الراء الطاء."
+    ],
+    "textEn": [
+     "Takreer is the readiness of the tongue's tip to tremble with ra. It is taught so that the reader does not overdo it.",
+     "Press the tip to the gum firmly once, so that ra is not repeated, above all when it is doubled. Do not overdo it until the sound is shut off and ra resembles the heavy ta."
+    ],
+    "examples": [
+     {
+      "ayah": "1:1",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "بِسۡمِ ٱللَّهِ",
+      "words": "ٱلرَّحۡمَٰنِ",
+      "after": "ٱلرَّحِيمِ",
+      "ar": "راء مشددة",
+      "en": "Doubled ra"
+     },
+     {
+      "ayah": "103:1",
+      "surahAr": "العصر",
+      "surahEn": "Al-Asr",
+      "before": "",
+      "words": "وَٱلۡعَصۡرِ",
+      "after": "",
+      "ar": "راء ساكنة عند الوقف",
+      "en": "Ra with sukoon at a stop"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hamzah",
+  "ar": "الهمزات",
+  "en": "Hamzah",
+  "rules": [
+   {
+    "id": "wasl",
+    "ar": "همزة الوصل",
+    "en": "Hamzat al-wasl",
+    "letters": "ٱ",
+    "textAr": [
+     "همزة الوصل تُنطق عند البدء بالكلمة، وتسقط عند وصلها بما قبلها. وعلامتها في المصحف رأس صاد صغيرة فوق الألف.",
+     "يُبدأ بها مفتوحة في «أل»، ومضمومة في الفعل إذا كان ثالثه مضمومًا ضمًا لازمًا، ومكسورة فيما عدا ذلك."
+    ],
+    "textEn": [
+     "This hamzah is said when starting with the word and dropped when joining it to the word before. The Mushaf marks the alif with the small head of a sad.",
+     "It starts with a fathah in \"al\", with a dammah in a verb whose third letter has an original dammah, and with a kasrah otherwise."
+    ],
+    "examples": [
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "ٱلۡحَمۡدُ",
+      "after": "لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
+      "ar": "تُبدأ مفتوحة",
+      "en": "Starts with fathah"
+     },
+     {
+      "ayah": "38:42",
+      "surahAr": "ص",
+      "surahEn": "Saad",
+      "before": "",
+      "words": "ٱرۡكُضۡ",
+      "after": "بِرِجۡلِكَۖ هَٰذَا مُغۡتَسَلُۢ بَارِدٞ وَشَرَابٞ",
+      "ar": "تُبدأ مضمومة",
+      "en": "Starts with dammah"
+     },
+     {
+      "ayah": "1:6",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "",
+      "words": "ٱهۡدِنَا",
+      "after": "ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
+      "ar": "تُبدأ مكسورة",
+      "en": "Starts with kasrah"
+     },
+     {
+      "ayah": "110:1",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "إِذَا جَآءَ",
+      "words": "نَصۡرُ ٱللَّهِ",
+      "after": "وَٱلۡفَتۡحُ",
+      "ar": "تسقط في الوصل",
+      "en": "Dropped when joined"
+     }
+    ]
+   },
+   {
+    "id": "qat",
+    "ar": "همزة القطع",
+    "en": "Hamzat al-qat",
+    "letters": "ء أ إ",
+    "textAr": [
+     "همزة القطع تُنطق دائمًا، في البدء والوصل، وتكون في أول الكلمة ووسطها وآخرها.",
+     "تُنطق واضحة من أقصى الحلق دون مبالغة ولا تسهيل. ولحفص تسهيل الهمزة الثانية في ﴿أأعجمي﴾ في سورة فصلت."
+    ],
+    "textEn": [
+     "This hamzah is always said, starting or joining. It can begin a word, be inside it or end it.",
+     "Say it clearly from the far end of the throat, without force and without softening. Hafs softens the second hamzah of \"a-a'jamiyy\" in Fussilat."
+    ],
+    "examples": [
+     {
+      "ayah": "1:7",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "صِرَٰطَ ٱلَّذِينَ",
+      "words": "أَنۡعَمۡتَ",
+      "after": "عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ",
+      "ar": "في أول الكلمة",
+      "en": "At the start"
+     },
+     {
+      "ayah": "108:1",
+      "surahAr": "الكوثر",
+      "surahEn": "Al-Kawthar",
+      "before": "إِنَّآ",
+      "words": "أَعۡطَيۡنَٰكَ",
+      "after": "ٱلۡكَوۡثَرَ",
+      "ar": "في أول الكلمة",
+      "en": "At the start"
+     },
+     {
+      "ayah": "110:1",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "إِذَا",
+      "words": "جَآءَ",
+      "after": "نَصۡرُ ٱللَّهِ وَٱلۡفَتۡحُ",
+      "ar": "في آخر الكلمة",
+      "en": "At the end"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "waqf",
+  "ar": "الوقف والابتداء",
+  "en": "Stopping and starting",
+  "rules": [
+   {
+    "id": "signs",
+    "ar": "علامات الوقف",
+    "en": "Signs of stopping",
+    "letters": "ۘ ۖ ۗ ۚ ۛ",
+    "textAr": [
+     "الميم الصغيرة للوقف اللازم. و«قلى» للوقف الجائز والوقف أولى، و«صلى» للجائز والوصل أولى، والجيم للجائز مستوي الطرفين.",
+     "النقاط الثلاث لتعانق الوقف: إذا وُقف على أحد الموضعين لم يُوقف على الآخر. وإذا انقطع النَّفَس في غير موضع وقف، يُعاد من كلمة يتم بها المعنى."
+    ],
+    "textEn": [
+     "The small meem means that stopping is needed. \"Qala\" means that stopping is better, \"sala\" that going on is better, and jeem that both are equal.",
+     "The three dots come in pairs: stop at one of the two places and not at the other. When the breath ends elsewhere, go back to a word from which the meaning is whole."
+    ],
+    "examples": [
+     {
+      "ayah": "36:76",
+      "surahAr": "يس",
+      "surahEn": "Yaseen",
+      "before": "فَلَا يَحۡزُنكَ",
+      "words": "قَوۡلُهُمۡۘ",
+      "after": "إِنَّا نَعۡلَمُ مَا يُسِرُّونَ وَمَا يُعۡلِنُونَ",
+      "ar": "ميم صغيرة: وقف لازم",
+      "en": "Small meem: stopping is needed"
+     },
+     {
+      "ayah": "3:34",
+      "surahAr": "آل عمران",
+      "surahEn": "Aal-i-Imraan",
+      "before": "ذُرِّيَّةَۢ بَعۡضُهَا",
+      "words": "مِنۢ بَعۡضٖۗ",
+      "after": "وَٱللَّهُ سَمِيعٌ عَلِيمٌ",
+      "ar": "«قلى»: الوقف أولى",
+      "en": "Qala: stopping is better"
+     },
+     {
+      "ayah": "14:29",
+      "surahAr": "إبراهيم",
+      "surahEn": "Ibrahim",
+      "before": "جَهَنَّمَ",
+      "words": "يَصۡلَوۡنَهَاۖ",
+      "after": "وَبِئۡسَ ٱلۡقَرَارُ",
+      "ar": "«صلى»: الوصل أولى",
+      "en": "Sala: going on is better"
+     },
+     {
+      "ayah": "16:16",
+      "surahAr": "النحل",
+      "surahEn": "An-Nahl",
+      "before": "",
+      "words": "وَعَلَٰمَٰتٖۚ",
+      "after": "وَبِٱلنَّجۡمِ هُمۡ يَهۡتَدُونَ",
+      "ar": "جيم: يستوي الوقف والوصل",
+      "en": "Jeem: both are equal"
+     },
+     {
+      "ayah": "2:2",
+      "surahAr": "البقرة",
+      "surahEn": "Al-Baqara",
+      "before": "ذَٰلِكَ ٱلۡكِتَٰبُ لَا",
+      "words": "رَيۡبَۛ فِيهِۛ",
+      "after": "هُدٗى لِّلۡمُتَّقِينَ",
+      "ar": "تعانق الوقف",
+      "en": "A pair of three dots"
+     }
+    ]
+   },
+   {
+    "id": "sakt",
+    "ar": "السكت",
+    "en": "Sakt",
+    "letters": "ۜ",
+    "textAr": [
+     "السكت قطع الصوت زمنًا يسيرًا دون تنفس، بنية متابعة القراءة. وعلامته في المصحف سين صغيرة.",
+     "لحفص من طريق الشاطبية أربعة مواضع واجبة في الوصل: ﴿عوجا﴾ في الكهف، و﴿مرقدنا﴾ في يس، و﴿من راق﴾ في القيامة، و﴿بل ران﴾ في المطففين."
+    ],
+    "textEn": [
+     "Sakt is stopping the sound for a moment without taking a breath, meaning to go on. The Mushaf marks it with a small seen.",
+     "Hafs, by the way of Ash-Shatibiyyah, has four places where it is needed when going on: in Al-Kahf, Ya-Sin, Al-Qiyamah and Al-Mutaffifin."
+    ],
+    "examples": [
+     {
+      "ayah": "75:27",
+      "surahAr": "القيامة",
+      "surahEn": "Al-Qiyaama",
+      "before": "وَقِيلَ",
+      "words": "مَنۡۜ رَاقٖ",
+      "after": "",
+      "ar": "سكت على النون",
+      "en": "Sakt on noon"
+     },
+     {
+      "ayah": "83:14",
+      "surahAr": "المطففين",
+      "surahEn": "Al-Mutaffifin",
+      "before": "كَلَّاۖ",
+      "words": "بَلۡۜ رَانَ",
+      "after": "عَلَىٰ قُلُوبِهِم مَّا كَانُواْ يَكۡسِبُونَ",
+      "ar": "سكت على اللام",
+      "en": "Sakt on lam"
+     },
+     {
+      "ayah": "36:52",
+      "surahAr": "يس",
+      "surahEn": "Yaseen",
+      "before": "قَالُواْ يَٰوَيۡلَنَا مَنۢ بَعَثَنَا مِن",
+      "words": "مَّرۡقَدِنَاۜۗ",
+      "after": "هَٰذَا مَا وَعَدَ ٱلرَّحۡمَٰنُ وَصَدَقَ ٱلۡمُرۡسَلُونَ",
+      "ar": "سكت على الألف",
+      "en": "Sakt on alif"
+     }
+    ]
+   },
+   {
+    "id": "ending",
+    "ar": "الوقف على آخر الكلمة",
+    "en": "The end of a word at a stop",
+    "letters": "السكون، والروم، والإشمام",
+    "textAr": [
+     "الأصل أن يُوقف بالسكون على آخر الكلمة. وتُبدل التاء المربوطة هاء، ويُبدل تنوين الفتح ألفًا، ويُحذف تنوين الضم والكسر.",
+     "يجوز الرَّوم، وهو النطق ببعض الحركة بصوت خفي، في المضموم والمكسور. ويجوز الإشمام، وهو ضم الشفتين دون صوت، في المضموم وحده. ولا يدخلان التاء المربوطة ولا الحركة العارضة."
+    ],
+    "textEn": [
+     "The rule is to stop with a sukoon. A ta marbutah becomes ha, a tanween of fathah becomes alif, and a tanween of dammah or kasrah is dropped.",
+     "Two other ways are allowed: rawm, a faint part of the vowel, with a dammah or kasrah, and ishmam, rounding the lips without sound, with a dammah only. Neither is used on a ta marbutah or on a vowel that is there only for joining."
+    ],
+    "examples": [
+     {
+      "ayah": "1:2",
+      "surahAr": "الفاتحة",
+      "surahEn": "Al-Faatiha",
+      "before": "ٱلۡحَمۡدُ لِلَّهِ رَبِّ",
+      "words": "ٱلۡعَٰلَمِينَ",
+      "after": "",
+      "ar": "الوقف بالسكون",
+      "en": "Stopping with sukoon"
+     },
+     {
+      "ayah": "101:1",
+      "surahAr": "القارعة",
+      "surahEn": "Al-Qaari'a",
+      "before": "",
+      "words": "ٱلۡقَارِعَةُ",
+      "after": "",
+      "ar": "التاء المربوطة هاء",
+      "en": "Ta marbutah as ha"
+     },
+     {
+      "ayah": "110:3",
+      "surahAr": "النصر",
+      "surahEn": "An-Nasr",
+      "before": "فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَٱسۡتَغۡفِرۡهُۚ إِنَّهُۥ كَانَ",
+      "words": "تَوَّابَۢا",
+      "after": "",
+      "ar": "تنوين الفتح ألفًا",
+      "en": "Tanween of fathah as alif"
+     },
+     {
+      "ayah": "112:1",
+      "surahAr": "الإخلاص",
+      "surahEn": "Al-Ikhlaas",
+      "before": "قُلۡ هُوَ ٱللَّهُ",
+      "words": "أَحَدٌ",
+      "after": "",
+      "ar": "يُحذف تنوين الضم",
+      "en": "The tanween of dammah is dropped"
+     }
+    ]
+   }
+  ]
+ }
+]

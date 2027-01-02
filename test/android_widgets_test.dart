@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_iqraa/home/android_widgets.dart';
 import 'package:quran_iqraa/home/phone_widgets.dart';
+import 'package:quran_iqraa/library/adhkar.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 
 void main() {
@@ -73,11 +74,13 @@ void main() {
     await send('open', {'kind': 'page', 'ref': null, 'page': 296});
     await send('open', {'kind': 'ayah', 'ref': '2:3', 'page': 0});
     await send('open', {'kind': 'play', 'ref': null, 'page': 0});
+    await send('open', {'kind': 'adhkar', 'ref': null, 'page': 0});
     expect(places, [
       isA<OpenSearch>(),
       isA<OpenPage>().having((p) => p.page, 'page', 296),
       isA<OpenAyah>().having((p) => p.ayah, 'ayah', const AyahRef(2, 3)),
       isA<OpenAndPlay>().having((p) => p.ayah, 'ayah', null),
+      isA<OpenAdhkar>(),
     ]);
   });
 
@@ -100,6 +103,26 @@ void main() {
     final json = jsonDecode(shown.last! as String) as Map<String, dynamic>;
     expect((json['player'] as Map)['ref'], '1:2');
     expect((json['reading'] as Map)['page'], 3);
+  });
+
+  test('the reminders are read and set', () async {
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return call.method == 'adhkar'
+          ? '{"allowed":false,"evening":1020}'
+          : null;
+    });
+    final widgets = start();
+    final reminders = await widgets.adhkarReminders();
+    expect(reminders.times, {DayPart.evening: 1020});
+    expect(reminders.allowed, false);
+    await widgets.setAdhkarReminder(DayPart.morning, 330);
+    await widgets.setAdhkarReminder(DayPart.evening, null);
+    expect(calls.skip(1).map((c) => c.arguments), [
+      {'part': 'morning', 'minutes': 330},
+      {'part': 'evening', 'minutes': null},
+    ]);
   });
 
   test('without the other end nothing breaks', () async {

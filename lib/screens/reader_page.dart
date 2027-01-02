@@ -15,6 +15,7 @@ import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
+import '../mushaf/riwaya.dart';
 import '../sdk/mushaf_sdk.dart';
 import '../voice/review_cubit.dart';
 import '../voice/voice_ear.dart';
@@ -46,6 +47,22 @@ void openReader(
     builder: (_) => ReaderPage(page: page, ayah: ayah, review: review),
   ),
 );
+
+/// Opens the Mushaf at [ayah], which is numbered as in Hafs. Where [riwaya] is
+/// numbered otherwise, at its surah.
+void openHafsAyah(
+  BuildContext context,
+  MushafIndex index,
+  Riwaya riwaya,
+  AyahRef ayah,
+) {
+  final page = riwaya.countsAsHafs ? index.pageOf(ayah) : null;
+  if (page != null) {
+    openReader(context, page, ayah: ayah);
+  } else {
+    openReader(context, index.surah(ayah.surah)?.page ?? 1);
+  }
+}
 
 /// The Mushaf. The bars lie over the page, so showing them moves nothing.
 class ReaderPage extends StatefulWidget {

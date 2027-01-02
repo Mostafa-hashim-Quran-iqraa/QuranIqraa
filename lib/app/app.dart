@@ -11,8 +11,10 @@ import '../audio/recitation_cubit.dart';
 import '../audio/reciters_cubit.dart';
 import '../home/lock_cubit.dart';
 import '../home/phone_widgets.dart';
+import '../home/reminders_cubit.dart';
 import '../home/widgets_cubit.dart';
 import '../home/widgets_link.dart';
+import '../library/adhkar.dart';
 import '../library/library.dart';
 import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_settings.dart';
@@ -71,6 +73,7 @@ class QuranApp extends StatelessWidget {
                 ..open(context.read<MushafSettingsCubit>().state.riwaya),
         ),
         BlocProvider(create: (_) => LibraryCubit(store)),
+        BlocProvider(create: (_) => AdhkarCountsCubit(store)),
         BlocProvider.value(value: reciters),
         BlocProvider(
           create: (_) => RecitationCubit(
@@ -82,8 +85,10 @@ class QuranApp extends StatelessWidget {
         BlocProvider(create: (_) => DownloadsCubit(files)),
         BlocProvider.value(value: voiceModel),
         BlocProvider(create: (_) => WidgetsCubit(widgets)),
-        if (widgets case final phone?)
+        if (widgets case final phone?) ...[
           BlocProvider(create: (_) => LockCubit(phone)),
+          BlocProvider(create: (_) => RemindersCubit(phone)),
+        ],
       ],
       child: BlocListener<MushafSettingsCubit, MushafSettings>(
         listenWhen: (a, b) => a.riwaya != b.riwaya,
@@ -107,12 +112,7 @@ class QuranApp extends StatelessWidget {
                 locale: Locale(app.language),
                 supportedLocales: const [Locale('ar'), Locale('en')],
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                home: BlocBuilder<MushafCubit, MushafState>(
-                  buildWhen: (a, b) => a.index != b.index,
-                  builder: (context, state) => state.index == null
-                      ? const SetupPage()
-                      : const HomePage(),
-                ),
+                home: const SetupGate(child: HomePage()),
               ),
             ),
           ),

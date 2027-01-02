@@ -11,13 +11,17 @@ import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
 import '../widgets/ayah_text.dart';
 import '../widgets/controls.dart';
+import 'adhkar_page.dart';
 import 'app_settings_page.dart';
 import 'audio_library_page.dart';
 import 'bookmarks_tab.dart';
+import 'duas_page.dart';
 import 'jump_sheet.dart';
 import 'mistakes_tab.dart';
 import 'reader_page.dart';
 import 'search_page.dart';
+import 'stories_page.dart';
+import 'tajweed_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -213,6 +217,32 @@ class _Header extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Row(
+                spacing: 8,
+                children: [
+                  _Section(
+                    icon: Icons.auto_stories_outlined,
+                    label: s.stories,
+                    onTap: () => push(StoriesPage(index: index)),
+                  ),
+                  _Section(
+                    icon: Icons.graphic_eq_rounded,
+                    label: s.tajweed,
+                    onTap: () => push(TajweedPage(index: index)),
+                  ),
+                  _Section(
+                    icon: Icons.wb_twilight_rounded,
+                    label: s.adhkar,
+                    onTap: () => push(const AdhkarPage()),
+                  ),
+                  _Section(
+                    icon: Icons.volunteer_activism_outlined,
+                    label: s.duasShort,
+                    onTap: () => push(DuasPage(index: index)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -237,6 +267,48 @@ class _HeaderButton extends StatelessWidget {
     tooltip: label,
     onPressed: onTap,
     icon: Icon(icon, color: Palette.onDeep),
+  );
+}
+
+/// A door to what is beside the Mushaf.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Material(
+      color: const Color(0x1FFFFFFF),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 9, 4, 8),
+          child: Column(
+            spacing: 3,
+            children: [
+              Icon(icon, size: 22, color: Palette.goldOnDeep),
+              // Four beside each other, whatever the letters' size is.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: rubik(13, weight: 500, color: Palette.onDeep),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }
 

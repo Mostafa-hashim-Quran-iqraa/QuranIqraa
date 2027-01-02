@@ -105,6 +105,14 @@ class Reciter {
   int get hashCode => id.hashCode;
 }
 
+/// Recites the examples of tajweed, slowly and as a teacher.
+const tajweedTeacher = Reciter(
+  'husary/hafs-an-asim/muallim',
+  'محمود خليل الحصري',
+  'Mahmoud Khalil Al-Husary',
+  type: ReadingType.muallim,
+);
+
 /// Who recites until the reader chooses, and before the list first comes.
 const firstReciter = Reciter(
   'husary/hafs-an-asim/murattal',

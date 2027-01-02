@@ -12,6 +12,7 @@ import '../mushaf/mushaf_cubit.dart';
 import '../mushaf/mushaf_index.dart';
 import '../mushaf/mushaf_settings_cubit.dart';
 import '../mushaf/riwaya.dart';
+import '../screens/adhkar_page.dart';
 import '../screens/reader_page.dart';
 import '../screens/search_page.dart';
 import '../widgets/controls.dart';
@@ -188,6 +189,12 @@ class _WidgetsLinkState extends State<WidgetsLink> {
             MaterialPageRoute<void>(builder: (_) => const SearchPage()),
           ),
         );
+      case OpenAdhkar():
+        unawaited(
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => const AdhkarPage()),
+          ),
+        );
       case OpenPage(:final page):
         openReader(context, page);
       case OpenAyah(:final ayah):
@@ -204,14 +211,8 @@ class _WidgetsLinkState extends State<WidgetsLink> {
     }
   }
 
-  void _openAyah(BuildContext context, MushafIndex index, AyahRef ayah) {
-    final page = _riwaya.countsAsHafs ? index.pageOf(ayah) : null;
-    if (page != null) {
-      openReader(context, page, ayah: ayah);
-    } else {
-      openReader(context, index.surah(ayah.surah)?.page ?? 1);
-    }
-  }
+  void _openAyah(BuildContext context, MushafIndex index, AyahRef ayah) =>
+      openHafsAyah(context, index, _riwaya, ayah);
 
   @override
   Widget build(BuildContext context) => widget.builder(_navigator);

@@ -1,5 +1,7 @@
 package com.iqraa.quran.widgets
 
+import com.iqraa.quran.adhkar.DayPart
+
 /** The words of the widgets and the lock screen, in the app's language and not the phone's. */
 class WidgetTexts(language: String) {
     val arabic = language != "en"
@@ -22,6 +24,14 @@ class WidgetTexts(language: String) {
 
     /** [ref] is "surah:ayah". */
     fun surahAyah(ar: String, en: String, ref: String) = "${surah(ar, en)} • ${ayah(ref)}"
+
+    val adhkarChannel get() = of("التذكير بالأذكار", "Adhkar reminders")
+    val adhkarHint get() = of("حان وقتها، اضغط لقراءتها", "It is time. Tap to read them")
+
+    fun adhkar(part: DayPart) = when (part) {
+        DayPart.MORNING -> of("أذكار الصباح", "Morning adhkar")
+        DayPart.EVENING -> of("أذكار المساء", "Evening adhkar")
+    }
 
     val lockChannel get() = of("آية على شاشة القفل", "Ayah on the lock screen")
 

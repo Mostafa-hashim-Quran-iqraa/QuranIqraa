@@ -49,6 +49,12 @@ flutter:
     - assets/voice/
     # Pictures for the lock screen: CREDITS.txt there says whose each is.
     - assets/lock/
+    # Made by tool/adhkar/make.py.
+    - assets/adhkar/
+    # Made by tool/tajweed/make.py.
+    - assets/tajweed/
+    # Made by tool/stories/make.py.
+    - assets/stories/
   fonts:
     - family: Rubik
       fonts:

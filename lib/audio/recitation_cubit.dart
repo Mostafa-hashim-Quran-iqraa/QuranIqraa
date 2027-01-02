@@ -103,6 +103,9 @@ class RecitationCubit extends Cubit<RecitationState> {
   /// chosen.
   String? _chosen;
   RecitationPlan? _plan;
+
+  /// Recites what is asked for by itself, in place of the reader's reciter.
+  Reciter? _guest;
   RecitationClip? _playing;
 
   /// The playing stopped by itself, or never began: it has to be opened
@@ -140,7 +143,7 @@ class RecitationCubit extends Cubit<RecitationState> {
   void onChange(Change<RecitationState> change) {
     super.onChange(change);
     final ayah = change.nextState.step?.ayah;
-    if (ayah == null || ayah == last) return;
+    if (ayah == null || ayah == last || _guest != null) return;
     last = ayah;
     _store.write(_lastKey, '$ayah');
   }
@@ -185,13 +188,15 @@ class RecitationCubit extends Cubit<RecitationState> {
       emit(state.copyWith(repeat: repeat));
     }
     final plan = _plan = repeat.plan(index, ayah);
+    _guest = null;
     _open(plan.start(ayah));
   }
 
-  /// [ayah] once, and nothing after it. The repeat settings stay for the next
-  /// playing.
-  void playOnly(MushafIndex index, AyahRef ayah) {
-    _plan = RecitationPlan(index: index, from: ayah, to: ayah);
+  /// [ayah] once, or from it to [to], and nothing after. The repeat settings
+  /// stay for the next playing. [by] recites it, and is not chosen for others.
+  void playOnly(MushafIndex index, AyahRef ayah, {AyahRef? to, Reciter? by}) {
+    _plan = RecitationPlan(index: index, from: ayah, to: to ?? ayah);
+    _guest = by;
     _open(RecitationStep(ayah));
   }
 
@@ -217,6 +222,11 @@ class RecitationCubit extends Cubit<RecitationState> {
     emit(state.idle());
   }
 
+  /// What the reader plays goes on.
+  void stopGuest() {
+    if (_guest != null) stop();
+  }
+
   bool get hasPreviousAyah => switch (state.step) {
     final step? => _previous(step) != null || _beforeStart(step) != null,
     null => false,
@@ -224,7 +234,7 @@ class RecitationCubit extends Cubit<RecitationState> {
 
   /// Without a range, the ayah that playing began from is no limit.
   AyahRef? _beforeStart(RecitationStep step) {
-    if (state.repeat.hasRange) return null;
+    if (state.repeat.hasRange || _guest != null) return null;
     var ayah = _plan?.index.before(step.ayah);
     while (ayah != null && state.reciter.broken.contains(ayah)) {
       ayah = _plan?.index.before(ayah);
@@ -274,6 +284,7 @@ class RecitationCubit extends Cubit<RecitationState> {
     final step = state.step;
     final playing = state.playing;
     _chosen = reciter.id;
+    _guest = null;
     emit(state.copyWith(reciter: reciter, position: Duration.zero));
     _save();
     if (step == null) return;
@@ -314,7 +325,7 @@ class RecitationCubit extends Cubit<RecitationState> {
   }
 
   void _open(RecitationStep step, {Duration position = Duration.zero}) {
-    final clip = _playable(step, state.reciter);
+    final clip = _playable(step, _guest ?? state.reciter);
     if (clip == null) {
       _reset();
       emit(state.copyWith(notice: _unavailable(step.file)).idle());
@@ -417,6 +428,7 @@ class RecitationCubit extends Cubit<RecitationState> {
   void _reset() {
     _closed = true;
     _plan = null;
+    _guest = null;
     _playing = null;
     unawaited(_audio.stop());
   }

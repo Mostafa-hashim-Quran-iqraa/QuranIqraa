@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/strings.dart';
 import '../app/theme.dart';
 
 /// One of a few, side by side.
@@ -389,3 +390,39 @@ Future<bool> confirm(
       ),
     ) ??
     false;
+
+/// To the page before and the one after, of [count].
+class PreviousNext extends StatelessWidget {
+  const PreviousNext({
+    required this.at,
+    required this.count,
+    required this.onGo,
+    super.key,
+  });
+
+  final int at;
+  final int count;
+  final ValueChanged<int> onGo;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: at > 0 ? () => onGo(at - 1) : null,
+            child: Text(s.previous),
+          ),
+        ),
+        Expanded(
+          child: FilledButton(
+            onPressed: at + 1 < count ? () => onGo(at + 1) : null,
+            child: Text(s.next),
+          ),
+        ),
+      ],
+    );
+  }
+}

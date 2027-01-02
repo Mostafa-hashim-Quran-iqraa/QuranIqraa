@@ -19,13 +19,15 @@ void main() {
             .listSync(recursive: true)
             .whereType<File>()
             .where((f) => RegExp(r'\.(dart|kt|xml)$').hasMatch(f.path)),
+      for (final folder in ['adhkar', 'stories', 'tajweed'])
+        ...Directory('assets/$folder').listSync().whereType<File>(),
       File('store/LISTING.md'),
       File('store/privacy-policy.html'),
     ];
     final words = RegExp('[\u0621-\u0652]+');
     // "بيتفتح", "ما بنوصلّهاش", "هتتغيّر", "اتسجّل".
     final verbs = RegExp(
-      r'^و?(بيت|بتت|بين|بنج|هتت|هيت|اتس|اتحذ|اتصحّ|اتطب|اتنس|اتغي|اتقف)',
+      r'^و?(بيت(?=.)|بتت|بين(?!$|ه|ك|نا|ي)|بنج|هتت|هيت|اتس|اتحذ|اتصحّ|اتطب|اتنس|اتغي|اتقف)',
     );
     final found = [
       for (final file in texts)

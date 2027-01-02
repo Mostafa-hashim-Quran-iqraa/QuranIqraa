@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import '../library/adhkar.dart';
 import '../mushaf/mushaf_index.dart';
 import 'lock_gallery.dart';
 
@@ -59,6 +60,22 @@ final class OpenAndPlay extends WidgetPlace {
   const OpenAndPlay([this.ayah]);
 
   final AyahRef? ayah;
+}
+
+/// From the reminder: the adhkar of the time it is opened at.
+final class OpenAdhkar extends WidgetPlace {
+  const OpenAdhkar();
+}
+
+/// When the phone reminds of the adhkar, in minutes after midnight.
+class AdhkarReminders {
+  const AdhkarReminders({this.times = const {}, this.allowed = true});
+
+  /// Without those that are off.
+  final Map<DayPart, int> times;
+
+  /// The phone lets the app show them.
+  final bool allowed;
 }
 
 /// What the widgets show of the app.
@@ -437,6 +454,11 @@ abstract interface class PhoneWidgets {
 
   /// The phone asks the reader, when it must. True when they are allowed.
   Future<bool> askNotifications();
+
+  Future<AdhkarReminders> adhkarReminders();
+
+  /// Null turns it off.
+  Future<void> setAdhkarReminder(DayPart part, int? minutes);
 
   Future<void> openNotificationSettings();
 }

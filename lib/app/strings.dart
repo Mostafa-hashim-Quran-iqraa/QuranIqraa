@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../audio/reciters.dart';
 import '../home/lock_gallery.dart';
 import '../home/phone_widgets.dart';
+import '../library/adhkar.dart';
 import '../library/mistake.dart';
 import '../mushaf/mushaf_settings.dart';
 
@@ -570,6 +571,78 @@ class S {
   String get commercialRegister => _('السجل التجاري', 'Commercial register');
   String get chamber => _('عضوية الغرفة التجارية', 'Chamber of commerce');
   String get site => _('الموقع', 'Website');
+
+  // The rules of tajweed.
+  String get tajweed => _('التجويد', 'Tajweed');
+  String get tajweedRulesTitle => _('قواعد التجويد', 'Rules of tajweed');
+  String get tajweedHint => _(
+    'برواية حفص عن عاصم. هذا الشرح يعينك على التعلم، ولا يغني عن التلقي من معلم متقن.',
+    "As in Hafs 'an 'Asim. It helps you to learn, and does not replace a skilled teacher.",
+  );
+  String get letters => _('الحروف', 'Letters');
+  String get examples => _('أمثلة', 'Examples');
+  String examplesHint(Reciter reciter) => _(
+    'الموضع ملوّن، بصوت الشيخ ${reciter.nameAr}',
+    'The place is coloured. Recited by ${reciter.nameEn}',
+  );
+
+  // The stories of the prophets.
+  String get stories => _('القصص', 'Stories');
+  String get storiesTitle => _('قصص الأنبياء', 'Stories of the prophets');
+  String get storiesHint => _(
+    'من القرآن الكريم وحده، ومع كل قصة آيات منها',
+    'From the Quran alone, with some of its ayahs in each',
+  );
+  String get anotherStory => _('قصة أخرى', 'Another story');
+  String get mushafReady => _('المصحف جاهز', 'The Mushaf is ready');
+  String get downloadDone => _('اكتمل التحميل', 'Downloaded');
+  String get start => _('ابدأ', 'Start');
+
+  String get next => _('التالي', 'Next');
+  String get previous => _('السابق', 'Previous');
+
+  // The adhkar and the duas.
+  String get duasShort => _('الأدعية', 'Duas');
+  String get adhkar => _('الأذكار', 'Adhkar');
+  String get duas => _('أدعية القرآن', 'Duas of the Quran');
+  String dayPart(DayPart part) => switch (part) {
+    DayPart.morning => _('أذكار الصباح', 'Morning'),
+    DayPart.evening => _('أذكار المساء', 'Evening'),
+  };
+  String adhkarDone(int done, int all) =>
+      _('اكتمل $done من $all', '$done of $all done');
+  String get adhkarAllDone =>
+      _('أتممتَ الأذكار، تقبّل الله منك', 'All done. May Allah accept it');
+  String saidOf(int said, int times) => _('$said من $times', '$said of $times');
+  String get startOver => _('ابدأ من جديد', 'Start over');
+  String get adhkarReminder => _('التذكير بالأذكار', 'Reminders');
+  String get adhkarReminderOff =>
+      _('غير مفعّل، اضغط لاختيار الوقت', 'Off. Tap to choose a time');
+  String get adhkarReminderHint => _(
+    'قد يأتي التذكير قبل موعده أو بعده بدقائق',
+    'A reminder may come a few minutes early or late',
+  );
+  String reminderRange(DayPart part) => switch (part) {
+    DayPart.morning => _(
+      'اختر وقتًا بين 3:00 صباحًا و1:59 ظهرًا',
+      'Choose a time between 3:00 AM and 1:59 PM',
+    ),
+    DayPart.evening => _(
+      'اختر وقتًا بين 2:00 ظهرًا و2:59 بعد منتصف الليل',
+      'Choose a time between 2:00 PM and 2:59 AM',
+    ),
+  };
+  String get remindersForbidden => _(
+    'إشعارات التطبيق مغلقة في الهاتف، اضغط لفتح الإعدادات',
+    'The phone blocks the app\'s notifications. Tap for its settings',
+  );
+  String passage(Passage passage) {
+    final (from, to) = (passage.from.ayah, passage.to.ayah);
+    final surah = name(passage.surahAr, passage.surahEn);
+    return from == to
+        ? place(surah, from)
+        : _('$surah، الآيات $from-$to', '$surah, ayahs $from-$to');
+  }
 
   String get privacy => _('سياسة الخصوصية', 'Privacy policy');
   String get version => _('الإصدار', 'Version');

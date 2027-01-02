@@ -8,6 +8,7 @@ import 'package:quran_iqraa/audio/recitation_audio.dart';
 import 'package:quran_iqraa/audio/reciters.dart';
 import 'package:quran_iqraa/home/lock_gallery.dart';
 import 'package:quran_iqraa/home/phone_widgets.dart';
+import 'package:quran_iqraa/library/adhkar.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/mushaf/riwaya.dart';
@@ -115,6 +116,9 @@ class FakeMushafSdk implements MushafSdk {
   /// Until it is completed the Mushaf is not ready.
   Completer<void>? opening;
 
+  /// What a first download tells, in place of a Mushaf that is here.
+  StreamController<SdkSetup>? downloading;
+
   @override
   bool get supportsFrames => false;
 
@@ -124,6 +128,10 @@ class FakeMushafSdk implements MushafSdk {
   @override
   Stream<SdkSetup> prepare(Riwaya riwaya) async* {
     await opening?.future;
+    if (downloading case final told?) {
+      yield* told.stream;
+      return;
+    }
     if (failsOnce) {
       failsOnce = false;
       yield const SdkFailed();
@@ -471,6 +479,16 @@ class FakePhoneWidgets implements PhoneWidgets {
     asked++;
     return allowsNotifications;
   }
+
+  final reminders = <DayPart, int>{};
+
+  @override
+  Future<AdhkarReminders> adhkarReminders() async =>
+      AdhkarReminders(times: {...reminders}, allowed: allowsNotifications);
+
+  @override
+  Future<void> setAdhkarReminder(DayPart part, int? minutes) async =>
+      minutes == null ? reminders.remove(part) : reminders[part] = minutes;
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;

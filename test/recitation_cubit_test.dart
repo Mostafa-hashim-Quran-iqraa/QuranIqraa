@@ -163,6 +163,53 @@ void main() {
     expect(cubit.state.notice!.ayah, const AyahRef(3, 2));
   });
 
+  test('some ayahs asked for by themselves end with the last of them', () {
+    cubit.playOnly(index, const AyahRef(2, 2), to: const AyahRef(2, 3));
+    expect(cubit.state.step!.ayah, const AyahRef(2, 2));
+    audio.finishClip();
+    expect(cubit.state.step!.ayah, const AyahRef(2, 3));
+    audio.finishClip();
+    expect(cubit.state.step, null);
+  });
+
+  group('a guest', () {
+    const guest = Reciter('guest/hafs-an-asim/muallim', 'ضيف', 'Guest');
+
+    test('recites one ayah, and the reader keeps the reciter', () {
+      final reciter = cubit.state.reciter;
+      cubit.playOnly(index, const AyahRef(2, 2), by: guest);
+      expect(audio.clip!.reciter, guest);
+      expect(cubit.state.reciter, reciter);
+      audio.finishClip();
+      expect(cubit.state.step, null);
+      cubit.playFrom(index, const AyahRef(2, 2));
+      expect(audio.clip!.reciter, reciter);
+    });
+
+    test('goes on after a cut with the same voice', () {
+      cubit.playOnly(index, const AyahRef(2, 2), by: guest);
+      audio.fail(RecitationProblem.offline);
+      cubit.resume();
+      expect(audio.clip!.reciter, guest);
+    });
+
+    test('does not move the place the reader stopped at', () {
+      cubit.playFrom(index, const AyahRef(2, 3));
+      cubit.playOnly(index, const AyahRef(1, 2), by: guest);
+      expect(cubit.last, const AyahRef(2, 3));
+      expect(cubit.hasPreviousAyah, false);
+    });
+
+    test('leaves with its page, and the reader\'s own playing stays', () {
+      cubit.playOnly(index, const AyahRef(2, 2), by: guest);
+      cubit.stopGuest();
+      expect(cubit.state.step, null);
+      cubit.playFrom(index, const AyahRef(2, 2));
+      cubit.stopGuest();
+      expect(cubit.state.step!.ayah, const AyahRef(2, 2));
+    });
+  });
+
   test('previous goes back past where the playing began', () {
     cubit.playFrom(index, const AyahRef(2, 2));
     expect(cubit.hasPreviousAyah, true);

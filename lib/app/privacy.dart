@@ -17,7 +17,7 @@ const privacyAr = <(String?, String)>[
   ),
   (
     'صورة شاشة القفل',
-    'إذا اخترت صورة من المعرض خلفية للآية، أخذ التطبيق هذه الصورة فقط. وتبقى نسخة الصورة على هاتفك وحده: لا تُرفع، ولا تدخل في النسخ الاحتياطي ولا في النسخة التي تصدّرها. وتُحذف عندما تضغط "إزالة صورتي" أو تختار غيرها أو تحذف التطبيق. ولا يُطلب إذن الإشعارات إلا إذا اخترت ظهور الآية في إشعار.',
+    'إذا اخترت صورة من المعرض خلفية للآية، أخذ التطبيق هذه الصورة فقط. وتبقى نسخة الصورة على هاتفك وحده: لا تُرفع، ولا تدخل في النسخ الاحتياطي ولا في النسخة التي تصدّرها. وتُحذف عندما تضغط "إزالة صورتي" أو تختار غيرها أو تحذف التطبيق. ولا يُطلب إذن الإشعارات إلا إذا اخترت ظهور الآية في إشعار، أو التذكير بالأذكار.',
   ),
   (
     'الإنترنت',
@@ -33,7 +33,7 @@ const privacyAr = <(String?, String)>[
   ),
   (
     'التواصل',
-    'iqraamobileapp@gmail.com. إذا تغيّرت هذه السياسة فستجد النسخة الجديدة هنا. آخر تحديث: 28 ديسمبر 2026.',
+    'iqraamobileapp@gmail.com. إذا تغيّرت هذه السياسة فستجد النسخة الجديدة هنا. آخر تحديث: 2 يناير 2027.',
   ),
 ];
 
@@ -56,7 +56,7 @@ const privacyEn = <(String?, String)>[
   ),
   (
     'The lock screen photo',
-    'If you pick a photo from the gallery for the ayah, the app takes that photo only. The photo\'s copy stays on your phone: it is not uploaded, and is in neither the phone\'s backup nor the one you export. It is deleted when you press "Remove my photo", pick another or delete the app. Permission for notifications is asked for only if you choose to have the ayah in one.',
+    'If you pick a photo from the gallery for the ayah, the app takes that photo only. The photo\'s copy stays on your phone: it is not uploaded, and is in neither the phone\'s backup nor the one you export. It is deleted when you press "Remove my photo", pick another or delete the app. Permission for notifications is asked for only if you choose to have the ayah in one, or to be reminded of the adhkar.',
   ),
   (
     'The internet',
@@ -72,6 +72,6 @@ const privacyEn = <(String?, String)>[
   ),
   (
     'Contact',
-    'iqraamobileapp@gmail.com. If this policy changes, the new one will be here. Last updated: 28 December 2026.',
+    'iqraamobileapp@gmail.com. If this policy changes, the new one will be here. Last updated: 2 January 2027.',
   ),
 ];

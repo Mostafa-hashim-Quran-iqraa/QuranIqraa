@@ -3,6 +3,8 @@ package com.iqraa.quran.widgets
 import android.content.Context
 import android.content.Intent
 import com.iqraa.quran.PlayerRest
+import com.iqraa.quran.adhkar.AdhkarReminder
+import com.iqraa.quran.adhkar.DayPart
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -27,6 +29,8 @@ object WidgetBridge {
         channel = MethodChannel(engine.dartExecutor.binaryMessenger, "com.iqraa.quran/widgets").apply {
             setMethodCallHandler { call, result -> answer(app, call, result) }
         }
+        // Some phones drop the alarms of an app that they close.
+        AdhkarReminder(app).plan()
         // Flutter keeps it until the app listens, and then it is answered.
         call("hello", null) { listens -> if (listens && this.engine === engine) queue.ready() }
     }
@@ -81,6 +85,12 @@ object WidgetBridge {
                 val style = keyed<WidgetStyle>(call.argument("style"))
                 if (kind == null || style == null) return result.error("unknown", null, null)
                 result.success(HomeWidgets.preview(context, kind, style))
+            }
+            "adhkar" -> result.success(AdhkarReminder(context).status())
+            "setAdhkar" -> {
+                val part = DayPart.of(call.argument("part")) ?: return result.error("unknown", null, null)
+                AdhkarReminder(context).set(part, call.argument<Int>("minutes"))
+                result.success(null)
             }
             else -> if (!LockBridge.answer(context, call, result)) result.notImplemented()
         }
