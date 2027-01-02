@@ -40,6 +40,12 @@
 • المراجعة بالصوت: اقرأ والتطبيق يتابعك في الصفحة وينبّهك إلى ما يحتاج إلى مراجعة
 • تسجيل الأخطاء على الكلمات بحسب أحكام التجويد، ومتابعة ما صُحّح منها
 
+التعلّم والأذكار
+• أذكار الصباح والمساء بمصادرها وعدّادها، مع تذكير يومي تختار وقته
+• أدعية الأنبياء وأدعية القرآن
+• قواعد التجويد برواية حفص، بأمثلة ملوّنة ومسموعة
+• قصص الأنبياء من القرآن الكريم وحده
+
 البحث والتنظيم
 • البحث باسم السورة أو بكلمات من الآية أو بصوتك
 • حفظ الآيات وتصنيفها ومشاركتها
@@ -60,7 +66,7 @@
 ### الجديد في هذا الإصدار
 
 ```text
-الإشعارات لم تعد توقف التلاوة، والمشغّل يبقى في الإشعارات بعد الإيقاف المؤقت. والآية على خلفية القفل وفي الإشعار الصامت معًا. وصور للكعبة والمساجد لشاشة القفل، مع تحريك الصورة وتكبيرها. ولغة التطبيق عربية فصحى.
+جديد: أذكار الصباح والمساء مع تذكير يومي، وأدعية القرآن، وشرح لقواعد التجويد بأمثلة مسموعة، وقصص الأنبياء من القرآن الكريم، وتظهر أيضًا أثناء التحميل. وأزرار الصوت تقلّب صفحات المصحف، ويمكن إيقافها من الإعدادات. وإصلاح لظهور الآية على شاشة القفل.
 ```
 
 ### النص البديل للصور
@@ -115,6 +121,12 @@ Reviewing
 • Review by voice: recite, and the app follows you on the page and points out what needs another look
 • Mark mistakes on words by their tajweed rule, and see which are corrected
 
+Learning and adhkar
+• Morning and evening adhkar with their sources and a counter, and a daily reminder at your time
+• The duas of the prophets and of the Quran
+• The tajweed rules of Hafs, with coloured examples to hear
+• Stories of the prophets, from the Quran alone
+
 Search and order
 • Search by a surah's name, by words of an ayah, or by voice
 • Save, tag and share ayahs
@@ -135,7 +147,7 @@ The app needs the internet to download the Mushaf's files when it is first opene
 ### What's new
 
 ```text
-Notifications no longer stop the recitation, and the paused player stays in your notifications. The ayah can be on the lock wallpaper and in the silent notification together. Pictures of the Kaaba and mosques for the lock screen, and any picture can be moved and zoomed.
+New: morning and evening adhkar with a daily reminder, the Quran's duas, tajweed rules explained with examples to hear, and stories of the prophets from the Quran, shown during downloads too. The volume keys turn the Mushaf's pages; you can switch this off in the settings. A fix for the ayah on the lock screen.
 ```
 
 ### Alt text
