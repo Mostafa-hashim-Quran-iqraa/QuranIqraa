@@ -7,7 +7,7 @@ class AppSettings {
   const AppSettings({
     this.theme = ThemeMode.system,
     this.language = 'ar',
-    this.volumeKeys = false,
+    this.volumeKeys = true,
     this.keepAwake = true,
   });
 
@@ -15,6 +15,8 @@ class AppSettings {
 
   /// "ar" or "en". Arabic until the reader chooses, whatever the phone's is.
   final String language;
+
+  /// In the Mushaf, while nothing recites.
   final bool volumeKeys;
   final bool keepAwake;
 }
@@ -33,7 +35,9 @@ class AppSettingsCubit extends Cubit<AppSettings> {
           ThemeMode.values.where((m) => m.name == json['theme']).firstOrNull ??
           ThemeMode.system,
       language: json['language'] == 'en' ? 'en' : 'ar',
-      volumeKeys: json['volumeKeys'] == true,
+      // Until 1.5.0 it was 'volumeKeys', off at first, and written with every
+      // other choice: its "off" is not the reader's.
+      volumeKeys: json['turnWithVolume'] != false,
       keepAwake: json['keepAwake'] != false,
     );
   }
@@ -43,7 +47,7 @@ class AppSettingsCubit extends Cubit<AppSettings> {
     _store.write(_key, {
       'theme': s.theme.name,
       'language': s.language,
-      'volumeKeys': s.volumeKeys,
+      'turnWithVolume': s.volumeKeys,
       'keepAwake': s.keepAwake,
     });
   }

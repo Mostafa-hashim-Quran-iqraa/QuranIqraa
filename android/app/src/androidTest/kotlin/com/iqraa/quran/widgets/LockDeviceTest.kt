@@ -10,6 +10,8 @@ import android.os.Build
 import android.util.Size
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,7 +24,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The real wallpaper and notification. It takes the lock wallpaper away, so it runs on an emulator only. */
+/**
+ * The real wallpaper and notification. It takes the lock wallpaper away, so it runs on an emulator, or where the
+ * phone's owner agreed: `-e lockWallpaper agreed`. The home screen's is changed on an emulator only.
+ */
 @RunWith(AndroidJUnit4::class)
 class LockDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -32,12 +37,13 @@ class LockDeviceTest {
     private val ayahs = Ayahs.of(context)
     private val first = ayahs.find("94:6")!!
     private val long = ayahs.all.maxBy { it.text.length }
+    private val emulator = Build.HARDWARE == "ranchu"
     private lateinit var store: WidgetStore
     private lateinit var lock: LockScreen
 
     @Before
     fun start() {
-        assumeTrue(Build.HARDWARE == "ranchu")
+        assumeTrue(emulator || InstrumentationRegistry.getArguments().getString("lockWallpaper") == "agreed")
         folder.deleteRecursively()
         store = WidgetStore(folder)
         lock = LockScreen(store, LockWallpaper(context), LockNotification(context), folder)
@@ -46,7 +52,7 @@ class LockDeviceTest {
 
     @After
     fun end() {
-        if (Build.HARDWARE == "ranchu") wallpapers.clear(WallpaperManager.FLAG_LOCK)
+        if (emulator) wallpapers.clear(WallpaperManager.FLAG_LOCK)
         folder.deleteRecursively()
     }
 
@@ -73,7 +79,44 @@ class LockDeviceTest {
     }
 
     @Test
+    fun theNumberIsKnownBeforeThePictureIsWritten() {
+        val numbers = mutableListOf<Int>()
+        val id = LockWallpaper(context).set(LockPicture(LockSettings(), null, first)) { numbers += it }
+        assertEquals(listOf(id), numbers)
+        assertEquals(id, wallpapers.getWallpaperId(WallpaperManager.FLAG_LOCK))
+    }
+
+    /** They used to cancel the work while it wrote the wallpaper, and the phone then froze the app. */
+    @Test
+    fun updatesOfTheWidgetsDoNotStopIt() {
+        val real = WidgetStore.of(context)
+        val before = real.read()
+        val work = WorkManager.getInstance(context)
+        try {
+            AyahWork.background.submit { LockWallpaper.lockOf(context).apply(LockSettings(), first) }.get()
+            real.change { it.copy(ayah = long.ref) }
+            AyahWork.refresh(context)
+            val asked = work.getWorkInfosForUniqueWork(LockWork.NAME).get().map { it.id }
+            repeat(15) {
+                AyahWork.refresh(context)
+                Thread.sleep(100)
+            }
+            val ends = asked.map { id ->
+                generateSequence { work.getWorkInfoById(id).get()?.state.also { Thread.sleep(200) } }
+                    .take(100).firstOrNull { it.isFinished }
+            }
+            assertTrue(ends.isNotEmpty() && ends.all { it == WorkInfo.State.SUCCEEDED })
+            assertEquals(real.read().ayah, real.read().lock.ayah)
+            assertTrue(LockWallpaper.lockOf(context).check())
+        } finally {
+            work.cancelUniqueWork(LockWork.NAME)
+            real.change { before }
+        }
+    }
+
+    @Test
     fun anotherHomeWallpaperIsNotAnotherLockWallpaper() {
+        assumeTrue(emulator)
         lock.apply(LockSettings(), first)
         wallpapers.setBitmap(photo(), null, false, WallpaperManager.FLAG_SYSTEM)
         assertTrue(lock.check())

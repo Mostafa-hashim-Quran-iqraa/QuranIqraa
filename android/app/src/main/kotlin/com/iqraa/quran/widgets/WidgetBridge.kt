@@ -69,7 +69,7 @@ object WidgetBridge {
                 WidgetStore.of(context).change {
                     if (it.change == change) it else it.copy(change = change, nextAt = null)
                 }
-                AyahWork.refreshAll(context)
+                AyahWork.refresh(context)
                 result.success(null)
             }
             "add" -> {
@@ -107,7 +107,7 @@ object WidgetBridge {
                 reading = json.optJSONObject("reading")?.let(WidgetState::readReading) ?: it.reading,
             )
         }
-        AyahWork.refreshAll(context)
+        AyahWork.refresh(context)
     }
 
     private fun call(method: String, arguments: Any?, done: (listens: Boolean) -> Unit) {

@@ -91,6 +91,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Not by the focus: a field or a sheet takes it, and may not give it back.
+    HardwareKeyboard.instance.addHandler(_onKey);
     _review = ReviewCubit(
       ear: context.read(),
       library: _library,
@@ -116,6 +118,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _save();
     }
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_onKey);
     unawaited(_review.close());
     _turner.dispose();
     _wide.dispose();
@@ -186,20 +189,28 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     if (_pressed != null) setState(() => _pressed = null);
   }
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+  /// The volume keys turn the page, as by hand. While it recites they are the
+  /// volume, and under another page or sheet too.
+  bool _onKey(KeyEvent event) {
     final by = switch (event.logicalKey) {
       LogicalKeyboardKey.audioVolumeDown => 1,
       LogicalKeyboardKey.audioVolumeUp => -1,
       _ => 0,
     };
-    if (by == 0 || !context.read<AppSettingsCubit>().state.volumeKeys) {
-      return KeyEventResult.ignored;
+    if (by == 0 ||
+        !context.read<AppSettingsCubit>().state.volumeKeys ||
+        context.read<RecitationCubit>().state.playing ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return false;
     }
     if (event is KeyDownEvent) {
       final next = _page + by;
-      if (next >= 1 && next <= mushafPages) _goTo(next);
+      if (next >= 1 && next <= mushafPages) {
+        _turningTo = null;
+        _turner.goTo(next);
+      }
     }
-    return KeyEventResult.handled;
+    return true;
   }
 
   /// Turns with the recitation, unless the reader has turned away from it.
@@ -364,7 +375,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                     resizeToAvoidBottomInset: false,
                     body: Focus(
                       autofocus: true,
-                      onKeyEvent: _onKey,
                       child: Stack(
                         children: [
                           Positioned.fill(

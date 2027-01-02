@@ -16,6 +16,8 @@ import android.os.ParcelFileDescriptor
 import android.util.DisplayMetrics
 import android.util.Size
 import android.view.Display
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -48,17 +50,31 @@ class LockWallpaper(private val context: Context) : LockPaper {
         }
     }
 
-    override fun set(picture: LockPicture): Int {
+    override fun set(picture: LockPicture, started: (Int) -> Unit): Int {
         val language = WidgetStore.of(context).read().language
         val drawn = LockDrawing(context, language).whole(picture, screen(context)) ?: return 0
+        val whole = ByteArrayOutputStream()
+        drawn.compress(Bitmap.CompressFormat.PNG, 100, whole)
+        drawn.recycle()
         return try {
             // Not in the phone's backup: the photo stays on this phone.
-            manager.setBitmap(drawn, null, false, WallpaperManager.FLAG_LOCK)
+            manager.setStream(Heard(whole.toByteArray()) { started(id()) }, null, false, WallpaperManager.FLAG_LOCK)
         } catch (_: IOException) {
             0
-        } finally {
-            drawn.recycle()
         }
+    }
+
+    /** Tells when it is read first: by then the system has given the wallpaper its number. */
+    private class Heard(bytes: ByteArray, private var first: (() -> Unit)?) : ByteArrayInputStream(bytes) {
+        private fun hear() {
+            val tell = first
+            first = null
+            tell?.invoke()
+        }
+
+        override fun read(): Int = hear().let { super.read() }
+
+        override fun read(to: ByteArray, at: Int, length: Int): Int = hear().let { super.read(to, at, length) }
     }
 
     override fun clear() {

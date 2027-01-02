@@ -128,10 +128,7 @@ class Restarted : BroadcastReceiver() {
         AyahWork.background.execute {
             try {
                 AyahWork.refresh(app)
-                AyahWork.lockScreen(app) {
-                    follow(it)
-                    restarted(it)
-                }
+                AyahWork.lockScreen(app) { restarted(it) }
             } finally {
                 pending.finish()
             }

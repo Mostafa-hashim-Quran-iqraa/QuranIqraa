@@ -166,8 +166,11 @@ interface LockPaper {
     /** Writes the picture that is there to [to]. False when there is none to read, such as a moving one. */
     fun read(to: File): Boolean
 
-    /** The number it got; 0 when it was not set. */
-    fun set(picture: LockPicture): Int
+    /**
+     * The number it got; 0 when it was not set. [started] hears it before the picture is written: that takes seconds,
+     * and the phone may freeze or end the app half way.
+     */
+    fun set(picture: LockPicture, started: (Int) -> Unit): Int
 
     fun clear()
 }
@@ -213,13 +216,18 @@ class LockScreen(
         val usesPhoto = settings.background == LockSettings.PHOTO
         val picture = if (!usesPhoto) null else listOf(draft, photo).firstOrNull { it.exists() } ?: return LockResult.FAILED
         if (!agreed && !ours()) return LockResult.NOT_OURS
-        val id = put(LockPicture(settings, picture, ayah))
+        val id = put(LockPicture(settings, picture, ayah)) { started ->
+            if (usesPhoto && draft.exists()) {
+                photo.delete()
+                draft.renameTo(photo)
+            }
+            store.change {
+                val half = LockState(on = true, settings = settings, paperId = started, fixedOnly = !paper.tells())
+                it.copy(ayah = ayah.ref, lock = half)
+            }
+        }
         if (id == 0) return LockResult.FAILED
         val fixedOnly = !paper.tells() || paper.id() != id
-        if (usesPhoto && draft.exists()) {
-            photo.delete()
-            draft.renameTo(photo)
-        }
         keep(ayah) {
             it.copy(lock = LockState(on = true, settings = settings, paperId = id, ayah = ayah.ref, fixedOnly = fixedOnly))
         }
@@ -251,8 +259,8 @@ class LockScreen(
     private fun ours() = !lock.fixedOnly && check()
 
     /** 0 too when the phone's own service breaks, or there is no memory for the picture. */
-    private fun put(picture: LockPicture): Int = try {
-        paper.set(picture)
+    private fun put(picture: LockPicture, started: (Int) -> Unit): Int = try {
+        paper.set(picture, started)
     } catch (_: RuntimeException) {
         0
     } catch (_: OutOfMemoryError) {
@@ -294,7 +302,9 @@ class LockScreen(
         // The notification first: the wallpaper takes a second, and may fail.
         if (checkNotice() && store.read().notice.ayah != ayah.ref) tell(ayah)
         if (!check() || lock.fixedOnly || lock.ayah == ayah.ref) return
-        val id = put(LockPicture(lock.settings, photo.takeIf { lock.settings.background == LockSettings.PHOTO }, ayah))
+        val picture = LockPicture(lock.settings, photo.takeIf { lock.settings.background == LockSettings.PHOTO }, ayah)
+        // Without an ayah until it is whole, so one that is cut off is ours, and is set again.
+        val id = put(picture) { started -> store.change { it.copy(lock = it.lock.copy(paperId = started, ayah = null)) } }
         if (id != 0) store.change { it.copy(lock = it.lock.copy(paperId = id, ayah = ayah.ref)) }
     }
 
@@ -350,7 +360,7 @@ class LockScreen(
             return StopResult.NOT_OURS
         }
         val back = now.settings.background == LockSettings.PHOTO && photo.exists() &&
-            put(LockPicture(now.settings, photo, null)) != 0
+            put(LockPicture(now.settings, photo, null)) { store.change { it.copy(lock = it.lock.copy(on = false)) } } != 0
         if (!back) paper.clear()
         store.change { it.copy(lock = it.lock.copy(on = false, changedOutside = false)) }
         return if (back) StopResult.PHOTO_BACK else StopResult.REMOVED

@@ -43,6 +43,10 @@ data class WidgetState(
     val lock: LockState = LockState(),
     val notice: NoticeState = NoticeState(),
 ) {
+    /** The ayah of now is not on the lock screen yet, or was cut off half way. */
+    val lockBehind: Boolean
+        get() = (lock.on && !lock.fixedOnly && lock.ayah != ayah) || (notice.on && notice.ayah != ayah)
+
     fun style(kind: WidgetKind): WidgetStyle = styles[kind] ?: WidgetStyle.GREEN
 
     fun toJson(): JSONObject = JSONObject()

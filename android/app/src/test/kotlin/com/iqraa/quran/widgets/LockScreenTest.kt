@@ -4,6 +4,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,12 +33,17 @@ class LockScreenTest {
 
         override fun id() = if (tellsNumber) number else -1
 
-        override fun set(picture: LockPicture): Int {
+        /** The phone ends the app while the picture is written. The system took it already, with a new number. */
+        var ends = false
+
+        override fun set(picture: LockPicture, started: (Int) -> Unit): Int {
             if (breaks) throw SecurityException("no")
             if (fails) return 0
             pictures += picture
             photos += picture.photo?.readText()
-            return ++number
+            started(++number)
+            if (ends) throw Ended()
+            return number
         }
 
         override fun clear() {
@@ -59,6 +65,8 @@ class LockScreenTest {
             number += 2
         }
     }
+
+    private class Ended : Error()
 
     private class FakeNotice : LockNotice {
         var isAllowed = true
@@ -161,6 +169,66 @@ class LockScreenTest {
         lock.turn(second)
         assertEquals(listOf(first, second), paper.pictures.map { it.ayah })
         assertTrue(lock.check())
+    }
+
+    /** The app runs again later: what it kept is all that it knows. */
+    private fun ended(work: () -> Unit) {
+        paper.ends = true
+        assertThrows(Ended::class.java) { work() }
+        paper.ends = false
+        lock = LockScreen(store, paper, notice, folder.root)
+    }
+
+    @Test
+    fun anAyahThatWasCutOffIsOursAndIsSetAgain() {
+        val ayahs = Ayahs(listOf(first, second))
+        lock.apply(ours, first)
+        store.change { it.copy(ayah = "94:6") }
+        ended { lock.follow(ayahs) }
+        assertTrue(store.read().lockBehind)
+        assertTrue(lock.check())
+        lock.follow(ayahs)
+        assertEquals(listOf(first, second, second), paper.pictures.map { it.ayah })
+        assertTrue(state.on)
+        assertFalse(store.read().lockBehind)
+    }
+
+    @Test
+    fun aButtonThatWasCutOffStaysOnWithItsPhoto() {
+        val ayahs = Ayahs(listOf(first, second))
+        pick("old")
+        lock.apply(photo, first)
+        pick("new")
+        ended { lock.apply(photo, second) }
+        assertTrue(lock.check())
+        lock.follow(ayahs)
+        assertEquals("new", paper.photos.last())
+        assertEquals(second, paper.pictures.last().ayah)
+    }
+
+    @Test
+    fun offThatWasCutOffStaysOff() {
+        pick("mine")
+        lock.apply(photo, first)
+        ended { lock.stop() }
+        assertFalse(state.on)
+        assertFalse(state.changedOutside)
+    }
+
+    /** Only then is there something to do: each work that is asked for may bring the widgets' update, and that asks again. */
+    @Test
+    fun itIsBehindOnlyWhenTheAyahOfNowIsNotThere() {
+        store.change { it.copy(ayah = "94:6") }
+        assertFalse(store.read().lockBehind)
+        lock.notify(first)
+        assertFalse(store.read().lockBehind)
+        store.change { it.copy(ayah = "94:6") }
+        assertTrue(store.read().lockBehind)
+        lock.hide()
+        paper.isProven = false
+        lock.apply(ours, first)
+        store.change { it.copy(ayah = "94:6") }
+        assertFalse(store.read().lockBehind)
     }
 
     @Test

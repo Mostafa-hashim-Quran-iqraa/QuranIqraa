@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,7 @@ import 'package:quran_iqraa/audio/reciters_cubit.dart';
 import 'package:quran_iqraa/mushaf/mushaf_index.dart';
 import 'package:quran_iqraa/mushaf/mushaf_settings.dart';
 import 'package:quran_iqraa/screens/privacy_page.dart';
+import 'package:quran_iqraa/screens/reader_page.dart' show ReaderPage;
 import 'package:quran_iqraa/voice/phoneme_index.dart';
 import 'package:quran_iqraa/voice/recitation_follower.dart';
 import 'package:quran_iqraa/voice/voice_ear.dart';
@@ -116,6 +119,76 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('سورة البقرة'), findsOneWidget);
+  });
+
+  /// True when the app took it, and the phone's volume stays as it is.
+  Future<bool> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    final taken = await tester.sendKeyDownEvent(key);
+    await tester.sendKeyUpEvent(key);
+    await tester.pump(const Duration(seconds: 1));
+    return taken;
+  }
+
+  testWidgets('the volume keys turn the page, without a setting', (
+    tester,
+  ) async {
+    await start(tester);
+    await openReader(tester);
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), true);
+    expect(sdk.turned, [3]);
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeUp), true);
+    expect(sdk.turned, [3, 2]);
+    // As by hand: the bars go.
+    expect(find.byTooltip('المكتبة الصوتية').hitTestable(), findsNothing);
+  });
+
+  testWidgets('the volume keys are the volume while it recites', (
+    tester,
+  ) async {
+    await start(tester);
+    await openReader(tester);
+    await tester.tap(find.byTooltip('تشغيل'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), false);
+    expect(sdk.turned, isEmpty);
+    await tester.tap(find.byTooltip('إيقاف مؤقت'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), true);
+    expect(sdk.turned, [3]);
+  });
+
+  testWidgets('the volume keys turn the page whatever has the focus', (
+    tester,
+  ) async {
+    await start(tester);
+    await openReader(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), true);
+    // Under a sheet the page does not move.
+    sdk.onTap!();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('عرض المصحف'));
+    await tester.pumpAndSettle();
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), false);
+    expect(sdk.turned, [3]);
+  });
+
+  testWidgets('the volume keys are left alone when it is off, and outside', (
+    tester,
+  ) async {
+    await start(tester);
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), false);
+    await openReader(tester);
+    tester
+        .element(find.byType(ReaderPage))
+        .read<AppSettingsCubit>()
+        .turnWithVolumeKeys(false);
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), false);
+    expect(sdk.turned, isEmpty);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(await press(tester, LogicalKeyboardKey.audioVolumeDown), false);
   });
 
   testWidgets('reading: the page is kept, a tap shows the bars', (

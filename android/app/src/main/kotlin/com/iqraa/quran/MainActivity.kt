@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
 import com.iqraa.quran.widgets.CurrentPicture
 import com.iqraa.quran.widgets.LockBridge
 import com.iqraa.quran.widgets.PhotoPick
@@ -25,6 +27,17 @@ class MainActivity : AudioServiceActivity() {
         LockBridge.picker = ::pickPhoto
         LockBridge.asker = ::askNotifications
         LockBridge.reader = ::askToRead
+    }
+
+    /**
+     * Flutter hears the keys only while its view has Android's focus. On a Galaxy S25 nothing had it, and the volume
+     * keys changed the volume in place of turning the page. What Flutter does not take goes on to the phone.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            findViewById<View>(FLUTTER_VIEW_ID)?.run { if (!hasFocus()) requestFocus() }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onDestroy() {
